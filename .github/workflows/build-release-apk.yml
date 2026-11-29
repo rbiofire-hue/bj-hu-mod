@@ -1,0 +1,62 @@
+name: Build Release APK (BJ30e)
+
+# Builds the small, signed APK for the BJ30e head unit. Run it from the Actions tab.
+# Needs two repository secrets: BJ30E_KEYSTORE (the release key file, base64) and BJ30E_KEY_PASSWORD.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Assemble signed github release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+
+      - name: Install required SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Write the release key
+        env:
+          BJ30E_KEYSTORE: ${{ secrets.BJ30E_KEYSTORE }}
+          HEADUNIT_KEYSTORE_PASSWORD: ${{ secrets.BJ30E_KEY_PASSWORD }}
+        run: |
+          if [ -z "$BJ30E_KEYSTORE" ] || [ -z "$HEADUNIT_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Add the repository secrets BJ30E_KEYSTORE and BJ30E_KEY_PASSWORD first (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          # build.gradle.kts picks up the release key from this path at the repo root.
+          echo "$BJ30E_KEYSTORE" | tr -d ' \n\r' | base64 -d > headunit-release-key.jks
+
+      - name: Build release APK
+        env:
+          HEADUNIT_KEYSTORE_PASSWORD: ${{ secrets.BJ30E_KEY_PASSWORD }}
+          HEADUNIT_KEY_PASSWORD: ${{ secrets.BJ30E_KEY_PASSWORD }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:assembleGithubRelease -PabiOnly=arm64-v8a -PenglishOnly --no-daemon --stacktrace
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: open-headunit-bj30e-release
+          path: app/build/outputs/apk/github/release/*.apk
+          if-no-files-found: error
