@@ -1,9 +1,12 @@
 name: Build Release APK (BJ30e)
 
-# Builds the small, signed APK for the BJ30e head unit. Run it from the Actions tab.
+# Builds the small, signed APK for the BJ30e head unit, on top of the latest upstream
+# andreknieriem/open-headunit code. Runs on the 1st and 16th of each month, or from the Actions tab.
 # Needs two repository secrets: BJ30E_KEYSTORE (the release key file, base64) and BJ30E_KEY_PASSWORD.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 3 1,16 * *"
 
 permissions:
   contents: read
@@ -18,6 +21,19 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      # Merged here only, never pushed: our main keeps just the BJ30e changes. A conflict stops the build.
+      - name: Merge the latest upstream code
+        run: |
+          git config user.name "BJ30e build"
+          git config user.email "bj30e-build@users.noreply.github.com"
+          git fetch https://github.com/andreknieriem/open-headunit main
+          echo "Upstream: $(git log -1 --format='%h %s' FETCH_HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          if ! git merge --no-edit FETCH_HEAD; then
+            echo "::error::The latest upstream code conflicts with the BJ30e changes. Ask Claude to resolve it."
+            exit 1
+          fi
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
