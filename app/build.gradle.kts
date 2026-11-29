@@ -115,10 +115,9 @@ android {
             }
         }
 
-        // BJ30e build: its head unit is arm64-v8a, so ship only that CPU's native code to keep the APK small.
-        ndk {
-            abiFilters += "arm64-v8a"
-        }
+        // BJ30e build: its head unit is arm64-v8a, so -PabiOnly=arm64-v8a ships only that CPU's native code.
+        // Opt-in because the CI start-up checks run on x86 emulators.
+        (project.findProperty("abiOnly") as String?)?.let { ndk { abiFilters += it } }
     }
 
     // BJ30e build: drop the translations (and library translations) to keep the APK small.

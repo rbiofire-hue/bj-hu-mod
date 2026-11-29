@@ -42,7 +42,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleGithubDebug --no-daemon --stacktrace
+        run: ./gradlew :app:assembleGithubDebug -PabiOnly=arm64-v8a --no-daemon --stacktrace
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
