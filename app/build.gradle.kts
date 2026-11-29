@@ -105,8 +105,9 @@ android {
 
         // Store available locales in BuildConfig for runtime access
         // This is scanned at build time from values-XX directories
-        // BJ30e build: English only, so the language picker lists nothing that was stripped.
-        buildConfigField("String", "AVAILABLE_LOCALES", "\"\"")
+        // BJ30e build (-PenglishOnly): the language picker lists nothing that was stripped.
+        val locales = if (project.hasProperty("englishOnly")) "" else availableLocales.joinToString(",")
+        buildConfigField("String", "AVAILABLE_LOCALES", "\"$locales\"")
         buildConfigField("String", "GIT_SHA", "\"$gitDescription\"")
 
         externalNativeBuild {
@@ -120,10 +121,8 @@ android {
         (project.findProperty("abiOnly") as String?)?.let { ndk { abiFilters += it } }
     }
 
-    // BJ30e build: drop the translations (and library translations) to keep the APK small.
-    androidResources {
-        localeFilters += "en"
-    }
+    // BJ30e build (-PenglishOnly): drop the translations to keep the APK small. Opt-in because unit tests check them.
+    if (project.hasProperty("englishOnly")) androidResources { localeFilters += "en" }
 
     flavorDimensions.add("distribution")
     productFlavors {
