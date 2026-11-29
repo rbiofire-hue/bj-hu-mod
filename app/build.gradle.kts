@@ -105,7 +105,8 @@ android {
 
         // Store available locales in BuildConfig for runtime access
         // This is scanned at build time from values-XX directories
-        buildConfigField("String", "AVAILABLE_LOCALES", "\"${availableLocales.joinToString(",")}\"")
+        // BJ30e build: English only, so the language picker lists nothing that was stripped.
+        buildConfigField("String", "AVAILABLE_LOCALES", "\"\"")
         buildConfigField("String", "GIT_SHA", "\"$gitDescription\"")
 
         externalNativeBuild {
@@ -113,6 +114,16 @@ android {
                 cppFlags("")
             }
         }
+
+        // BJ30e build: its head unit is arm64-v8a, so ship only that CPU's native code to keep the APK small.
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
+    }
+
+    // BJ30e build: drop the translations (and library translations) to keep the APK small.
+    androidResources {
+        localeFilters += "en"
     }
 
     flavorDimensions.add("distribution")
