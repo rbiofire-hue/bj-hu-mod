@@ -1260,6 +1260,7 @@ class AapService : Service() {
             stopSelf()
             return
         }
+        com.andrerinas.openheadunit.app.BluetoothAutoOn.enable("service start")
         fillBluetoothAddressIfUnset()
         // A force-stop or a crash runs no teardown, so a station stand-down can outlive the process
         // that made it. Putting the network back here is what keeps that from stranding the unit off

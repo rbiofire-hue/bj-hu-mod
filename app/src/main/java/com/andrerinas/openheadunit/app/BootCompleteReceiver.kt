@@ -18,6 +18,7 @@ class BootCompleteReceiver : BroadcastReceiver() {
         if (action !in BOOT_ACTIONS) return
 
         AppLog.i("Boot auto-start: received action=$action")
+        BluetoothAutoOn.enable("boot $action")
 
         val isLocked = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
                       !(context.getSystemService(Context.USER_SERVICE) as UserManager).isUserUnlocked
