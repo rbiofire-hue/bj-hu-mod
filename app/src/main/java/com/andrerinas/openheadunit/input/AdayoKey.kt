@@ -32,6 +32,10 @@ object AdayoKey {
     private const val MODE_MCU = 100
     private const val FUNC_KEY = 1
     private const val FUNC_LAMP_STATE = 5
+    private const val FUNC_CAR_GEAR = 13
+
+    /** McuDef.CarGear value for Reverse. */
+    const val GEAR_REVERSE = 8
 
     // KeyDef actions
     private const val DOWN = 1
@@ -101,6 +105,10 @@ object AdayoKey {
     /** A headlight report, `onDataChange(100, 5, [state])`, as on/off; null when this is not one. */
     fun parseLamp(mode: Int, func: Int, data: IntArray?): Boolean? =
         if (mode == MODE_MCU && func == FUNC_LAMP_STATE && data != null && data.isNotEmpty()) lampOn(data[0]) else null
+
+    /** A gear report, `onDataChange(100, 13, [McuDef.CarGear])`; null when this is not one. */
+    fun parseGear(mode: Int, func: Int, data: IntArray?): Int? =
+        if (mode == MODE_MCU && func == FUNC_CAR_GEAR && data != null && data.isNotEmpty()) data[0] else null
 
     fun toKeyCode(adayoKey: Int): Int = VIRTUAL_BASE + adayoKey
 
