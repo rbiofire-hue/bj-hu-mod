@@ -8,7 +8,7 @@
 > - **Ready-made settings for the BJ30E** on a fresh install of the release build.
 > - A **signed release build** (arm64, English) that updates over itself without losing settings.
 >
-> All credit for the app goes to the original authors: [Open Headunit](https://github.com/andreknieriem/open-headunit) by André Knieriem and contributors, revived from [headunit](https://github.com/mikereidis/headunit) by Michael Reid. Thank you! Please report problems with this mod here, not to the original project.
+> All credit for the app goes to the original authors: [Open Headunit](https://github.com/andreknieriem/open-headunit) by andreknieriem and contributors, revived from [headunit](https://github.com/mikereidis/headunit) by Michael Reid. Thank you! Please report problems with this mod here, not to the original project.
 
 ---
 
