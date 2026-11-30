@@ -204,9 +204,7 @@ class AppThemeManager(
                 }
             }
             Settings.AppTheme.CAR_SIGNAL -> {
-                val carMode = try {
-                    SystemSettings.System.getInt(context.contentResolver, "car_mode")
-                } catch (_: Exception) { -1 }
+                val carMode = CarSignal.read(context)
                 if (carMode >= 0) {
                     isNight = settings.resolveCarSignalNight(carMode)
                     AppLog.d("AppThemeManager: CAR_SIGNAL car_mode=$carMode invert=${settings.carSignalInvert} isNight=$isNight")

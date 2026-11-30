@@ -76,4 +76,13 @@ class AdayoKeyTest {
     fun `client id is no ModeDef value`() {
         assertTrue(AdayoKey.CLIENT_ID > 124)
     }
+
+    @Test
+    fun `headlight reports read as on and off`() {
+        assertEquals(true, AdayoKey.parseLamp(100, 5, intArrayOf(2)))
+        assertEquals(false, AdayoKey.parseLamp(100, 5, intArrayOf(1)))
+        assertNull(AdayoKey.parseLamp(100, 5, intArrayOf(0)))
+        assertNull(AdayoKey.parseLamp(100, 1, intArrayOf(2)))
+        assertNull(AdayoKey.parseLamp(100, 5, intArrayOf()))
+    }
 }

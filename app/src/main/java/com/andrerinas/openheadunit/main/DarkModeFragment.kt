@@ -1051,9 +1051,7 @@ class DarkModeFragment : Fragment(), SensorEventListener {
 
     private fun readCarMode(): Int {
         val ctx = context ?: return -1
-        return try {
-            SystemSettings.System.getInt(ctx.contentResolver, "car_mode")
-        } catch (_: Exception) { -1 }
+        return com.andrerinas.openheadunit.utils.CarSignal.read(ctx)
     }
 
 

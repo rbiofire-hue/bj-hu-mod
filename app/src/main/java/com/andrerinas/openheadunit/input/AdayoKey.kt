@@ -26,8 +26,12 @@ object AdayoKey {
     const val VIRTUAL_BASE = 10000
     private val VIRTUAL_RANGE = VIRTUAL_BASE until (VIRTUAL_BASE + 3000)
 
+    /** ICarService.mcu_getLampState(): the headlight state now, as a [lampOn] value. */
+    const val TX_GET_LAMP_STATE = 21
+
     private const val MODE_MCU = 100
     private const val FUNC_KEY = 1
+    private const val FUNC_LAMP_STATE = 5
 
     // KeyDef actions
     private const val DOWN = 1
@@ -86,6 +90,17 @@ object AdayoKey {
         }
         return Event(data[1], edge)
     }
+
+    /** Headlights from a McuDef.LampState value (1 off, 2 on); null for anything else. */
+    fun lampOn(state: Int): Boolean? = when (state) {
+        2 -> true
+        1 -> false
+        else -> null
+    }
+
+    /** A headlight report, `onDataChange(100, 5, [state])`, as on/off; null when this is not one. */
+    fun parseLamp(mode: Int, func: Int, data: IntArray?): Boolean? =
+        if (mode == MODE_MCU && func == FUNC_LAMP_STATE && data != null && data.isNotEmpty()) lampOn(data[0]) else null
 
     fun toKeyCode(adayoKey: Int): Int = VIRTUAL_BASE + adayoKey
 
