@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.Parcel
+import android.os.SystemClock
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.aap.AapProjectionActivity
 import com.andrerinas.openheadunit.aap.AapService
@@ -31,6 +32,7 @@ class CarAdayoReceiver : CarKeyReceiver {
     private var reclaimAfterReverse = false
     private var context: Context? = null
     private var service: IBinder? = null
+    private var ignoreBacklightUntil = 0L
 
     override fun isSupportedOn(context: Context): Boolean = runCatching {
         context.packageManager.getPackageInfo(AdayoKey.CARMANAGER_PACKAGE, 0)
@@ -51,6 +53,7 @@ class CarAdayoReceiver : CarKeyReceiver {
             AdayoKey.parse(mode, func, values)?.let { event -> main.post { onKey(event) } }
             AdayoKey.parseLamp(mode, func, values)?.let { on -> main.post { onLamp(on) } }
             AdayoKey.parseGear(mode, func, values)?.let { gear -> main.post { onGear(gear) } }
+            AdayoKey.parseBacklight(mode, func, values)?.let { level -> main.post { onBacklight(level) } }
             return true
         }
     }
@@ -129,16 +132,37 @@ class CarAdayoReceiver : CarKeyReceiver {
         }
     }
 
-    private fun dimBacklight(binder: IBinder) {
+    private fun backlightPrefs(app: Context) = app.getSharedPreferences("adayo_backlight", Context.MODE_PRIVATE)
+
+    private fun backlightKey(lampOn: Boolean) = if (lampOn) "night" else "day"
+
+    /** The driver changed the brightness: remember it for the current light state. */
+    private fun onBacklight(level: Int) {
+        val app = context ?: return
+        val lampOn = CarSignal.adayoLamp ?: return
+        // Reversing forces full brightness; that is not the driver's choice.
+        if (inReverse || SystemClock.uptimeMillis() < ignoreBacklightUntil) return
+        AppLog.i("CarAdayoReceiver: brightness $level saved for ${backlightKey(lampOn)}")
+        backlightPrefs(app).edit().putInt(backlightKey(lampOn), level).apply()
+    }
+
+    private fun restoreBacklight(lampOn: Boolean) {
+        val app = context ?: return
+        val binder = service ?: return
+        if (CarSignal.adayoLamp != lampOn) return
+        // Nothing saved yet: lowest at night (carmanager clamps 0 to its minimum), the car's own level by day.
+        val level = backlightPrefs(app).getInt(backlightKey(lampOn), if (lampOn) 0 else -1)
+        if (level < 0) return
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         try {
             data.writeInterfaceToken(AdayoKey.SERVICE_DESCRIPTOR)
-            data.writeInt(0)
+            data.writeInt(level)
             binder.transact(AdayoKey.TX_SET_BACKLIGHT_LEVEL, data, reply, 0)
             reply.readException()
+            AppLog.i("CarAdayoReceiver: brightness restored to $level for ${backlightKey(lampOn)}")
         } catch (e: Exception) {
-            AppLog.e("CarAdayoReceiver: dimming the screen failed", e)
+            AppLog.e("CarAdayoReceiver: setting the brightness failed", e)
         } finally {
             reply.recycle()
             data.recycle()
@@ -150,8 +174,10 @@ class CarAdayoReceiver : CarKeyReceiver {
         if (CarSignal.adayoLamp == on) return
         CarSignal.adayoLamp = on
         AppLog.i("CarAdayoReceiver: headlights ${if (on) "on" else "off"}")
-        // Dim to the lowest; carmanager clamps 0 to its minimum and restores the day level when the lights go off.
-        if (on) service?.let(::dimBacklight)
+        // carmanager resets brightness on every start and lamp change (night 40, day 70) and saves neither.
+        // Wait for its own reset, then put back the level last chosen for this light state.
+        ignoreBacklightUntil = SystemClock.uptimeMillis() + BACKLIGHT_SETTLE_MS
+        main.postDelayed({ restoreBacklight(on) }, BACKLIGHT_RESTORE_MS)
         app.sendBroadcast(Intent(CarSignal.ACTION_CHANGED).setPackage(app.packageName))
     }
 
@@ -210,6 +236,9 @@ class CarAdayoReceiver : CarKeyReceiver {
         const val ROUTE = "carkey-adayo"
         // The firmware's screen opens a few hundred ms after the key; raise after it, not before.
         const val RECLAIM_DELAY_MS = 700L
+        // shortcut: fixed delays around carmanager's own brightness reset; tune if a restore gets overridden.
+        const val BACKLIGHT_RESTORE_MS = 1500L
+        const val BACKLIGHT_SETTLE_MS = 2500L
         // The camera screen closes a moment after the gear leaves Reverse.
         const val REVERSE_RECLAIM_DELAY_MS = 1000L
     }

@@ -87,6 +87,14 @@ class AdayoKeyTest {
     }
 
     @Test
+    fun `brightness reports read the level`() {
+        assertEquals(35, AdayoKey.parseBacklight(102, 1, intArrayOf(35)))
+        assertNull(AdayoKey.parseBacklight(100, 1, intArrayOf(35)))
+        assertNull(AdayoKey.parseBacklight(102, 2, intArrayOf(35)))
+        assertNull(AdayoKey.parseBacklight(102, 1, intArrayOf()))
+    }
+
+    @Test
     fun `gear reports read the gear`() {
         assertEquals(AdayoKey.GEAR_REVERSE, AdayoKey.parseGear(100, 13, intArrayOf(8)))
         assertNull(AdayoKey.parseGear(100, 5, intArrayOf(8)))
