@@ -14,6 +14,7 @@ import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.connection.carkey.CarKeyReceiver
 import com.andrerinas.openheadunit.input.AdayoKey
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.CarSignal
 
 /**
  * Wheel keys on Adayo units, from a callback on `com.adayo.carmanager`'s exported car service.
@@ -45,6 +46,7 @@ class CarAdayoReceiver : CarKeyReceiver {
             val values = data.createIntArray()
             reply?.writeNoException()
             AdayoKey.parse(mode, func, values)?.let { event -> main.post { onKey(event) } }
+            AdayoKey.parseLamp(mode, func, values)?.let { on -> main.post { onLamp(on) } }
             return true
         }
     }
@@ -54,6 +56,7 @@ class CarAdayoReceiver : CarKeyReceiver {
             service = binder
             val ok = binder != null && call(binder, AdayoKey.TX_REGISTER) { writeStrongBinder(callback) }
             AppLog.i("CarAdayoReceiver: car service connected, key callback registered=$ok")
+            binder?.let(::readLamp)?.let(::onLamp)
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
@@ -102,6 +105,32 @@ class CarAdayoReceiver : CarKeyReceiver {
             reply.recycle()
             data.recycle()
         }
+    }
+
+    /** The headlight state now; the callback only reports changes. */
+    private fun readLamp(binder: IBinder): Boolean? {
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        return try {
+            data.writeInterfaceToken(AdayoKey.SERVICE_DESCRIPTOR)
+            binder.transact(AdayoKey.TX_GET_LAMP_STATE, data, reply, 0)
+            reply.readException()
+            AdayoKey.lampOn(reply.readInt())
+        } catch (e: Exception) {
+            AppLog.e("CarAdayoReceiver: reading the headlight state failed", e)
+            null
+        } finally {
+            reply.recycle()
+            data.recycle()
+        }
+    }
+
+    private fun onLamp(on: Boolean) {
+        val app = context ?: return
+        if (CarSignal.adayoLamp == on) return
+        CarSignal.adayoLamp = on
+        AppLog.i("CarAdayoReceiver: headlights ${if (on) "on" else "off"}")
+        app.sendBroadcast(Intent(CarSignal.ACTION_CHANGED).setPackage(app.packageName))
     }
 
     private fun onKey(event: AdayoKey.Event) {

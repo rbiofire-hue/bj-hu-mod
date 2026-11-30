@@ -34,7 +34,7 @@
     "gps-navigation": true,
     "show-navigation-notifications": true,
     "sync-media-session-aa-metadata": false,
-    "night-mode": 0,
+    "night-mode": 6,
     "key-codes": [],
     "key-bindings": [],
     "log-location": 1,
