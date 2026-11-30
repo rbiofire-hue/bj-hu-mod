@@ -10,6 +10,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Parcel
 import com.andrerinas.openheadunit.App
+import com.andrerinas.openheadunit.aap.AapProjectionActivity
 import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.connection.carkey.CarKeyReceiver
 import com.andrerinas.openheadunit.input.AdayoKey
@@ -26,6 +27,8 @@ class CarAdayoReceiver : CarKeyReceiver {
     override val isSUNeeded = false
 
     private val main = Handler(Looper.getMainLooper())
+    private var inReverse = false
+    private var reclaimAfterReverse = false
     private var context: Context? = null
     private var service: IBinder? = null
 
@@ -47,6 +50,7 @@ class CarAdayoReceiver : CarKeyReceiver {
             reply?.writeNoException()
             AdayoKey.parse(mode, func, values)?.let { event -> main.post { onKey(event) } }
             AdayoKey.parseLamp(mode, func, values)?.let { on -> main.post { onLamp(on) } }
+            AdayoKey.parseGear(mode, func, values)?.let { gear -> main.post { onGear(gear) } }
             return true
         }
     }
@@ -133,6 +137,33 @@ class CarAdayoReceiver : CarKeyReceiver {
         app.sendBroadcast(Intent(CarSignal.ACTION_CHANGED).setPackage(app.packageName))
     }
 
+    /**
+     * The factory reverse camera covers Android Auto, and the unit does not always hand the screen back.
+     * When Android Auto was on screen as Reverse started, bring it back once Reverse ends.
+     */
+    private fun onGear(gear: Int) {
+        if (context == null) return
+        val reverse = gear == AdayoKey.GEAR_REVERSE
+        if (reverse == inReverse) return
+        inReverse = reverse
+        if (reverse) {
+            main.removeCallbacks(raiseAfterReverse)
+            reclaimAfterReverse = AapProjectionActivity.isForeground
+            AppLog.i("CarAdayoReceiver: reverse on, Android Auto on screen=$reclaimAfterReverse")
+        } else if (reclaimAfterReverse) {
+            reclaimAfterReverse = false
+            AppLog.i("CarAdayoReceiver: reverse off, bringing Android Auto back")
+            main.postDelayed(raiseAfterReverse, REVERSE_RECLAIM_DELAY_MS)
+        }
+    }
+
+    private val raiseAfterReverse = Runnable {
+        val app = context ?: return@Runnable
+        if (!inReverse && App.provide(app).commManager.isConnected) {
+            app.sendBroadcast(Intent(AapService.ACTION_RAISE_PROJECTION).setPackage(app.packageName))
+        }
+    }
+
     private fun onKey(event: AdayoKey.Event) {
         val app = context ?: return
         val virtual = AdayoKey.toKeyCode(event.adayoKey)
@@ -161,5 +192,7 @@ class CarAdayoReceiver : CarKeyReceiver {
         const val ROUTE = "carkey-adayo"
         // The firmware's screen opens a few hundred ms after the key; raise after it, not before.
         const val RECLAIM_DELAY_MS = 700L
+        // The camera screen closes a moment after the gear leaves Reverse.
+        const val REVERSE_RECLAIM_DELAY_MS = 1000L
     }
 }

@@ -85,4 +85,11 @@ class AdayoKeyTest {
         assertNull(AdayoKey.parseLamp(100, 1, intArrayOf(2)))
         assertNull(AdayoKey.parseLamp(100, 5, intArrayOf()))
     }
+
+    @Test
+    fun `gear reports read the gear`() {
+        assertEquals(AdayoKey.GEAR_REVERSE, AdayoKey.parseGear(100, 13, intArrayOf(8)))
+        assertNull(AdayoKey.parseGear(100, 5, intArrayOf(8)))
+        assertNull(AdayoKey.parseGear(100, 13, null))
+    }
 }

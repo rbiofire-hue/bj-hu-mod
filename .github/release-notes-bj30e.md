@@ -3,10 +3,14 @@ This is a modded **Open Headunit** (a free, open-source app that turns an Androi
 **What this BJ30E mod adds to the original Open Headunit**
 1. **Steering wheel buttons work in Android Auto.** On the BJ30E the buttons never reach normal apps, so the original app can't see them. This mod listens to the car's own button service, so next, previous, play/pause, answer and hang up all work.
 2. **The star (★) button, or any wheel button, can start Google Assistant.** Every wheel button now shows up in the key mapping screen with its name. Add key binding, press ★, choose Voice Command.
-3. **Bluetooth turns on by itself** when the car starts. No more switching it on every trip.
-4. **Ready-made BJ30E settings.** A fresh install already has the screen size, layout, auto-start and audio set up for the BJ30E, so there's almost nothing to configure.
-5. **Updates keep your settings.** The release build is signed with one fixed key, so a new version installs over the old one without losing anything.
-6. **Smaller download:** arm64 only and English only, about 10 MB.
+3. **The phone button can be reused.** Set it to Voice Command (or anything else) in the key mapping screen. The car still opens its own phone screen for a moment, then the app brings Android Auto straight back.
+4. **Night mode follows your headlights.** Android Auto goes dark when the lights come on, including automatic headlights. Choose Car Headlight Signal in the night mode settings (already set on a fresh install).
+5. **Android Auto comes back after reversing.** If Android Auto was on screen when you put the car in reverse, it returns by itself when the reverse camera closes.
+6. **Bluetooth turns on by itself** when the car starts. No more switching it on every trip.
+7. **Ready-made BJ30E settings.** A fresh install already has the screen size, layout, auto-start, audio and night mode set up for the BJ30E, so there's almost nothing to configure.
+8. **Stays up to date with the original app.** Each build includes the latest Open Headunit code, and a fresh build is made twice a month.
+9. **Updates keep your settings.** The release build is signed with one fixed key, so a new version installs over the old one without losing anything.
+10. **Smaller download:** arm64 only and English only, about 10 MB.
 
 **Still included from the original app:** Android Auto through a USB dongle (wired or wireless), auto-start with the car, key mapping, night mode and everything else Open Headunit does.
 
