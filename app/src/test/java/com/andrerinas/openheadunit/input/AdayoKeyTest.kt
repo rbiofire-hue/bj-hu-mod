@@ -2,6 +2,7 @@ package com.andrerinas.openheadunit.input
 
 import android.view.KeyEvent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -53,6 +54,15 @@ class AdayoKeyTest {
         val bindings = mapOf(12036 to InputAction.AaKey(KeyEvent.KEYCODE_SEARCH))
         assertEquals(12036, AdayoKey.sendCode(2036, bindings))
         assertEquals(KeyEvent.KEYCODE_MEDIA_NEXT, AdayoKey.sendCode(4, mapOf(10004 to InputAction.None)))
+    }
+
+    @Test
+    fun `only a rebound phone key takes the screen back`() {
+        val bound = mapOf(11001 to InputAction.AaKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
+        assertTrue(AdayoKey.reclaimsScreen(1001, bound))
+        assertFalse(AdayoKey.reclaimsScreen(1001, emptyMap()))
+        assertFalse(AdayoKey.reclaimsScreen(1001, mapOf(11001 to InputAction.None)))
+        assertFalse(AdayoKey.reclaimsScreen(4, mapOf(10004 to InputAction.AaKey(KeyEvent.KEYCODE_SEARCH))))
     }
 
     @Test

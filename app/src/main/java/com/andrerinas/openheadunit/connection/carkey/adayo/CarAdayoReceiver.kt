@@ -10,6 +10,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Parcel
 import com.andrerinas.openheadunit.App
+import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.connection.carkey.CarKeyReceiver
 import com.andrerinas.openheadunit.input.AdayoKey
 import com.andrerinas.openheadunit.utils.AppLog
@@ -106,7 +107,8 @@ class CarAdayoReceiver : CarKeyReceiver {
     private fun onKey(event: AdayoKey.Event) {
         val app = context ?: return
         val virtual = AdayoKey.toKeyCode(event.adayoKey)
-        val send = AdayoKey.sendCode(event.adayoKey, App.provide(app).settings.keyBindings)
+        val bindings = App.provide(app).settings.keyBindings
+        val send = AdayoKey.sendCode(event.adayoKey, bindings)
         AppLog.i("CarAdayoReceiver: key ${event.adayoKey} ${event.edge} -> keycode $virtual, sends $send")
         if (event.edge != AdayoKey.Edge.UP) {
             showRawKey(app, "Adayo.CarManager", virtual, "adayo_key" to event.adayoKey.toString())
@@ -116,9 +118,19 @@ class CarAdayoReceiver : CarKeyReceiver {
             AdayoKey.Edge.UP -> handleKey(app, virtual, false, send, ROUTE)
             AdayoKey.Edge.CLICK -> handleClick(app, virtual, send, ROUTE)
         }
+        // The firmware opens its own phone screen on this key; once it has, bring Android Auto back.
+        if (event.edge != AdayoKey.Edge.DOWN && AdayoKey.reclaimsScreen(event.adayoKey, bindings) &&
+            App.provide(app).commManager.isConnected
+        ) {
+            main.postDelayed({
+                app.sendBroadcast(Intent(AapService.ACTION_RAISE_PROJECTION).setPackage(app.packageName))
+            }, RECLAIM_DELAY_MS)
+        }
     }
 
     private companion object {
         const val ROUTE = "carkey-adayo"
+        // The firmware's screen opens a few hundred ms after the key; raise after it, not before.
+        const val RECLAIM_DELAY_MS = 700L
     }
 }

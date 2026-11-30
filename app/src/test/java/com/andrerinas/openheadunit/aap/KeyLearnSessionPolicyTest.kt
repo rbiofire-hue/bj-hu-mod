@@ -13,8 +13,7 @@ class KeyLearnSessionPolicyTest {
         dialog: Boolean = false,
         self: Boolean = false,
         phone: Boolean = false,
-        hold: Boolean = true,
-    ) = KeyLearnSessionPolicy.decide(sdk, learning, was, dialog, self, phone, hold)
+    ) = KeyLearnSessionPolicy.decide(sdk, learning, was, dialog, self, phone)
 
     @Test fun belowApi26LearningActivatesTheSession() {
         for (sdk in listOf(19, 25)) {
@@ -24,20 +23,12 @@ class KeyLearnSessionPolicyTest {
         }
     }
 
-    @Test fun fromApi26TheWholeKeymapScreenPlaysTheTrack() {
+    @Test fun fromApi26OnlyAnOpenDialogPlaysTheTrack() {
         for (sdk in listOf(26, 34)) {
             assertTrue(plan(sdk, dialog = true).silentTrack)
-            assertTrue(plan(sdk, dialog = false).silentTrack)
+            assertFalse(plan(sdk, dialog = false).silentTrack)
             assertFalse(plan(sdk, dialog = true).activate)
         }
-    }
-
-    @Test fun fromApi26APhoneSessionPlaysTheTrackUnlessTheUserLeftKeysToBluetooth() {
-        assertTrue(plan(28, learning = false, phone = true).silentTrack)
-        assertFalse(plan(28, learning = false, phone = true, hold = false).silentTrack)
-        assertFalse(plan(28, learning = false, phone = false).silentTrack)
-        assertFalse(plan(28, learning = false, phone = true, self = true).silentTrack)
-        assertFalse(plan(25, learning = false, phone = true).silentTrack)
     }
 
     @Test fun selfModeForcesEveryFieldFalse() {
