@@ -63,6 +63,13 @@ object AdayoKey {
         1001 to KeyEvent.KEYCODE_ENDCALL,
     )
 
+    // Keys the firmware answers by opening a screen of its own (phone: Bluetooth settings or dialer).
+    private val OPENS_FACTORY_SCREEN = setOf(1000, 1001, 1002)
+
+    /** A key bound to something else should take the screen back from the firmware's own screen. */
+    fun reclaimsScreen(adayoKey: Int, bindings: Map<Int, InputAction>): Boolean =
+        adayoKey in OPENS_FACTORY_SCREEN && sendCode(adayoKey, bindings) == toKeyCode(adayoKey)
+
     enum class Edge { DOWN, UP, CLICK }
 
     data class Event(val adayoKey: Int, val edge: Edge)
