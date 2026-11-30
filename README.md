@@ -1,4 +1,16 @@
-# Open Headunit
+# Open Headunit, modded for the BAIC BJ30E
+
+> **This is a modified version of Open Headunit for the BAIC BJ30E head unit (Adayo software, Autochips AC8x, Android 9). It has been tested on the BJ30E only.**
+>
+> What this mod adds:
+> - **Steering wheel buttons** work in Android Auto (next, previous, play/pause, voice, answer and hang up). Any wheel button, such as the star button, can be set to Google Assistant in the key mapping screen.
+> - **Bluetooth turns on automatically** when the car starts.
+> - **Ready-made settings for the BJ30E** on a fresh install of the release build.
+> - A **signed release build** (arm64, English) that updates over itself without losing settings.
+>
+> All credit for the app goes to the original authors: [Open Headunit](https://github.com/andreknieriem/open-headunit) by André Knieriem and contributors, revived from [headunit](https://github.com/mikereidis/headunit) by Michael Reid. Thank you! Please report problems with this mod here, not to the original project.
+
+---
 
 <a href='https://play.google.com/store/apps/details?id=com.andrerinas.headunitrevived'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' width="200"/></a>
 <a href='http://www.amazon.com/gp/mas/dl/android?p=com.andrerinas.headunitrevived'><img alt='Available at Amazon Appstore' src='https://images-na.ssl-images-amazon.com/images/G/01/mobile-apps/devportal2/res/images/amazon-appstore-badge-english-black.png' width="200"/></a>
