@@ -75,7 +75,6 @@ import com.andrerinas.openheadunit.decoder.audio.MicRecorder
 import com.andrerinas.openheadunit.contract.KeyIntent
 import com.andrerinas.openheadunit.input.KeyLearnPolicy
 import com.andrerinas.openheadunit.input.KeyLearnSilentTrack
-import com.andrerinas.openheadunit.input.MediaKeyRoutingPolicy
 import com.andrerinas.openheadunit.input.ProjectionKeyPolicy
 import com.andrerinas.openheadunit.connection.AutoConnectHoldPolicy
 import com.andrerinas.openheadunit.connection.CommManager
@@ -469,8 +468,6 @@ class AapService : Service() {
             dialogOpen = carKeysManager.isAssignDialogOpen,
             selfMode = commManager.isLoopbackSession || selfLauncherManager.isActive,
             phoneConnected = commManager.isConnected,
-            // "Never forward" leaves the media buttons to the Bluetooth side, so do not take them.
-            holdDuringSession = settings.mediaKeyRouting != MediaKeyRoutingPolicy.Mode.NEVER,
         )
         keyLearnWasLearning = learning
         if (plan.activate) safeMediaSessionCall { it.isActive = true }
@@ -1636,8 +1633,6 @@ class AapService : Service() {
         } else {
             updateMediaSessionState(false)
         }
-        // After the session reads PLAYING: the silent track then claims the steering wheel keys.
-        applyKeyLearnState()
 
         // Link audio focus state changes to our MediaSession state
         commManager.onAudioFocusStateChanged = { isPlaying ->
