@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.view.KeyEvent
 import com.andrerinas.openheadunit.App
+import com.andrerinas.openheadunit.connection.carkey.adayo.CarAdayoReceiver
 import com.andrerinas.openheadunit.connection.carkey.byd.CarBydReceiver
 import com.andrerinas.openheadunit.connection.carkey.dongfeng.CarDongfengReceiver
 import com.andrerinas.openheadunit.connection.carkey.dynavin.CarDynavinReceiver
@@ -35,6 +36,7 @@ interface CarKeyReceiver {
                 CarTopwayReceiver(),
                 CarQfReceiver(),
                 OlaVolumeReceiver(),
+                CarAdayoReceiver(),
             )
         }
     }

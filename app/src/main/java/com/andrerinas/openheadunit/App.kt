@@ -47,6 +47,8 @@ class App : Application(), Application.ActivityLifecycleCallbacks {
         super.onCreate()
         instance = this
         registerActivityLifecycleCallbacks(this)
+        // First, so everything below starts from the bundled BJ30e settings on a fresh install.
+        com.andrerinas.openheadunit.utils.BundledDefaults.applyOnce(this)
 
         try {
             val packageReceiver = object : BroadcastReceiver() {
