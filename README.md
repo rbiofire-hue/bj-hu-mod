@@ -5,8 +5,12 @@
 > What this mod adds:
 > - **Steering wheel buttons** work in Android Auto (next, previous, play/pause, voice, answer and hang up), read from the car's Adayo car service, which the original app cannot hear.
 > - **Any wheel button**, such as the star button, shows up by name in the key mapping screen and can be set to Google Assistant.
+> - The **phone button** can be reused (for example for Google Assistant); Android Auto comes straight back after the car's own phone screen opens.
+> - **Night mode follows the headlights**, automatic headlights included (Car Headlight Signal, read from the car service).
+> - **Android Auto comes back after reversing** if it was on screen when reverse was engaged.
 > - **Bluetooth turns on automatically** when the car starts.
 > - **Ready-made settings for the BJ30E** on a fresh install of the release build.
+> - Release builds **include the latest upstream Open Headunit code**, rebuilt twice a month.
 > - A **signed release build** (arm64, English, about 10 MB) that updates over itself without losing settings.
 >
 > All credit for the app goes to the original authors: [Open Headunit](https://github.com/andreknieriem/open-headunit) by andreknieriem and contributors, revived from [headunit](https://github.com/mikereidis/headunit) by Michael Reid. Thank you! Please report problems with this mod here, not to the original project.
