@@ -28,6 +28,8 @@ object AdayoKey {
 
     /** ICarService.mcu_getLampState(): the headlight state now, as a [lampOn] value. */
     const val TX_GET_LAMP_STATE = 21
+    // sys_setBackLightLevel(int): with the headlights on, carmanager keeps it as the night level only.
+    const val TX_SET_BACKLIGHT_LEVEL = 27
 
     private const val MODE_MCU = 100
     private const val FUNC_KEY = 1

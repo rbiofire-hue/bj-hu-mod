@@ -129,11 +129,29 @@ class CarAdayoReceiver : CarKeyReceiver {
         }
     }
 
+    private fun dimBacklight(binder: IBinder) {
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        try {
+            data.writeInterfaceToken(AdayoKey.SERVICE_DESCRIPTOR)
+            data.writeInt(0)
+            binder.transact(AdayoKey.TX_SET_BACKLIGHT_LEVEL, data, reply, 0)
+            reply.readException()
+        } catch (e: Exception) {
+            AppLog.e("CarAdayoReceiver: dimming the screen failed", e)
+        } finally {
+            reply.recycle()
+            data.recycle()
+        }
+    }
+
     private fun onLamp(on: Boolean) {
         val app = context ?: return
         if (CarSignal.adayoLamp == on) return
         CarSignal.adayoLamp = on
         AppLog.i("CarAdayoReceiver: headlights ${if (on) "on" else "off"}")
+        // Dim to the lowest; carmanager clamps 0 to its minimum and restores the day level when the lights go off.
+        if (on) service?.let(::dimBacklight)
         app.sendBroadcast(Intent(CarSignal.ACTION_CHANGED).setPackage(app.packageName))
     }
 
