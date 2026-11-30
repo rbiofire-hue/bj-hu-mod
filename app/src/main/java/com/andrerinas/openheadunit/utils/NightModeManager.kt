@@ -81,6 +81,8 @@ class NightModeManager(
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            // Headlights are a clean on/off signal, like the car_mode observer: no debounce.
+            if (intent.action == CarSignal.ACTION_CHANGED) return update(debounce = false)
             if (intent.action == LocationUpdateIntent.action) {
                 // Keep the sensor values when recreating the calculator
                 val oldLux = currentLux
@@ -97,6 +99,7 @@ class NightModeManager(
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_TIME_TICK)
             addAction(LocationUpdateIntent.action)
+            addAction(CarSignal.ACTION_CHANGED)
         }
         
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -257,9 +260,7 @@ class NightModeManager(
             Settings.NightMode.CAR_SIGNAL -> {
                 // Many Chinese aftermarket head units (e.g. OLEDPRO) expose the car's
                 // ILL+ headlight signal as Settings.System.car_mode.
-                val carMode = try {
-                    SystemSettings.System.getInt(context.contentResolver, "car_mode")
-                } catch (_: Exception) { -1 }
+                val carMode = CarSignal.read(context)
                 if (carMode >= 0) {
                     isNight = settings.resolveCarSignalNight(carMode)
                     AppLog.d("NightModeManager: CAR_SIGNAL car_mode=$carMode invert=${settings.carSignalInvert} isNight=$isNight")
