@@ -27,6 +27,7 @@ import com.andrerinas.openheadunit.contract.KeyIntent
 import com.andrerinas.openheadunit.input.BydPanelKey
 import com.andrerinas.openheadunit.input.DynavinPanelKey
 import com.andrerinas.openheadunit.input.QfWheelKey
+import com.andrerinas.openheadunit.input.AdayoKey
 import com.andrerinas.openheadunit.input.TopwayKey
 import com.andrerinas.openheadunit.input.InputAction
 import com.andrerinas.openheadunit.input.InputActionCodec
@@ -269,6 +270,7 @@ class KeymapFragment : Fragment(), MainActivity.KeyListener {
         DynavinPanelKey.label(keyCode)?.let { return it }
         TopwayKey.label(keyCode)?.let { return it }
         QfWheelKey.label(keyCode)?.let { return it }
+        AdayoKey.label(keyCode)?.let { return it }
         return try {
             KeyEvent.keyCodeToString(keyCode).replace("KEYCODE_", "")
         } catch (e: Exception) {

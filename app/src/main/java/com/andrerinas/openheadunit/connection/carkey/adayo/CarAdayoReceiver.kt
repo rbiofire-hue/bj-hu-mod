@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.Parcel
+import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.connection.carkey.CarKeyReceiver
 import com.andrerinas.openheadunit.input.AdayoKey
 import com.andrerinas.openheadunit.utils.AppLog
@@ -42,7 +43,7 @@ class CarAdayoReceiver : CarKeyReceiver {
             val func = data.readInt()
             val values = data.createIntArray()
             reply?.writeNoException()
-            if (AdayoKey.isKey(mode, func, values)) main.post { onKey(mode, func, values) }
+            AdayoKey.parse(mode, func, values)?.let { event -> main.post { onKey(event) } }
             return true
         }
     }
@@ -102,19 +103,18 @@ class CarAdayoReceiver : CarKeyReceiver {
         }
     }
 
-    private fun onKey(mode: Int, func: Int, values: IntArray?) {
+    private fun onKey(event: AdayoKey.Event) {
         val app = context ?: return
-        val event = AdayoKey.parse(mode, func, values)
-        val raw = values!!
-        AppLog.i("CarAdayoReceiver: key=${raw[1]} action=${raw[0]} -> ${event?.keyCode ?: "not mapped"}")
-        if (raw[0] == 1 || event == null) {
-            showRawKey(app, ROUTE, event?.keyCode ?: -1, "adayo_key" to raw[1].toString(), "adayo_action" to raw[0].toString())
+        val virtual = AdayoKey.toKeyCode(event.adayoKey)
+        val send = AdayoKey.sendCode(event.adayoKey, App.provide(app).settings.keyBindings)
+        AppLog.i("CarAdayoReceiver: key ${event.adayoKey} ${event.edge} -> keycode $virtual, sends $send")
+        if (event.edge != AdayoKey.Edge.UP) {
+            showRawKey(app, "Adayo.CarManager", virtual, "adayo_key" to event.adayoKey.toString())
         }
-        if (event == null) return
         when (event.edge) {
-            AdayoKey.Edge.DOWN -> handleKey(app, event.keyCode, true, source = ROUTE)
-            AdayoKey.Edge.UP -> handleKey(app, event.keyCode, false, source = ROUTE)
-            AdayoKey.Edge.CLICK -> handleClick(app, event.keyCode, source = ROUTE)
+            AdayoKey.Edge.DOWN -> handleKey(app, virtual, true, send, ROUTE)
+            AdayoKey.Edge.UP -> handleKey(app, virtual, false, send, ROUTE)
+            AdayoKey.Edge.CLICK -> handleClick(app, virtual, send, ROUTE)
         }
     }
 

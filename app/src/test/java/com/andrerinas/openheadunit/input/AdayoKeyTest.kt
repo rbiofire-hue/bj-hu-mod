@@ -2,7 +2,6 @@ package com.andrerinas.openheadunit.input
 
 import android.view.KeyEvent
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -13,15 +12,8 @@ class AdayoKeyTest {
 
     @Test
     fun `next press and release, as logged on a BJ30`() {
-        assertEquals(AdayoKey.Event(4, KeyEvent.KEYCODE_MEDIA_NEXT, AdayoKey.Edge.DOWN), key(1, 4))
-        assertEquals(AdayoKey.Event(4, KeyEvent.KEYCODE_MEDIA_NEXT, AdayoKey.Edge.UP), key(2, 4))
-    }
-
-    @Test
-    fun `previous, voice and phone keys map`() {
-        assertEquals(KeyEvent.KEYCODE_MEDIA_PREVIOUS, key(1, 5)!!.keyCode)
-        assertEquals(KeyEvent.KEYCODE_SEARCH, key(1, 2016)!!.keyCode)
-        assertEquals(KeyEvent.KEYCODE_ENDCALL, key(1, 1001)!!.keyCode)
+        assertEquals(AdayoKey.Event(4, AdayoKey.Edge.DOWN), key(1, 4))
+        assertEquals(AdayoKey.Event(4, AdayoKey.Edge.UP), key(2, 4))
     }
 
     @Test
@@ -32,20 +24,42 @@ class AdayoKeyTest {
     }
 
     @Test
-    fun `volume stays with the unit`() {
-        assertNull(key(1, 2011))
-        assertNull(key(1, 2012))
-        assertTrue(AdayoKey.isKey(100, 1, intArrayOf(1, 2011)))
-    }
-
-    @Test
     fun `other reports are not keys`() {
         assertNull(AdayoKey.parse(504, 713, intArrayOf(1)))
         assertNull(AdayoKey.parse(100, 2, intArrayOf(1, 4)))
         assertNull(AdayoKey.parse(100, 1, intArrayOf(1)))
         assertNull(AdayoKey.parse(100, 1, null))
-        assertFalse(AdayoKey.isKey(100, 1, null))
         assertNull(key(9, 4))
+        assertNull(key(1, 0))
+    }
+
+    @Test
+    fun `defaults send media, voice and phone keys`() {
+        assertEquals(KeyEvent.KEYCODE_MEDIA_NEXT, AdayoKey.sendCode(4, emptyMap()))
+        assertEquals(KeyEvent.KEYCODE_MEDIA_PREVIOUS, AdayoKey.sendCode(5, emptyMap()))
+        assertEquals(KeyEvent.KEYCODE_SEARCH, AdayoKey.sendCode(2016, emptyMap()))
+        assertEquals(KeyEvent.KEYCODE_ENDCALL, AdayoKey.sendCode(1001, emptyMap()))
+    }
+
+    @Test
+    fun `an unmapped key goes on as its virtual code so it can be bound`() {
+        assertEquals(12036, AdayoKey.sendCode(2036, emptyMap()))
+        assertEquals(2036, AdayoKey.adayoKeyOf(12036))
+        assertNull(AdayoKey.adayoKeyOf(KeyEvent.KEYCODE_MEDIA_NEXT))
+    }
+
+    @Test
+    fun `a bound key goes on as itself so its binding matches`() {
+        val bindings = mapOf(12036 to InputAction.AaKey(KeyEvent.KEYCODE_SEARCH))
+        assertEquals(12036, AdayoKey.sendCode(2036, bindings))
+        assertEquals(KeyEvent.KEYCODE_MEDIA_NEXT, AdayoKey.sendCode(4, mapOf(10004 to InputAction.None)))
+    }
+
+    @Test
+    fun `labels name the wheel key`() {
+        assertEquals("Wheel UserDefine (2036)", AdayoKey.label(12036))
+        assertEquals("Wheel key (2999)", AdayoKey.label(12999))
+        assertNull(AdayoKey.label(KeyEvent.KEYCODE_MEDIA_NEXT))
     }
 
     @Test
