@@ -1,0 +1,97 @@
+package com.andrerinas.openheadunit.main
+
+import android.content.Context
+import android.graphics.Typeface
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.widget.Button
+import android.widget.GridLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.andrerinas.openheadunit.R
+import com.andrerinas.openheadunit.connection.carkey.adayo.AdayoHvac
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.util.Locale
+
+/**
+ * BJ30E climate test: shows the raw values the car reports and sends the same codes the factory
+ * panel sends, so the driver can check both against the car before the climate strip is built on them.
+ * Raw numbers are shown on purpose; their meaning in degrees and fan steps is still being confirmed.
+ */
+object AdayoClimateTestDialog {
+
+    private val ROWS = listOf(
+        "Climate power" to AdayoHvac.ID_POWER,
+        "A/C" to AdayoHvac.ID_AC,
+        "AUTO" to AdayoHvac.ID_AUTO,
+        "Fan" to AdayoHvac.ID_FAN,
+        "Temp left" to AdayoHvac.ID_TEMP_LEFT,
+        "Temp right" to AdayoHvac.ID_TEMP_RIGHT,
+        "Recirc" to AdayoHvac.ID_RECIRC,
+        "MAX" to AdayoHvac.ID_MAX,
+        "Driver seat heat" to AdayoHvac.ID_SEAT_HEAT_LEFT,
+        "Driver seat cool" to AdayoHvac.ID_SEAT_COOL_LEFT,
+        "Inside" to AdayoHvac.ID_INSIDE,
+        "Outside" to AdayoHvac.ID_OUTSIDE,
+    )
+
+    fun show(context: Context) {
+        val hvac = AdayoHvac.connect()
+        if (hvac == null) {
+            MaterialAlertDialogBuilder(context, R.style.DarkAlertDialog)
+                .setTitle(R.string.adayo_climate_test)
+                .setMessage("The car's climate service did not answer. Please send the app log.")
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+            return
+        }
+        val pad = (16 * context.resources.displayMetrics.density).toInt()
+        val status = TextView(context).apply { typeface = Typeface.MONOSPACE; textSize = 15f }
+        val grid = GridLayout(context).apply { columnCount = 4 }
+        val root = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad / 2, pad, 0)
+            addView(status)
+            addView(grid)
+        }
+        val main = Handler(Looper.getMainLooper())
+        val refresh = object : Runnable {
+            override fun run() {
+                status.text = ROWS.joinToString("\n") { (name, id) -> String.format(Locale.ROOT, "%-17s %s", name, AdayoHvac.get(hvac, id) ?: "?") }
+                main.postDelayed(this, 1000)
+            }
+        }
+        fun button(label: String, action: (IBinder) -> Unit) = grid.addView(Button(context).apply {
+            text = label
+            isAllCaps = false
+            setOnClickListener { action(hvac); main.postDelayed({ refresh.run() }, 300) }
+        })
+        button("Power on") { AdayoHvac.send(it, AdayoHvac.REQ_POWER, AdayoHvac.switchValue(true)) }
+        button("Power off") { AdayoHvac.send(it, AdayoHvac.REQ_POWER, AdayoHvac.switchValue(false)) }
+        button("A/C on") { AdayoHvac.send(it, AdayoHvac.REQ_AC, AdayoHvac.switchValue(true)) }
+        button("A/C off") { AdayoHvac.send(it, AdayoHvac.REQ_AC, AdayoHvac.switchValue(false)) }
+        button("Fan −") { step(it, AdayoHvac.ID_FAN, AdayoHvac.REQ_FAN, up = false) }
+        button("Fan +") { step(it, AdayoHvac.ID_FAN, AdayoHvac.REQ_FAN, up = true) }
+        button("Temp −") { step(it, AdayoHvac.ID_TEMP_LEFT, AdayoHvac.REQ_TEMP_LEFT, up = false) }
+        button("Temp +") { step(it, AdayoHvac.ID_TEMP_LEFT, AdayoHvac.REQ_TEMP_LEFT, up = true) }
+        button("Seat heat 1") { AdayoHvac.send(it, AdayoHvac.REQ_SEAT_HEAT_LEFT, AdayoHvac.seatValue(1)) }
+        button("Seat heat off") { AdayoHvac.send(it, AdayoHvac.REQ_SEAT_HEAT_LEFT, AdayoHvac.seatValue(0)) }
+        button("Seat cool 1") { AdayoHvac.send(it, AdayoHvac.REQ_SEAT_COOL_LEFT, AdayoHvac.seatValue(1)) }
+        button("Seat cool off") { AdayoHvac.send(it, AdayoHvac.REQ_SEAT_COOL_LEFT, AdayoHvac.seatValue(0)) }
+
+        refresh.run()
+        MaterialAlertDialogBuilder(context, R.style.DarkAlertDialog)
+            .setTitle(R.string.adayo_climate_test)
+            .setView(root)
+            .setPositiveButton(android.R.string.ok, null)
+            .setOnDismissListener { main.removeCallbacks(refresh) }
+            .show()
+    }
+
+    private fun step(hvac: IBinder, id: Int, req: Int, up: Boolean) {
+        val raw = AdayoHvac.get(hvac, id) ?: return
+        val next = if (req == AdayoHvac.REQ_FAN) AdayoHvac.fanStep(raw, up) else AdayoHvac.tempStep(raw, up)
+        AdayoHvac.send(hvac, req, next)
+    }
+}

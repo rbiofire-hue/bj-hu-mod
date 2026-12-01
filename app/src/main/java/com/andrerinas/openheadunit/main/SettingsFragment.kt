@@ -2737,6 +2737,14 @@ class SettingsFragment : Fragment() {
                     updateSettingsList()
                 }
             ))
+            // Raw climate readings and the factory panel's own codes, to check against the car first.
+            items.add(SettingItem.SettingEntry(
+                stableId = "adayoClimateTest",
+                nameResId = R.string.adayo_climate_test,
+                value = "",
+                searchKeywords = "climate A/C air conditioning fan temperature seat Adayo",
+                onClick = { _ -> AdayoClimateTestDialog.show(requireContext()) }
+            ))
         }
 
         // --- Backup and reset ---

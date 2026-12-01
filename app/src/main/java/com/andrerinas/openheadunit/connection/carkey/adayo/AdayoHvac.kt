@@ -1,0 +1,95 @@
+package com.andrerinas.openheadunit.connection.carkey.adayo
+
+import android.os.IBinder
+import android.os.Parcel
+import com.andrerinas.openheadunit.utils.AppLog
+
+/**
+ * Climate control on Adayo units (BAIC BJ30E), through `com.adayo.system`'s CanbusService.
+ * The service is registered in ServiceManager without a permission check; its `getBinder(501)` is the
+ * IHvac the factory A/C panel itself uses. Codes and values below were read from the car's own log
+ * (`CanBus_HvacBAIC_B50X: handleCmd`) while pressing the factory panel.
+ */
+object AdayoHvac {
+
+    const val SERVICE = "com.adayo.service.CanbusService"
+    private const val CANBUS_DESCRIPTOR = "com.adayo.project.aidl.ICanbusService"
+    private const val HVAC_DESCRIPTOR = "com.adayo.project.aidl.IHvac"
+    private const val TX_GET_BINDER = 1
+    private const val TX_SEND_CMD = 3
+    private const val TX_GET_INT = 4
+    private const val MODE_HVAC = 501
+
+    // getInt ids (status) and sendCmd requests (commands).
+    const val ID_FAN = 1
+    const val ID_AC = 2
+    const val ID_POWER = 3
+    const val ID_TEMP_RIGHT = 4
+    const val ID_AUTO = 5
+    const val ID_TEMP_LEFT = 6
+    const val ID_RECIRC = 13
+    const val ID_MAX = 35
+    const val ID_SEAT_HEAT_LEFT = 72
+    const val ID_SEAT_COOL_LEFT = 75
+    const val ID_OUTSIDE = 76
+    const val ID_INSIDE = 77
+
+    const val REQ_AC = 101
+    const val REQ_POWER = 106
+    const val REQ_FAN = 111
+    const val REQ_TEMP_LEFT = 113
+    const val REQ_SEAT_HEAT_LEFT = 132
+    const val REQ_SEAT_COOL_LEFT = 134
+
+    /** Switches take (and report) 1 for on, 2 for off. */
+    fun switchValue(on: Boolean) = if (on) 1 else 2
+
+    /** Seat heat and cooling report 0 for off; the command takes 4 for off and 1..3 for a level. */
+    fun seatValue(level: Int) = if (level in 1..3) level else 4
+
+    /** One fan step from [raw]; the panel sends absolute levels, 2..9 while the climate is on. */
+    fun fanStep(raw: Int, up: Boolean) = (raw + if (up) 1 else -1).coerceIn(FAN_MIN, FAN_MAX)
+
+    /** One temperature step from [raw], the 6-bit value the panel sends. */
+    fun tempStep(raw: Int, up: Boolean) = (raw + if (up) 1 else -1).coerceIn(0, 63)
+
+    const val FAN_MIN = 2
+    const val FAN_MAX = 9
+
+    /** The IHvac binder, or null when this unit has no CanbusService. */
+    fun connect(): IBinder? = try {
+        // ServiceManager is hidden API; on Android 9 getService is on the allowed (light grey) list.
+        val canbus = Class.forName("android.os.ServiceManager")
+            .getMethod("getService", String::class.java)
+            .invoke(null, SERVICE) as IBinder?
+        canbus?.let { transact(it, CANBUS_DESCRIPTOR, TX_GET_BINDER, { writeInt(MODE_HVAC) }) { readStrongBinder() } }
+    } catch (e: Exception) {
+        AppLog.e("AdayoHvac: CanbusService not reachable", e)
+        null
+    }
+
+    fun get(hvac: IBinder, id: Int): Int? = transact(hvac, HVAC_DESCRIPTOR, TX_GET_INT, { writeInt(id) }) { readInt() }
+
+    fun send(hvac: IBinder, req: Int, value: Int): Boolean {
+        AppLog.i("AdayoHvac: sendCmd $req = $value")
+        return transact(hvac, HVAC_DESCRIPTOR, TX_SEND_CMD, { writeInt(req); writeInt(value) }) { true } ?: false
+    }
+
+    private fun <T> transact(binder: IBinder, descriptor: String, code: Int, args: Parcel.() -> Unit, read: Parcel.() -> T): T? {
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        return try {
+            data.writeInterfaceToken(descriptor)
+            data.args()
+            binder.transact(code, data, reply, 0)
+            reply.readException()
+            reply.read()
+        } catch (e: Exception) {
+            AppLog.e("AdayoHvac: call $code on $descriptor failed", e)
+            null
+        } finally {
+            reply.recycle()
+            data.recycle()
+        }
+    }
+}

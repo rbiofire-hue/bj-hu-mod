@@ -1740,6 +1740,7 @@
     <string name="show_only_phones">Show only phones</string>
     <string name="oem_app_management">OEM App Conflict Management (ADB)</string>
     <string name="adayo_remember_brightness">Remember screen brightness</string>
+    <string name="adayo_climate_test">Climate test (BJ30E)</string>
     <string name="adayo_remember_brightness_summary">Keeps your day and headlights-on brightness after the car restarts</string>
     <string name="adayo_remember_brightness_help">The car resets screen brightness every time it starts. With this on, the app saves the brightness you set with the headlights off and with them on, and puts it back after each start and each time the headlights switch. Until you set a headlights-on level, it uses the dimmest.</string>
     <string name="oem_app_management_help">Finds factory apps on this unit that take over USB or Bluetooth connections before this app can. You can disable and stop each one, or restore it later. This needs root, or ADB over the network on port 5555 of this unit. An option disables these apps each time this app starts.</string>
