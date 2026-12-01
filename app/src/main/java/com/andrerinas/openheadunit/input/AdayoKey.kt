@@ -35,6 +35,7 @@ object AdayoKey {
     private const val FUNC_KEY = 1
     private const val FUNC_LAMP_STATE = 5
     private const val FUNC_CAR_GEAR = 13
+    private const val FUNC_CAR_SPEED = 11
     private const val MODE_SYSTEM = 102
     private const val FUNC_BACKLIGHT_LEVEL = 1
 
@@ -113,6 +114,10 @@ object AdayoKey {
     /** A gear report, `onDataChange(100, 13, [McuDef.CarGear])`; null when this is not one. */
     fun parseGear(mode: Int, func: Int, data: IntArray?): Int? =
         if (mode == MODE_MCU && func == FUNC_CAR_GEAR && data != null && data.isNotEmpty()) data[0] else null
+
+    /** A speed report in km/h, `onDataChange(100, 11, [speed])`; null when this is not one. */
+    fun parseSpeed(mode: Int, func: Int, data: IntArray?): Int? =
+        if (mode == MODE_MCU && func == FUNC_CAR_SPEED && data != null && data.isNotEmpty()) data[0] else null
 
     /** A screen brightness change, `onDataChange(102, 1, [level])`; null when this is not one. */
     fun parseBacklight(mode: Int, func: Int, data: IntArray?): Int? =

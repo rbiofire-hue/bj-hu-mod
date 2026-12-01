@@ -2737,6 +2737,17 @@ class SettingsFragment : Fragment() {
                     updateSettingsList()
                 }
             ))
+            items.add(SettingItem.ToggleSettingEntry(
+                stableId = "adayoClimateStrip",
+                nameResId = R.string.adayo_climate_strip,
+                descriptionResId = null,
+                isChecked = settings.adayoClimateStrip,
+                searchKeywords = "climate A/C air conditioning fan temperature seat strip panel Adayo",
+                onCheckedChanged = { isChecked ->
+                    settings.adayoClimateStrip = isChecked
+                    updateSettingsList()
+                }
+            ))
             // Raw climate readings and the factory panel's own codes, to check against the car first.
             items.add(SettingItem.SettingEntry(
                 stableId = "adayoClimateTest",

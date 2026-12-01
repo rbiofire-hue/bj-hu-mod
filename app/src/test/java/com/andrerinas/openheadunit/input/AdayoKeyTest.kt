@@ -118,17 +118,20 @@ class AdayoKeyTest {
     }
 
     @Test
-    fun `fan steps stay within the levels the car reports while on`() {
+    fun `fan steps stay within the car's 0 to 8 levels`() {
         assertEquals(4, AdayoHvac.fanStep(3, up = true))
         assertEquals(AdayoHvac.FAN_MAX, AdayoHvac.fanStep(AdayoHvac.FAN_MAX, up = true))
         assertEquals(AdayoHvac.FAN_MIN, AdayoHvac.fanStep(AdayoHvac.FAN_MIN, up = false))
-        // Climate off reports 1; a step down never sends below the lowest running level.
-        assertEquals(AdayoHvac.FAN_MIN, AdayoHvac.fanStep(1, up = false))
+        // Panel fan 3 reads 4 (checked on the car); 1 is fan off.
+        assertEquals(3, AdayoHvac.fanLevel(4))
+        assertEquals(0, AdayoHvac.fanLevel(1))
+        assertEquals(8, AdayoHvac.fanLevel(9))
     }
 
     @Test
-    fun `temperature steps by one raw unit`() {
-        assertEquals(17, AdayoHvac.tempStep(16, up = true))
-        assertEquals(15, AdayoHvac.tempStep(16, up = false))
+    fun `temperature steps by one degree within the panel's range`() {
+        assertEquals(23, AdayoHvac.tempStep(22, up = true))
+        assertEquals(AdayoHvac.TEMP_MIN, AdayoHvac.tempStep(AdayoHvac.TEMP_MIN, up = false))
+        assertEquals(AdayoHvac.TEMP_MAX, AdayoHvac.tempStep(AdayoHvac.TEMP_MAX, up = true))
     }
 }

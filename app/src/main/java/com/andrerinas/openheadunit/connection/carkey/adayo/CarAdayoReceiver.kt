@@ -52,7 +52,8 @@ class CarAdayoReceiver : CarKeyReceiver {
             reply?.writeNoException()
             AdayoKey.parse(mode, func, values)?.let { event -> main.post { onKey(event) } }
             AdayoKey.parseLamp(mode, func, values)?.let { on -> main.post { onLamp(on) } }
-            AdayoKey.parseGear(mode, func, values)?.let { gear -> main.post { onGear(gear) } }
+            AdayoKey.parseGear(mode, func, values)?.let { gear -> CarSignal.gear = gear; main.post { onGear(gear) } }
+            AdayoKey.parseSpeed(mode, func, values)?.let { CarSignal.speedKmh = it }
             AdayoKey.parseBacklight(mode, func, values)?.let { level -> main.post { onBacklight(level) } }
             return true
         }

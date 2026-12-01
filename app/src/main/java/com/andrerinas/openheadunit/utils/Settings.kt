@@ -3030,6 +3030,14 @@ class Settings(private val context: Context) {
         set(value) = prefs.edit().putBoolean("native-aa-enable-bluetooth", value).apply()
 
     // Adayo units: save the driver's screen brightness for headlights on and off, put it back after each start.
+    var adayoClimateStrip: Boolean
+        get() = prefs.getBoolean("adayo-climate-strip", false)
+        set(value) = prefs.edit().putBoolean("adayo-climate-strip", value).apply()
+
+    /** The right inset plus the climate strip's width when the strip is on. */
+    val effectiveInsetRight: Int
+        get() = insetRight + if (adayoClimateStrip) com.andrerinas.openheadunit.view.ClimateStrip.width() else 0
+
     var adayoRememberBrightness: Boolean
         get() = prefs.getBoolean("adayo-remember-brightness", true)
         set(value) = prefs.edit().putBoolean("adayo-remember-brightness", value).apply()

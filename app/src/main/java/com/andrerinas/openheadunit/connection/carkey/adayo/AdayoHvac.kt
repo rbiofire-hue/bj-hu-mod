@@ -47,14 +47,20 @@ object AdayoHvac {
     /** Seat heat and cooling report 0 for off; the command takes 4 for off and 1..3 for a level. */
     fun seatValue(level: Int) = if (level in 1..3) level else 4
 
-    /** One fan step from [raw]; the panel sends absolute levels, 2..9 while the climate is on. */
+    /** One fan step from [raw]; raw is the panel's level plus one (1 = fan off, 9 = level 8). */
     fun fanStep(raw: Int, up: Boolean) = (raw + if (up) 1 else -1).coerceIn(FAN_MIN, FAN_MAX)
 
-    /** One temperature step from [raw], the 6-bit value the panel sends. */
-    fun tempStep(raw: Int, up: Boolean) = (raw + if (up) 1 else -1).coerceIn(0, 63)
+    /** The fan level the car's panel shows, 0 (off) to 8. */
+    fun fanLevel(raw: Int) = (raw - 1).coerceIn(0, FAN_MAX - 1)
 
-    const val FAN_MIN = 2
+    /** One temperature step from [raw]; raw is whole degrees C, as the panel shows. */
+    // shortcut: 16..32 °C assumed; widen if the car's panel goes further.
+    fun tempStep(raw: Int, up: Boolean) = (raw + if (up) 1 else -1).coerceIn(TEMP_MIN, TEMP_MAX)
+
+    const val FAN_MIN = 1
     const val FAN_MAX = 9
+    const val TEMP_MIN = 16
+    const val TEMP_MAX = 32
 
     /** The IHvac binder, or null when this unit has no CanbusService. */
     fun connect(): IBinder? = try {

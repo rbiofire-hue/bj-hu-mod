@@ -1150,6 +1150,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         registerAudioModeListener()
 
         setContentView(R.layout.activity_headunit)
+        if (settings.adayoClimateStrip) {
+            com.andrerinas.openheadunit.view.ClimateStrip.attach(findViewById(android.R.id.content))
+        }
 
         if (settings.showPerformanceOverlay) {
             attachPerformanceOverlay()
