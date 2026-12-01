@@ -589,6 +589,7 @@ const $$=(r,q)=>r.querySelector(q);
 const store={get:(k,d)=>{try{const v=CAR.getPref?CAR.getPref('aegis-'+k):localStorage.getItem('aegis-'+k);return v==null||v===''?d:JSON.parse(v);}catch(e){return d;}},
   set:(k,v)=>{try{const s=JSON.stringify(v);if(CAR.setPref)CAR.setPref('aegis-'+k,s);else localStorage.setItem('aegis-'+k,s);}catch(e){}}};
 const P={name:store.get('name','007'),desig:store.get('desig','00 Section'),voice:store.get('voice',1),welcome:store.get('welcome',true),sound:store.get('sound',true),music:store.get('music',true),dmus:store.get('dmus','night'),mvol:store.get('mvol',60),theme:store.get('theme',0)};
+if(P.voice>1)P.voice=1; // one recorded voice now (was male/female speech)
 const saveP=k=>store.set(k,P[k]);
 let career=store.get('career',{pts:0,gold:0,silver:0,bronze:0}),history=store.get('history',[]);
 const RANKS=[[0,'Trainee'],[1000,'Field Agent'],[3000,'Senior Agent'],[6000,'Double-O Agent']];
@@ -601,7 +602,8 @@ let subT;
 const say=(text,sub,mute)=>{const ms=Math.max(3200,text.length*70),s=el&&$$(el,'.ag-sub'),m=el&&$$(el,'.ag-msg');[s,m].forEach(x=>{if(x){x.textContent=sub||text;x.classList.add('show');}});clearTimeout(subT);
   subT=setTimeout(()=>{if(s)s.classList.remove('show');const m2=el&&$$(el,'.ag-msg');if(m2){m2.classList.remove('show');m2.textContent=idleMsg();}},ms);
   if(!P.voice||mute)return;duck(ms);
-  if(CAR.speak){CAR.speak(text,P.voice);return;} // app: Android TextToSpeech, Locale.UK
+  if(voice(text))return; // rr's recording (Edward, ElevenLabs), one clip per line
+  if(CAR.speak){CAR.speak(text,P.voice);return;} // other lines: Android TextToSpeech, when the car has it
   const ss=window.speechSynthesis;if(!ss)return;try{ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.97;u.pitch=P.voice===1?.85:1.05;
     const vs=ss.getVoices().filter(v=>/en[-_]GB/i.test(v.lang)),want=P.voice===1?/male|daniel|arthur|george|oliver|ryan/i:/female|serena|kate|libby|sonia|hazel/i;
     u.voice=vs.filter(v=>want.test(v.name)&&!(P.voice===1&&/female/i.test(v.name)))[0]||vs[0]||null;ss.speak(u);}catch(e){}};
@@ -612,7 +614,9 @@ const quip=()=>Q[Math.random()*Q.length|0];
 // Music switch = loops and stings; Sounds switch = clicks, beeps and the launch.
 const SB='sounds/'; // in the app: file:///android_asset/climate/sounds/
 const BUF={},LOOPS={'loop-standby':1,'loop-night':1,'loop-mission':1};
-let pendSting='',ac=null,mus=null,musName='',stg=null,stgT=0,stgOn=false,duckT=0,NB=null,wantMus='';
+// the handler's lines, in the order of spy-sounds/voice-script.txt = sounds/voice/v01..v38
+const VL=["Welcome back, Agent. A.E.G.I.S. is online. We have a new assignment waiting for you.", "A.E.G.I.S. is now online. New mission available.", "New mission accepted: Operation Golden Lotus. Good luck, Agent.", "New mission accepted: Operation Mountain Echo. Good luck, Agent.", "New mission accepted: Operation Mekong Shield. Good luck, Agent.", "New mission accepted: Operation Shadow River. Good luck, Agent.", "New mission accepted: Operation Southern Phantom. Good luck, Agent.", "New mission accepted: Operation Ancient Guardian. Good luck, Agent.", "Mission ended. We shall call it a tactical withdrawal.", "Excellent work, Agent. Gold medal. Another assignment awaits.", "Excellent work, Agent. Silver medal. Another assignment awaits.", "Excellent work, Agent. Bronze medal. Another assignment awaits.", "There is no active mission, Agent. Accept one first.", "No target selected, Agent. Tap a blip on the radar.", "Out of range for the rocket launcher. Try something with a longer reach.", "Out of range for the grenade. Try something with a longer reach.", "Pulse discharging.", "Simulated launch confirmed.", "The pulse found nothing in range. Q will want a word.", "Target neutralised.", "Multiple targets neutralised.", "Shield damaged. One more hit should do it.", "Do try to bring the gadgets back in one piece, Agent.", "I spent three months on that switch. Please be gentle.", "Remember, it is only a simulation. The paperwork, however, is real.", "Splendid. Q branch will be insufferable about this.", "Reloading. Do try not to look so impatient.", "Stealth engaged. They will not see us coming.", "Stealth disengaged.", "Save it for a mission, Agent.", "Smoke screen deployed.", "Decoys away.", "Drone launched. Target identities on screen.", "Finish the current mission first, Agent.", "One thing at a time, Agent.", "Still reloading. Patience is a virtue, Agent.", "Earn a Silver medal to unlock this colour, Agent.", "Earn 3 Gold medals to unlock this colour, Agent."];
+let pendV='',vsrc=null,pendSting='',ac=null,mus=null,musName='',stg=null,stgT=0,stgOn=false,duckT=0,NB=null,wantMus='';
 const MV=()=>P.music?P.mvol/100*.8:0;
 const actx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}
     ac.fx=ac.createGain();ac.fx.connect(ac.destination);ac.mu=ac.createGain();ac.mu.gain.value=MV();ac.mu.connect(ac.destination);}
@@ -620,9 +624,11 @@ const actx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioConte
 // edges of the real sound, so a loop does not click on the mp3's silent padding
 const edges=b=>{const c=b.getChannelData(0),n=c.length;let i=0,j=n-1;while(i<n&&Math.abs(c[i])<1e-3)i++;while(j>i&&Math.abs(c[j])<1e-3)j--;b._ls=i/b.sampleRate;b._le=(j+1)/b.sampleRate;};
 const load=n=>{if(BUF[n])return;const a=actx();if(!a)return;BUF[n]='loading';const x=new XMLHttpRequest();x.open('GET',SB+n+'.mp3');x.responseType='arraybuffer';
-  x.onload=()=>{a.decodeAudioData(x.response,b=>{if(LOOPS[n])edges(b);BUF[n]=b;if(n===pendSting){pendSting='';sting(n);}else if(n===wantMus)music(n);},()=>{BUF[n]=null;});};x.onerror=()=>{BUF[n]=null;};x.send();};
-const preload=()=>['intro',P.dmus==='spy'?'loop-standby':'loop-night','accepted','loop-mission','target1','target2','target3','lockbeeps','launch-boom','complete'].forEach(load);
+  x.onload=()=>{a.decodeAudioData(x.response,b=>{if(LOOPS[n])edges(b);BUF[n]=b;if(n===pendV){pendV='';vplay(n);}else if(n===pendSting){pendSting='';sting(n);}else if(n===wantMus)music(n);},()=>{BUF[n]=null;});};x.onerror=()=>{BUF[n]=null;};x.send();};
+const preload=()=>['intro',P.dmus==='spy'?'loop-standby':'loop-night','accepted','loop-mission','target1','target2','target3','lockbeeps','launch-boom','complete'].concat(P.voice?VL.map((_,i)=>'voice/v'+(i<9?'0':'')+(i+1)):[]).forEach(load);
 const ready=n=>BUF[n]&&BUF[n]!=='loading';
+const vplay=n=>{const a=actx();if(!a)return;if(vsrc){try{vsrc.stop();}catch(e){}}vsrc=null;if(!ready(n)){pendV=n;load(n);return;}vsrc=clip(n,a.destination,1);};
+const voice=t=>{const i=VL.indexOf(t);if(i<0)return false;vplay('voice/v'+(i<9?'0':'')+(i+1));return true;};
 const clip=(n,bus,vol)=>{const a=actx();if(!a)return null;if(!ready(n)){load(n);return null;}const s=a.createBufferSource(),g=a.createGain();s.buffer=BUF[n];g.gain.value=vol==null?1:vol;s.connect(g);g.connect(bus);s.start();return s;};
 const bed=()=>spy&&phase==='dash'&&parked()?(M?'loop-mission':P.dmus==='spy'?'loop-standby':'loop-night'):'';
 const music=n=>{wantMus=n;const a=actx();if(!a)return;if(!n||!P.music){fadeOut();return;}if(stgOn)return;if(mus&&musName===n)return;if(!ready(n)){load(n);return;}
@@ -752,7 +758,7 @@ const upd={brief:()=>{const b=el&&$$(el,'.ag-bb');if(b)b.innerHTML=briefHTML();}
 // --- activation: logo, welcome, Laos, radar, gadgets, online ---
 const activate=()=>{phase='intro';const body=$$(el,'.ag-body'),steps=[`Agent ${P.name} identified`,'Laos Operations initialising','Radar systems online','Gadget simulations armed','A.E.G.I.S. online'];
   body.innerHTML=`<div class="ag-intro" data-g="skip">${logo('ag-big draw')}<h2>A.E.G.I.S.</h2><p class="ag-tag">Advanced Elite Global Intelligence System</p><ul>${steps.map(s=>`<li>${CHECK}<span>${esc(s)}</span></li>`).join('')}</ul><small>Tap to skip</small></div>`;
-  sting('intro');if(P.welcome)say(greeting());
+  sting('intro');if(P.welcome)say(VL[0],greeting());
   const lis=body.querySelectorAll('li');lis.forEach((li,i)=>setTimeout(()=>{if(phase!=='intro')return;li.classList.add('on');SFX.relay();if(i===lis.length-1)setTimeout(finishIntro,1100);},1600+i*900));};
 const finishIntro=()=>{if(phase!=='intro')return;phase='dash';paint();music(bed());say('A.E.G.I.S. is now online. New mission available.');};
 
@@ -785,7 +791,7 @@ const fire=g=>{const s=G[g.id];
     if(killed>1)gained+=50*(killed-1);score+=gained;
     setTimeout(()=>{busy=false;back();
       if(!hit.length)say('The pulse found nothing in range. Q will want a word.');
-      else if(killed)say(killed>1?`${killed} targets neutralised.`:'Target neutralised.');else say('Shield damaged. One more hit should do it.');
+      else if(killed)say(killed>1?'Multiple targets neutralised.':'Target neutralised.',killed>1?`${killed} targets neutralised.`:'');else say('Shield damaged. One more hit should do it.');
       if(s.uses<=0)reload(g);else if(Math.random()<.25)setTimeout(()=>say(quip()),2600);
       upd.tid();upd.brief();upd.score();upd.ro();if(M&&!targets.length)setTimeout(()=>endMission(false),1400);},700);};};
 const reload=g=>{const s=G[g.id],t=performance.now();s.reload=.01;upd.gad(g.id);SFX.reload();say(quip());
@@ -877,7 +883,7 @@ const onRadar=e=>{const cv=e.target.closest('.ag-radar canvas');if(!cv||!M)retur
 
 // --- agent profile: one row on the Ambience page; tapping it opens a small sheet ---
 let sheetOpen=false;
-const VOICES=['Off','British male','British female'],MVOLS=[['Low',35],['Medium',60],['High',90]];
+const VOICES=['Off','Edward'],MVOLS=[['Low',35],['Medium',60],['High',90]];
 const LOCK=I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
 const swtP=(k,l)=>`<div role="button" class="swt ${P[k]?'on':''}" data-pk="${k}"><span class="lbl">${l}</span><span class="pill"><i></i></span></div>`;
 const sheetHTML=()=>`<div class="agsheet" data-pp="close"><div class="agcard" data-pp="card"><h3>Agent profile<span role="button" class="x" data-pp="close" aria-label="Close">${I('<path d="M6 6l12 12M18 6L6 18"/>')}</span></h3>
@@ -893,7 +899,7 @@ const onProfile=e=>{const b=e.target.closest('[data-pv],[data-pk],[data-pt],[dat
   if(d.pp==='card')return;
   if(d.pp==='open'){sheetOpen=true;SFX.click();}
   else if(d.pp==='close'){sheetOpen=false;}
-  else if(d.pp==='prev'){say(greeting());return;}
+  else if(d.pp==='prev'){say(VL[0],greeting());return;}
   else if(d.pv){P.voice=+d.pv;saveP('voice');}
   else if(d.pm){P.mvol=+d.pm;saveP('mvol');setMusicVol();}
   else if(d.pd){P.dmus=d.pd;saveP('dmus');load(bed()||'loop-'+(d.pd==='spy'?'standby':'night'));setMusicVol();}
