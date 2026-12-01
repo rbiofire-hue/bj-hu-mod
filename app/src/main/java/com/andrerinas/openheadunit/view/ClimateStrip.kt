@@ -15,7 +15,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.widget.FrameLayout
-import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
@@ -223,27 +222,21 @@ class ClimateStrip private constructor(context: Context, private val hvac: IBind
             read = { get(AdayoHvac.ID_FAN)?.let(AdayoHvac::fanLevel) },
             write = { send(AdayoHvac.REQ_FAN, it + 1) }), panelRow(1.4f))
         addView(subhead("Switches"))
-        addView(GridLayout(context).apply {
-            columnCount = 3
-            listOf(
+        addView(grid(3, listOf(
                 switch("A/C", AdayoHvac.ID_AC, AdayoHvac.REQ_AC),
                 switch("AUTO", AdayoHvac.ID_AUTO, AdayoHvac.REQ_AUTO),
                 switch("Power", AdayoHvac.ID_POWER, AdayoHvac.REQ_POWER),
                 switch("MAX", AdayoHvac.ID_MAX, AdayoHvac.REQ_MAX),
                 switch("Defrost", AdayoHvac.ID_DEFROST, AdayoHvac.REQ_DEFROST),
                 switch("Ionizer", AdayoHvac.ID_ION, AdayoHvac.REQ_ION),
-            ).forEach { v -> addView(v, gridCell()) }
-        }, panelRow(2f))
+        )), panelRow(2f))
         addView(subhead("Seats"))
-        addView(GridLayout(context).apply {
-            columnCount = 2
-            listOf(
+        addView(grid(2, listOf(
                 seat("Driver heat", AdayoHvac.ID_SEAT_HEAT_LEFT, AdayoHvac.REQ_SEAT_HEAT_LEFT, HEAT),
                 seat("Driver cool", AdayoHvac.ID_SEAT_COOL_LEFT, AdayoHvac.REQ_SEAT_COOL_LEFT, COLD),
                 seat("Passenger heat", AdayoHvac.ID_SEAT_HEAT_RIGHT, AdayoHvac.REQ_SEAT_HEAT_RIGHT, HEAT),
                 seat("Passenger cool", AdayoHvac.ID_SEAT_COOL_RIGHT, AdayoHvac.REQ_SEAT_COOL_RIGHT, COLD),
-            ).forEach { v -> addView(v, gridCell()) }
-        }, panelRow(2f))
+        )), panelRow(2f))
     }
 
     /** − slider + with the value; the car is told when the finger lifts, not on every move. */
@@ -316,9 +309,15 @@ class ClimateStrip private constructor(context: Context, private val hvac: IBind
         setPadding(0, dp(8), 0, dp(2))
     }
 
-    private fun gridCell() = GridLayout.LayoutParams(
-        GridLayout.spec(GridLayout.UNDEFINED, 1f), GridLayout.spec(GridLayout.UNDEFINED, 1f),
-    ).apply { width = 0; height = 0; setMargins(dp(3), dp(3), dp(3), dp(3)) }
+    /** Equal cells, [columns] per row (GridLayout weights need API 21; the app supports 16). */
+    private fun grid(columns: Int, views: List<View>) = LinearLayout(context).apply {
+        orientation = VERTICAL
+        views.chunked(columns).forEach { cells ->
+            addView(LinearLayout(context).apply {
+                cells.forEach { addView(it, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) }) }
+            }, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        }
+    }
 
     private fun panelRow(weight: Float) = LayoutParams(LayoutParams.MATCH_PARENT, 0, weight)
 
