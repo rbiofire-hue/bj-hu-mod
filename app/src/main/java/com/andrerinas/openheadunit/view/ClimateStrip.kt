@@ -14,6 +14,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings.System
+import android.speech.tts.TextToSpeech
 import android.view.Gravity
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -22,6 +23,7 @@ import com.andrerinas.openheadunit.connection.carkey.adayo.AdayoHvac
 import com.andrerinas.openheadunit.utils.CarSignal
 import com.andrerinas.openheadunit.utils.Settings
 import org.json.JSONObject
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
@@ -40,6 +42,11 @@ class ClimateStrip private constructor(
     private val main = Handler(Looper.getMainLooper())
     /** The car reports no state for the rear defrost; remember the last command instead. */
     @Volatile private var rearDefrost = false
+    /** A.E.G.I.S. spy mode: its agent settings, and the handler's voice (made on first use). */
+    private val aegisPrefs = context.getSharedPreferences("aegis", Context.MODE_PRIVATE)
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private var pendingLine: Pair<String, Int>? = null
 
     init {
         setBackgroundColor(Color.TRANSPARENT)
@@ -48,6 +55,10 @@ class ClimateStrip private constructor(
         overScrollMode = OVER_SCROLL_NEVER
         getSettings().javaScriptEnabled = true
         getSettings().allowFileAccess = true
+        // spy mode loads its sound clips (climate/sounds) with XHR, and starts music from timers, not only from taps
+        @Suppress("DEPRECATION")
+        getSettings().allowFileAccessFromFileURLs = true
+        if (Build.VERSION.SDK_INT >= 17) getSettings().mediaPlaybackRequiresUserGesture = false
         addJavascriptInterface(Bridge(), "Car")
         // One design pixel = screen width / 1920 (exactly one pixel on rr's 1920 × 1080, density 1 screen).
         val zoom = screenWidth() / DESIGN_WIDTH / resources.displayMetrics.density
@@ -93,6 +104,22 @@ class ClimateStrip private constructor(
                 else -> CarSignal.read(context).let { lamp -> lamp == -1 || settings.resolveCarSignalNight(lamp) }
             })
         }.toString()
+    }
+
+    /** British English; 1 = male voice, 2 = female. The engine's own voice is used, with a lower or higher pitch. */
+    private fun speakNow(text: String, voice: Int) {
+        val t = tts ?: return
+        t.setPitch(if (voice == 1) 0.85f else 1.05f)
+        t.setSpeechRate(0.97f)
+        if (Build.VERSION.SDK_INT >= 21) t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "aegis")
+        else @Suppress("DEPRECATION") t.speak(text, TextToSpeech.QUEUE_FLUSH, null)
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        tts?.shutdown()
+        tts = null
+        ttsReady = false
     }
 
     private fun wifi() = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
@@ -156,6 +183,26 @@ class ClimateStrip private constructor(
         @JavascriptInterface fun setAmbient(i: Int) { settings.adayoClimateAmbient = i }
 
         @JavascriptInterface fun setTheme(i: Int) { settings.adayoClimateTheme = i.coerceIn(0, 2) }
+
+        /** Spy mode's agent settings (JSON text), kept by the app so they survive reinstalls of the page. */
+        @JavascriptInterface fun getPref(key: String): String = aegisPrefs.getString(key, "") ?: ""
+
+        @JavascriptInterface fun setPref(key: String, value: String) { aegisPrefs.edit().putString(key, value).apply() }
+
+        /** The spy handler speaks through Android's text-to-speech; the first line waits for the engine to start. */
+        @JavascriptInterface fun speak(text: String, voice: Int) {
+            main.post {
+                if (tts == null) tts = TextToSpeech(context) { status ->
+                    if (status == TextToSpeech.SUCCESS) {
+                        tts?.language = Locale.UK
+                        ttsReady = true
+                        pendingLine?.let { speakNow(it.first, it.second) }
+                    }
+                    pendingLine = null
+                }
+                if (ttsReady) speakNow(text, voice) else pendingLine = text to voice
+            }
+        }
     }
 
     companion object {
