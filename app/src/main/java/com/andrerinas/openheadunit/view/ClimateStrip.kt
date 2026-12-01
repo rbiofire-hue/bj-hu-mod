@@ -143,7 +143,7 @@ class ClimateStrip private constructor(context: Context, private val hvac: IBind
     private fun tempText(): CharSequence {
         val t = get(AdayoHvac.ID_TEMP_LEFT)
         if (!climateOn() || t == null || t <= 0) return "--"
-        return SpannableStringBuilder("$t").append("°", RelativeSizeSpan(0.55f), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return SpannableStringBuilder("$t").appendSpan("°", RelativeSizeSpan(0.55f))
     }
 
     /** Tinted blue below 22° and red above, as in the mock-up. */
@@ -171,11 +171,11 @@ class ClimateStrip private constructor(context: Context, private val hvac: IBind
             gears.text = SpannableStringBuilder().apply {
                 listOf("P", "R", "N", "D").forEachIndexed { i, g ->
                     if (i > 0) append("  ")
-                    append(g, ForegroundColorSpan(if (g == lit) TEXT else GEAR_OFF), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    appendSpan(g, ForegroundColorSpan(if (g == lit) TEXT else GEAR_OFF))
                 }
             }
             speed.text = SpannableStringBuilder((CarSignal.speedKmh ?: 0).toString())
-                .append(" km/h", RelativeSizeSpan(0.42f), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                .appendSpan(" km/h", RelativeSizeSpan(0.42f))
         }
         val taps = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent) = true
@@ -393,6 +393,14 @@ class ClimateStrip private constructor(context: Context, private val hvac: IBind
                 cells.forEach { addView(it, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }) }
             }, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         }
+    }
+
+    /** append(text, span, flags) needs API 21; the app supports 16. */
+    private fun SpannableStringBuilder.appendSpan(text: CharSequence, span: Any): SpannableStringBuilder {
+        val start = length
+        append(text)
+        setSpan(span, start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return this
     }
 
     private fun weighted() = LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
