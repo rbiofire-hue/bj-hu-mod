@@ -65,6 +65,9 @@ class CarAdayoReceiver : CarKeyReceiver {
             val ok = binder != null && call(binder, AdayoKey.TX_REGISTER) { writeStrongBinder(callback) }
             AppLog.i("CarAdayoReceiver: car service connected, key callback registered=$ok")
             binder?.let(::readLamp)?.let(::onLamp)
+            // Gear and speed callbacks only report changes; start from the values now.
+            binder?.let { readInt(it, AdayoKey.TX_GET_CAR_GEAR) }?.let { CarSignal.gear = it }
+            binder?.let { readInt(it, AdayoKey.TX_GET_CAR_SPEED) }?.let { CarSignal.speedKmh = it }
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
@@ -116,16 +119,19 @@ class CarAdayoReceiver : CarKeyReceiver {
     }
 
     /** The headlight state now; the callback only reports changes. */
-    private fun readLamp(binder: IBinder): Boolean? {
+    private fun readLamp(binder: IBinder): Boolean? = readInt(binder, AdayoKey.TX_GET_LAMP_STATE)?.let(AdayoKey::lampOn)
+
+    /** A no-argument int getter of the car service; null when the call fails. */
+    private fun readInt(binder: IBinder, code: Int): Int? {
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         return try {
             data.writeInterfaceToken(AdayoKey.SERVICE_DESCRIPTOR)
-            binder.transact(AdayoKey.TX_GET_LAMP_STATE, data, reply, 0)
+            binder.transact(code, data, reply, 0)
             reply.readException()
-            AdayoKey.lampOn(reply.readInt())
+            reply.readInt()
         } catch (e: Exception) {
-            AppLog.e("CarAdayoReceiver: reading the headlight state failed", e)
+            AppLog.e("CarAdayoReceiver: car service call $code failed", e)
             null
         } finally {
             reply.recycle()

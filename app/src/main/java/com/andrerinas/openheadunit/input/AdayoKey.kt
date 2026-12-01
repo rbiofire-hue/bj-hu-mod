@@ -28,6 +28,9 @@ object AdayoKey {
 
     /** ICarService.mcu_getLampState(): the headlight state now, as a [lampOn] value. */
     const val TX_GET_LAMP_STATE = 21
+    /** ICarService.mcu_getCarSpeed() (km/h) and mcu_getCarGear() (McuDef.CarGear): the value now. */
+    const val TX_GET_CAR_SPEED = 207
+    const val TX_GET_CAR_GEAR = 209
     // sys_setBackLightLevel(int); carmanager keeps separate levels for headlights on and off.
     const val TX_SET_BACKLIGHT_LEVEL = 27
 
