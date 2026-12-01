@@ -3,23 +3,25 @@ package com.andrerinas.openheadunit.view
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.ServiceConnection
 import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
 import android.graphics.Color
-import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.provider.Settings.System
+import android.os.Parcel
 import android.speech.tts.TextToSpeech
 import android.view.Gravity
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.widget.FrameLayout
 import com.andrerinas.openheadunit.connection.carkey.adayo.AdayoHvac
+import com.andrerinas.openheadunit.input.AdayoKey
 import com.andrerinas.openheadunit.utils.CarSignal
 import com.andrerinas.openheadunit.utils.Settings
 import org.json.JSONObject
@@ -47,6 +49,12 @@ class ClimateStrip private constructor(
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var pendingLine: Pair<String, Int>? = null
+    /** carmanager's car service: the screen backlight is set there, not in Android's brightness setting. */
+    @Volatile private var car: IBinder? = null
+    private val carConnection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) { car = binder }
+        override fun onServiceDisconnected(name: ComponentName?) { car = null }
+    }
 
     init {
         setBackgroundColor(Color.TRANSPARENT)
@@ -60,6 +68,8 @@ class ClimateStrip private constructor(
         getSettings().allowFileAccessFromFileURLs = true
         if (Build.VERSION.SDK_INT >= 17) getSettings().mediaPlaybackRequiresUserGesture = false
         addJavascriptInterface(Bridge(), "Car")
+        if (!context.applicationContext.bindService(Intent(AdayoKey.SERVICE_ACTION).setPackage(AdayoKey.CARMANAGER_PACKAGE), carConnection, Context.BIND_AUTO_CREATE))
+            runCatching { context.applicationContext.unbindService(carConnection) }
         // One design pixel = screen width / 1920 (exactly one pixel on rr's 1920 × 1080, density 1 screen).
         val zoom = screenWidth() / DESIGN_WIDTH / resources.displayMetrics.density
         loadUrl("file:///android_asset/climate/strip.html?zoom=$zoom")
@@ -120,6 +130,27 @@ class ClimateStrip private constructor(
         tts?.shutdown()
         tts = null
         ttsReady = false
+        runCatching { context.applicationContext.unbindService(carConnection) }
+        car = null
+    }
+
+    /** One call on the car service ([AdayoKey.TX_SET_BACKLIGHT_LEVEL] and friends); null when it fails. */
+    private fun carCall(code: Int, arg: Int? = null): Int? {
+        val binder = car ?: return null
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        return try {
+            data.writeInterfaceToken(AdayoKey.SERVICE_DESCRIPTOR)
+            arg?.let(data::writeInt)
+            binder.transact(code, data, reply, 0)
+            reply.readException()
+            if (arg == null) reply.readInt() else 0
+        } catch (_: Exception) {
+            null
+        } finally {
+            reply.recycle()
+            data.recycle()
+        }
     }
 
     private fun wifi() = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
@@ -159,23 +190,13 @@ class ClimateStrip private constructor(
             }
         }
 
-        /** Screen brightness 1..255. The car may also drive the backlight itself, which can override this. */
+        // The page's slider runs 0..255; the car's backlight level runs 0..100 (carmanager's own defaults are 40 and 70).
+        // shortcut: 0..100 assumed from those defaults; read the car's max (not yet known) if the ends feel wrong.
         @JavascriptInterface fun brightness(): Int =
-            try { System.getInt(context.contentResolver, System.SCREEN_BRIGHTNESS) } catch (_: Exception) { 128 }
+            carCall(AdayoKey.TX_GET_BACKLIGHT_LEVEL)?.let { (it.coerceIn(0, 100) * 255 / 100.0).roundToInt() } ?: 128
 
         @JavascriptInterface fun setBrightness(v: Int) {
-            if (Build.VERSION.SDK_INT >= 23 && !System.canWrite(context)) {
-                // Android asks the person once to let the app change system settings.
-                main.post {
-                    try {
-                        context.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + context.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    } catch (_: ActivityNotFoundException) {}
-                }
-                return
-            }
-            val cr = context.contentResolver
-            System.putInt(cr, System.SCREEN_BRIGHTNESS_MODE, System.SCREEN_BRIGHTNESS_MODE_MANUAL)
-            System.putInt(cr, System.SCREEN_BRIGHTNESS, v.coerceIn(1, 255))
+            carCall(AdayoKey.TX_SET_BACKLIGHT_LEVEL, (v.coerceIn(0, 255) * 100 / 255.0).roundToInt())
         }
 
         @JavascriptInterface fun ambient(): Int = settings.adayoClimateAmbient

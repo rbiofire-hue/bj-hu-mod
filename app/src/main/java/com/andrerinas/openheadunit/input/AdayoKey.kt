@@ -33,6 +33,8 @@ object AdayoKey {
     const val TX_GET_CAR_GEAR = 209
     // sys_setBackLightLevel(int); carmanager keeps separate levels for headlights on and off.
     const val TX_SET_BACKLIGHT_LEVEL = 27
+    /** sys_getBackLightLevel(): the level now. */
+    const val TX_GET_BACKLIGHT_LEVEL = 32
 
     private const val MODE_MCU = 100
     private const val FUNC_KEY = 1
