@@ -372,7 +372,7 @@ html,body{margin:0;background:#000}
 
 /* in the app: the window holds only the strip, or the strip and the open panel, pinned to the right */
 html,body{height:100%;background:transparent;overflow:hidden}
-.screen{position:fixed;top:0;right:0;bottom:0;left:auto;height:auto;background:transparent}
+.screen{position:fixed;top:0;right:0;left:auto;-webkit-transform-origin:100% 0;transform-origin:100% 0;background:transparent}
 [role=button]{touch-action:manipulation}
 </style>
 </head>
@@ -576,7 +576,7 @@ $('screen').style.setProperty('--metal',SILVER);
 $('screen').style.setProperty('--grain',tex(120,(g,n)=>{const d=g.createImageData(n,n);for(let i=0;i<d.data.length;i+=4){const v=rnd()<.5?0:255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=rnd()*9;}g.putImageData(d,0,0);}));
 // day: silver knobs. night: knobs anodised in the ambience colour. Redone only when the theme or the colour changes.
 let skinKey;const skin=()=>{const night=!$('screen').classList.contains('light'),key=night+AMB[amb][1];if(key===skinKey)return;skinKey=key;$('screen').style.setProperty('--metalK',night?metal(hex(AMB[amb][1])):SILVER);};
-const fitZ=()=>{const w=window.innerWidth;if(open||w<50)return;document.body.style.zoom=String(w/221);};fitZ();addEventListener('resize',fitZ);
+const fitZ=()=>{const w=window.innerWidth;if(open||w<50)return;const z=w/221,s=$('screen').style;s.webkitTransform=s.transform='scale('+z+')';s.height=window.innerHeight/z+'px';};fitZ();addEventListener('resize',fitZ);
 if(CAR.brightness)bri=CAR.brightness();
 setAmb(Math.max(0,Math.min(AMB.length-1,CAR.ambient()|0)));// ---------------------------------------------------------------------------
 // A.E.G.I.S. spy mode: a fictional game on the climate panel's fourth tab.
@@ -729,7 +729,7 @@ const dashHTML=()=>`<div class="ag-dash">
  <header class="ag-head">${logo('ag-logo')}<div class="ag-brand"><b>A.E.G.I.S.</b><small>Advanced Elite Global Intelligence System</small></div>
   <div class="ag-wel"><b>Welcome back, Agent ${esc(P.name)}</b><small>Laos Operations</small></div>
   <span class="ag-sim">Training simulation</span><div class="ag-pw">${flip('spyoff',true,false,false)}<small>Spy mode</small></div></header>
- <section class="ag-p ag-radar"><h3>Radar<em>range 4 km</em></h3><canvas width="760" height="760"></canvas><div class="ag-tid">${tidHTML()}</div>
+ <section class="ag-p ag-radar"><h3>Radar<em>range 4 km</em></h3><canvas width="512" height="512"></canvas><div class="ag-tid">${tidHTML()}</div>
   <div class="ag-leg"><span><i class="lg l-you"></i>BJ30</span><span><i class="lg l-fr"></i>Friendly</span><span><i class="lg l-tg"></i>Contact</span></div><div class="ag-ro"><span><small>Mode</small><b class="ro-m">${M?'Track':'Search'}</b></span><span><small>Contacts</small><b class="mono ro-c">${targets.length}</b></span><span><small>Sweep</small><b class="mono">4.0 s</b></span><span><small>Heading</small><b class="mono">000°</b></span></div></section>
  <section class="ag-p ag-map"><h3>Mission zones</h3>${mapHTML()}</section>
  <section class="ag-p ag-brief"><div class="ag-bb">${briefHTML()}</div>${M?'':histHTML()}</section>
@@ -810,9 +810,11 @@ const RM=48; // margin around the scope for bearing numbers (canvas px)
 const start=()=>{if(!raf){last=0;raf=requestAnimationFrame(loop);}};
 const stop=()=>{if(raf)cancelAnimationFrame(raf);raf=0;};
 const loop=t=>{raf=0;if(!el||!document.body.contains(el)||!open||tab!==3||phase!=='dash')return;raf=requestAnimationFrame(loop);if(t-last<32)return;const dt=last?Math.min(.1,(t-last)/1000):0;last=t;draw(t,dt);};
-const draw=(t,dt)=>{const cv=$$(el,'.ag-radar canvas');if(!cv)return;const g=cv.getContext('2d'),W=cv.width,c=W/2,R=c-RM,rd=getComputedStyle(el).getPropertyValue('--rd').trim()||'#ff7a2f',acc=AMB[amb][1],stealth=G.stealth.on,MONO='"Roboto Mono","DejaVu Sans Mono",Menlo,monospace';
+// the scope is drawn in 760-unit coordinates onto a 512 px canvas: on the car's GPU a 760 px canvas showed a stray copy of one quarter (rr, 2026-12-01)
+const CW=760;
+const draw=(t,dt)=>{const cv=$$(el,'.ag-radar canvas');if(!cv)return;const g=cv.getContext('2d'),W=CW,c=W/2,R=c-RM,rd=getComputedStyle(el).getPropertyValue('--rd').trim()||'#ff7a2f',acc=AMB[amb][1],stealth=G.stealth.on,MONO='"Roboto Mono","DejaVu Sans Mono",Menlo,monospace';
   const prev=sweep;sweep=(sweep+dt*Math.PI*2/4)%(Math.PI*2);
-  g.clearRect(0,0,W,W);g.save();g.translate(c,c);
+  g.setTransform(cv.width/CW,0,0,cv.width/CW,0,0);g.clearRect(0,0,W,W);g.save();g.translate(c,c);
   // scope face, range rings every km, bearing ring every 5 degrees
   const bg=g.createRadialGradient(0,0,0,0,0,R);bg.addColorStop(0,'#17150f');bg.addColorStop(1,'#0b0b0c');g.fillStyle=bg;g.beginPath();g.arc(0,0,R,0,7);g.fill();
   g.strokeStyle=rd;g.lineWidth=1.5;g.globalAlpha=.22;for(let i=1;i<=4;i++){g.beginPath();g.arc(0,0,R*i/4,0,7);g.stroke();}
@@ -878,7 +880,7 @@ const onTap=e=>{const b=e.target.closest('[data-g]');if(!b||!el||!el.contains(b)
   s.on=g.kind==='toggle'?!s.on:true;SFX.click();upd.gad(g.id);
   if(g.kind==='shot'||g.kind==='area')fire(g);else utility(g);
   if(g.cover&&g.kind!=='toggle')setTimeout(()=>{G[g.id].open=false;upd.gad(g.id);},4500);};
-const onRadar=e=>{const cv=e.target.closest('.ag-radar canvas');if(!cv||!M)return;const r=cv.getBoundingClientRect(),k=cv.width/r.width,x=(e.clientX-r.left)*k-cv.width/2,y=(e.clientY-r.top)*k-cv.height/2,R=cv.width/2-RM;
+const onRadar=e=>{const cv=e.target.closest('.ag-radar canvas');if(!cv||!M)return;const r=cv.getBoundingClientRect(),k=CW/r.width,x=(e.clientX-r.left)*k-CW/2,y=(e.clientY-r.top)*k-CW/2,R=CW/2-RM;
   let best=null,bd=1e9;targets.forEach(t=>{if(t.hide)return;const d=Math.hypot(Math.cos(t.a)*t.r*R-x,Math.sin(t.a)*t.r*R-y);if(d<bd){bd=d;best=t;}});if(best&&bd<70)select(best);};
 
 // --- agent profile: one row on the Ambience page; tapping it opens a small sheet ---
