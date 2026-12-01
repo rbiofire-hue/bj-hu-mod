@@ -1,4 +1,6 @@
 <resources>
+    <string name="adayo_remember_brightness_summary">Mantém o brilho de dia e com faróis após reiniciar o carro</string>
+    <string name="adayo_remember_brightness_help">O carro redefine o brilho da tela a cada partida. Ativado, o app salva o brilho escolhido com os faróis apagados e acesos e o restaura após cada partida e cada troca dos faróis. Até você escolher um nível com faróis acesos, usa o mais escuro.</string>
     <string name="app_name">Open Headunit</string>
     <string name="menu">Menu</string>
     <string name="settings">Configurações</string>
@@ -1911,6 +1913,4 @@
     <string name="home_hotspot_not_found">Nenhum WiFi conectado. O hotspot do celular está ligado?</string>
     <string name="home_wifi_hotspot_hint">O hotspot do celular está ligado?</string>
     <string name="home_wifi_off_hint">Ligue-o para conectar</string>
-    <string name="adayo_remember_brightness_summary">Mantém o brilho de dia e com faróis após reiniciar o carro</string>
-    <string name="adayo_remember_brightness_help">O carro redefine o brilho da tela a cada partida. Ativado, o app salva o brilho escolhido com os faróis apagados e acesos e o restaura após cada partida e cada troca dos faróis. Até você escolher um nível com faróis acesos, usa o mais escuro.</string>
 </resources>

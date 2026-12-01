@@ -1,4 +1,6 @@
 <resources>
+    <string name="adayo_remember_brightness_summary">차량 재시동 후에도 주간 및 전조등 켜짐 밝기를 유지</string>
+    <string name="adayo_remember_brightness_help">차량은 시동할 때마다 화면 밝기를 초기화합니다. 켜면 앱이 전조등을 껐을 때와 켰을 때 설정한 밝기를 저장하고, 시동할 때와 전조등이 바뀔 때마다 다시 적용합니다. 전조등 켜짐 밝기를 정하기 전까지는 가장 어두운 밝기를 씁니다.</string>
     <string name="hct_aa_wake_not_sent">연결 상태가 바뀌어 휴대전화 재연결을 시작하지 않았습니다. 현재 연결 처리가 끝난 뒤 다시 시도해 주세요.</string>
     <string name="aaudio_output">AAudio 출력</string>
     <string name="aaudio_output_description">AAudio로 저지연 미디어 출력을 시도합니다. AAudio를 사용할 수 없으면 AudioTrack을 자동으로 사용합니다.</string>
@@ -1905,6 +1907,4 @@
     <string name="home_hotspot_not_found">연결된 Wi-Fi가 없습니다. 휴대폰 핫스팟이 켜져 있나요?</string>
     <string name="home_wifi_hotspot_hint">휴대폰 핫스팟이 켜져 있나요?</string>
     <string name="home_wifi_off_hint">연결하려면 켜세요</string>
-    <string name="adayo_remember_brightness_summary">차량 재시동 후에도 주간 및 전조등 켜짐 밝기를 유지</string>
-    <string name="adayo_remember_brightness_help">차량은 시동할 때마다 화면 밝기를 초기화합니다. 켜면 앱이 전조등을 껐을 때와 켰을 때 설정한 밝기를 저장하고, 시동할 때와 전조등이 바뀔 때마다 다시 적용합니다. 전조등 켜짐 밝기를 정하기 전까지는 가장 어두운 밝기를 씁니다.</string>
 </resources>

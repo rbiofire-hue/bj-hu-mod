@@ -1,4 +1,6 @@
 <resources>
+    <string name="adayo_remember_brightness_summary">Зберігає яскравість удень і з фарами після перезапуску авто</string>
+    <string name="adayo_remember_brightness_help">Авто скидає яскравість екрана під час кожного запуску. Якщо увімкнено, застосунок зберігає яскравість, вибрану з вимкненими та увімкненими фарами, і повертає її після кожного запуску та перемикання фар. Доки рівень для увімкнених фар не вибрано, використовується найтемніший.</string>
     <string name="app_name">Open Headunit</string>
     <string name="menu">Меню</string>
     <string name="settings">Налаштування</string>
@@ -1914,6 +1916,4 @@
     <string name="home_hotspot_not_found">Wi-Fi не підключено. Чи ввімкнено точку доступу телефона?</string>
     <string name="home_wifi_hotspot_hint">Чи ввімкнено точку доступу телефона?</string>
     <string name="home_wifi_off_hint">Увімкніть для підключення</string>
-    <string name="adayo_remember_brightness_summary">Зберігає яскравість удень і з фарами після перезапуску авто</string>
-    <string name="adayo_remember_brightness_help">Авто скидає яскравість екрана під час кожного запуску. Якщо увімкнено, застосунок зберігає яскравість, вибрану з вимкненими та увімкненими фарами, і повертає її після кожного запуску та перемикання фар. Доки рівень для увімкнених фар не вибрано, використовується найтемніший.</string>
 </resources>

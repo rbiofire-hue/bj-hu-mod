@@ -1,4 +1,6 @@
 <resources>
+    <string name="adayo_remember_brightness_summary">Conserva el brillo de día y con luces tras reiniciar el auto</string>
+    <string name="adayo_remember_brightness_help">El auto restablece el brillo de la pantalla en cada arranque. Con esta opción, la app guarda el brillo que elijas con las luces apagadas y encendidas, y lo restaura tras cada arranque y cada cambio de luces. Hasta que elijas un nivel con luces encendidas, usa el más bajo.</string>
     <string name="app_name">Open Headunit</string>
     <string name="menu">Menú</string>
     <string name="settings">Configuración</string>
@@ -1918,6 +1920,4 @@
     <string name="home_hotspot_not_found">No hay Wi-Fi conectado. ¿Está activa la zona Wi-Fi del teléfono?</string>
     <string name="home_wifi_hotspot_hint">¿Está activa la zona Wi-Fi del teléfono?</string>
     <string name="home_wifi_off_hint">Actívalo para conectar</string>
-    <string name="adayo_remember_brightness_summary">Conserva el brillo de día y con luces tras reiniciar el auto</string>
-    <string name="adayo_remember_brightness_help">El auto restablece el brillo de la pantalla en cada arranque. Con esta opción, la app guarda el brillo que elijas con las luces apagadas y encendidas, y lo restaura tras cada arranque y cada cambio de luces. Hasta que elijas un nivel con luces encendidas, usa el más bajo.</string>
 </resources>

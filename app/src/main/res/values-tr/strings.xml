@@ -1,5 +1,7 @@
 
 <resources>
+    <string name="adayo_remember_brightness_summary">Araç yeniden başlayınca gündüz ve far açık parlaklığını korur</string>
+    <string name="adayo_remember_brightness_help">Araç her çalıştırmada ekran parlaklığını sıfırlar. Açıkken uygulama, farlar kapalı ve açıkken seçtiğiniz parlaklığı kaydeder ve her çalıştırmadan ve far değişiminden sonra geri yükler. Far açık seviyesi seçene kadar en karanlık seviye kullanılır.</string>
     <string name="app_name">Open Headunit</string>
     <string name="menu">Menü</string>
     <string name="settings">Ayarlar</string>
@@ -1906,6 +1908,4 @@
     <string name="home_hotspot_not_found">WiFi’ye bağlanılamadı. Telefonun erişim noktası açık mı?</string>
     <string name="home_wifi_hotspot_hint">Telefonun erişim noktası açık mı?</string>
     <string name="home_wifi_off_hint">Bağlanmak için açın</string>
-    <string name="adayo_remember_brightness_summary">Araç yeniden başlayınca gündüz ve far açık parlaklığını korur</string>
-    <string name="adayo_remember_brightness_help">Araç her çalıştırmada ekran parlaklığını sıfırlar. Açıkken uygulama, farlar kapalı ve açıkken seçtiğiniz parlaklığı kaydeder ve her çalıştırmadan ve far değişiminden sonra geri yükler. Far açık seviyesi seçene kadar en karanlık seviye kullanılır.</string>
 </resources>

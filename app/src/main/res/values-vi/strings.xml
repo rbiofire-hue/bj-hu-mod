@@ -1,4 +1,6 @@
 <resources>
+    <string name="adayo_remember_brightness_summary">Giữ độ sáng ban ngày và khi bật đèn sau khi khởi động lại xe</string>
+    <string name="adayo_remember_brightness_help">Xe đặt lại độ sáng màn hình mỗi lần khởi động. Khi bật, ứng dụng lưu độ sáng bạn chọn lúc tắt và bật đèn pha, rồi khôi phục sau mỗi lần khởi động và mỗi lần đèn chuyển. Cho đến khi bạn chọn mức khi bật đèn, mức tối nhất được dùng.</string>
     <string name="app_name">Open Headunit</string>
     <string name="menu">Trình đơn</string>
     <string name="settings">Cài đặt</string>
@@ -1913,6 +1915,4 @@
     <string name="home_hotspot_not_found">Chưa kết nối WiFi. Điểm phát của điện thoại đã bật chưa?</string>
     <string name="home_wifi_hotspot_hint">Điểm phát của điện thoại đã bật chưa?</string>
     <string name="home_wifi_off_hint">Bật lên để kết nối</string>
-    <string name="adayo_remember_brightness_summary">Giữ độ sáng ban ngày và khi bật đèn sau khi khởi động lại xe</string>
-    <string name="adayo_remember_brightness_help">Xe đặt lại độ sáng màn hình mỗi lần khởi động. Khi bật, ứng dụng lưu độ sáng bạn chọn lúc tắt và bật đèn pha, rồi khôi phục sau mỗi lần khởi động và mỗi lần đèn chuyển. Cho đến khi bạn chọn mức khi bật đèn, mức tối nhất được dùng.</string>
 </resources>
