@@ -538,16 +538,20 @@ const hold=(e,move,done)=>{busy++;move(e);const up=()=>{removeEventListener('poi
 const live=(key,v)=>{const keys=st.sync&&key!=='fan'?['temp','tempR']:[key];
   document.querySelectorAll('.dial').forEach(el=>{const id=el.dataset.id,c=KN[id];if(keys.indexOf(c.key)<0)return;const f=(v-c.lo)/(c.hi-c.lo);shown[id]=f;el.classList.remove('glide');paintKnob(el,f);el.querySelector('.num').innerHTML=numTxt(id,Math.round(v));});
   if(key==='fan'){document.querySelectorAll('.sl[data-sl="fan"]').forEach(s=>paintSlider(s,v/8));document.querySelectorAll('.fv').forEach(x=>{x.innerHTML=fanBig(Math.round(v));});}};
+// rr: on the strip, a double tap on the fan knob switches the climate on or off, and on the temperature knob the A/C
+let lastTap={id:'',t:0};
+const dbl=id=>{if(id!=='t'&&id!=='F')return;const n=Date.now();if(lastTap.id!==id||n-lastTap.t>400){lastTap={id,t:n};return;}lastTap.t=0;
+  const k=id==='F'?'on':'ac';st[k]=!st[k];if(k==='ac'&&st.ac)st.on=true;CAR.send(REQ[k],st[k]?1:2);render();};
 // turn a knob: the marker follows the finger round the knob's centre, clockwise for more
-$('screen').addEventListener('pointerdown',e=>{const d=e.target.closest('.dial');if(!d||e.target.closest('[role=button]'))return;const id=d.dataset.id,c=KN[id],isFan=c.key==='fan';if(!isFan&&!st.on)return;e.preventDefault();
+$('screen').addEventListener('pointerdown',e=>{const d=e.target.closest('.dial');if(!d||e.target.closest('[role=button]'))return;const id=d.dataset.id,c=KN[id],isFan=c.key==='fan',locked=!isFan&&!st.on;e.preventDefault(); // temperature does not turn while the climate is off
   const kr=d.querySelector('.kn').getBoundingClientRect(),cx=kr.left+kr.width/2,cy=kr.top+kr.height/2,dead=kr.width*.1; // too near the centre the angle jumps about, so it is ignored there
-  let prev=null,v=st.on?st[c.key]:c.lo,turned=false;
+  let prev=null,v=st.on?st[c.key]:c.lo,turned=false,acc=0; // acc: the first few degrees are a finger settling, so a tap stays a tap
   hold(e,ev=>{const dx=ev.clientX-cx,dy=ev.clientY-cy;if(Math.hypot(dx,dy)<dead){prev=null;return;}
     const a=Math.atan2(dy,dx)*180/Math.PI;
     if(prev!==null){let t=a-prev;if(t>180)t-=360;if(t<-180)t+=360;
-      if(t){turned=true;v=Math.max(c.lo,Math.min(c.hi,v+t/270*(c.hi-c.lo)));if(isFan){st.auto=false;if(Math.round(v))st.on=true;}live(c.key,v);}}
+      if(t&&!locked&&(acc+=Math.abs(t))>6){turned=true;v=Math.max(c.lo,Math.min(c.hi,v+t/270*(c.hi-c.lo)));if(isFan){st.auto=false;if(Math.round(v))st.on=true;}live(c.key,v);}}
     prev=a;},
-   ()=>{if(!turned)return;const r=Math.round(v);if(isFan){st.fan=r;sendFan();}else{st[c.key]=r;if(st.sync)st.temp=st.tempR=r;sendTemp(c.key);}render();});});
+   ()=>{if(!turned){dbl(id);return;}const r=Math.round(v);if(isFan){st.fan=r;sendFan();}else{st[c.key]=r;if(st.sync)st.temp=st.tempR=r;sendTemp(c.key);}render();});});
 // slide a handle
 $('screen').addEventListener('pointerdown',e=>{const t=e.target.closest('.sl');if(!t)return;e.preventDefault();
   const r=t.getBoundingClientRect(),name=t.dataset.sl;let f=0;
