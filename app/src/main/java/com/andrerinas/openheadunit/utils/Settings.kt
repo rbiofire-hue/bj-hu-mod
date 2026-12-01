@@ -3029,6 +3029,11 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("native-aa-enable-bluetooth", false)
         set(value) = prefs.edit().putBoolean("native-aa-enable-bluetooth", value).apply()
 
+    // Adayo units: save the driver's screen brightness for headlights on and off, put it back after each start.
+    var adayoRememberBrightness: Boolean
+        get() = prefs.getBoolean("adayo-remember-brightness", true)
+        set(value) = prefs.edit().putBoolean("adayo-remember-brightness", value).apply()
+
     var autoKillOemApps: Boolean
         get() = prefs.getBoolean("auto-kill-oem-apps", false)
         set(value) = prefs.edit().putBoolean("auto-kill-oem-apps", value).apply()

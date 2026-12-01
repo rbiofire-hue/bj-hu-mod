@@ -140,6 +140,7 @@ class CarAdayoReceiver : CarKeyReceiver {
     private fun onBacklight(level: Int) {
         val app = context ?: return
         val lampOn = CarSignal.adayoLamp ?: return
+        if (!App.provide(app).settings.adayoRememberBrightness) return
         // Reversing forces full brightness; that is not the driver's choice.
         if (inReverse || SystemClock.uptimeMillis() < ignoreBacklightUntil) return
         AppLog.i("CarAdayoReceiver: brightness $level saved for ${backlightKey(lampOn)}")
@@ -176,8 +177,10 @@ class CarAdayoReceiver : CarKeyReceiver {
         AppLog.i("CarAdayoReceiver: headlights ${if (on) "on" else "off"}")
         // carmanager resets brightness on every start and lamp change (night 40, day 70) and saves neither.
         // Wait for its own reset, then put back the level last chosen for this light state.
-        ignoreBacklightUntil = SystemClock.uptimeMillis() + BACKLIGHT_SETTLE_MS
-        main.postDelayed({ restoreBacklight(on) }, BACKLIGHT_RESTORE_MS)
+        if (App.provide(app).settings.adayoRememberBrightness) {
+            ignoreBacklightUntil = SystemClock.uptimeMillis() + BACKLIGHT_SETTLE_MS
+            main.postDelayed({ restoreBacklight(on) }, BACKLIGHT_RESTORE_MS)
+        }
         app.sendBroadcast(Intent(CarSignal.ACTION_CHANGED).setPackage(app.packageName))
     }
 
