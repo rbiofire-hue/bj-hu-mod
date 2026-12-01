@@ -576,7 +576,7 @@ $('screen').style.setProperty('--metal',SILVER);
 $('screen').style.setProperty('--grain',tex(120,(g,n)=>{const d=g.createImageData(n,n);for(let i=0;i<d.data.length;i+=4){const v=rnd()<.5?0:255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=rnd()*9;}g.putImageData(d,0,0);}));
 // day: silver knobs. night: knobs anodised in the ambience colour. Redone only when the theme or the colour changes.
 let skinKey;const skin=()=>{const night=!$('screen').classList.contains('light'),key=night+AMB[amb][1];if(key===skinKey)return;skinKey=key;$('screen').style.setProperty('--metalK',night?metal(hex(AMB[amb][1])):SILVER);};
-document.body.style.zoom=String(+(new URLSearchParams(location.search).get('zoom'))||1);
+const fitZ=()=>{const w=window.innerWidth;if(open||w<50)return;document.body.style.zoom=String(w/221);};fitZ();addEventListener('resize',fitZ);
 if(CAR.brightness)bri=CAR.brightness();
 setAmb(Math.max(0,Math.min(AMB.length-1,CAR.ambient()|0)));// ---------------------------------------------------------------------------
 // A.E.G.I.S. spy mode: a fictional game on the climate panel's fourth tab.
