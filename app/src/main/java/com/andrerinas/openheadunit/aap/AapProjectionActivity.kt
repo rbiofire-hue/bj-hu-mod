@@ -1479,6 +1479,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         super.onResume()
         isForeground = true
         userLeftDeliberately = false
+        com.andrerinas.openheadunit.view.ClimateStrip.sync(findViewById(android.R.id.content), settings.adayoClimateStrip)
         // Again here: the setting may have changed in the settings screen.
         applyShowOverLockScreen()
         refreshLockedInput("resume")

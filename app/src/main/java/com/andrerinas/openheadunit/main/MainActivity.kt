@@ -1316,6 +1316,7 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         SettingsActivity.onMainScreenResumed()
+        com.andrerinas.openheadunit.view.ClimateStrip.sync(findViewById(android.R.id.content), Settings(this).adayoClimateStrip)
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
         window.peekDecorView()?.let { v ->
             imm?.hideSoftInputFromWindow(v.windowToken, 0)

@@ -218,6 +218,13 @@ class ClimateStrip private constructor(
 
         private fun panelWidth() = (screenWidth() * PANEL_SHARE).roundToInt()
 
+        /** Shows or removes the strip in [parent] to match the setting, e.g. after it was switched off on another screen. */
+        fun sync(parent: FrameLayout, on: Boolean) {
+            val shown = (0 until parent.childCount).map { parent.getChildAt(it) }.filterIsInstance<ClimateStrip>()
+            if (on && shown.isEmpty()) attach(parent)
+            if (!on) shown.forEach { parent.removeView(it) }
+        }
+
         /** Puts the strip on the right edge of [parent], between the top and bottom insets like Android Auto. */
         fun attach(parent: FrameLayout) {
             val hvac = AdayoHvac.connect() ?: return
