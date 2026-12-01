@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<!-- BJ30E climate strip, mock-up v9 (high-end SUV) line for line. Sizes are design pixels of a 1920 px wide screen. -->
+<style>
+@font-face{font-family:Jost;font-weight:300;src:url(jost-300.ttf)}
+@font-face{font-family:Jost;font-weight:400;src:url(jost-400.ttf)}
+@font-face{font-family:Jost;font-weight:500;src:url(jost-500.ttf)}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+
+/* v9, high-end SUV. Drawn in the head unit's own pixels: every size is a real screen pixel. */
+*{box-sizing:border-box;min-width:0}
+.screen{position:absolute;left:0;top:0;transform-origin:0 0;background:#000;color:#ece6dc;font-family:Jost,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden;border-radius:18px;box-shadow:0 0 0 3px #26221e;
+ --ivory:#ece6dc;--mute:#8f877c;--faint:#57504a;--hair:#2b2723;--key:#1a1816;--keyhi:#201d1a}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+
+
+/* shared key: satin metal, champagne when on */
+.k{position:relative;border:1px solid var(--hair);border-radius:16px;background:linear-gradient(var(--keyhi),var(--key));color:var(--mute);display:grid;place-items:center;align-content:center;cursor:pointer;font-weight:400;letter-spacing:.14em;text-transform:uppercase;line-height:1.1;text-align:center;box-shadow:0 2px 6px #0009,inset 0 1px 0 #ffffff0a;transition:border-color .2s,color .2s,background .2s}
+.k:active{background:#23201c}
+.k svg{display:block}
+.k.on{color:var(--ivory);border-color:var(--ac);background:linear-gradient(var(--acT),#00000000 120%),linear-gradient(var(--keyhi),var(--key))}
+.k.on::after{content:"";position:absolute;top:10px;right:10px;width:6px;height:6px;border-radius:50%;background:var(--ac)}
+.k.heat{color:var(--ivory);border-color:#d9893f;background:linear-gradient(#d9893f1f,#0000 120%),linear-gradient(var(--keyhi),var(--key))}
+.k.cold{color:var(--ivory);border-color:#8ec9dc;background:linear-gradient(#8ec9dc1f,#0000 120%),linear-gradient(var(--keyhi),var(--key))}
+.lbl{font-size:16px;font-weight:400;letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+.rb{border-radius:50%;width:56px;height:56px;padding:0}
+
+/* strip */
+.strip{position:absolute;right:0;top:0;bottom:0;background:linear-gradient(#141210,#0b0a09);border-left:1px solid var(--hair);display:grid;grid-template-rows:auto 1fr}
+.head{display:grid;justify-items:center;grid-gap:6px;gap:6px;padding:18px 14px 16px;border-bottom:1px solid var(--hair);cursor:pointer}
+.gears{display:grid;grid-template-columns:repeat(4,1fr);width:100%;background:#0a0908;border:1px solid var(--hair);border-radius:22px;padding:3px}
+.gears span{text-align:center;font-size:20px;font-weight:400;line-height:34px;color:var(--faint);border-radius:18px}
+.gears span.on{color:var(--ivory);background:#2a2622;box-shadow:0 2px 4px #000a}
+.spd{font-weight:300;font-size:60px;line-height:1;color:var(--ivory);font-variant-numeric:tabular-nums;margin-top:8px}
+.spd small{font-size:18px;color:var(--mute);font-weight:400;margin-left:6px;letter-spacing:.08em}
+.ev{display:flex;align-items:center;font-size:17px;color:var(--mute);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.ev .bat{width:56px;height:3px;border-radius:2px;background:#2b2723;margin-right:10px;overflow:hidden}.ev .bat i{display:block;height:100%;background:#7fb89a}
+.page{position:relative;display:flex;flex-direction:column;justify-content:space-evenly;padding:8px 16px 12px}
+
+/* temperature dial: the signature, a rotary ring like the console knob */
+.dial{position:relative;margin:0 auto;touch-action:none;cursor:grab}
+.dial svg{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible}
+.dial .num{position:absolute;left:0;right:0;text-align:center;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+.dial .num em{font-style:normal;font-size:.42em;letter-spacing:.16em;color:var(--mute)}
+.dial .cap{position:absolute;left:0;right:0;text-align:center}
+.dial .rb{position:absolute;bottom:0}
+.dial .rb.m{left:0}.dial .rb.p{right:0}
+.dial .rb svg{position:static;width:24px;height:24px}
+.s-dial{width:178px;height:178px}.s-dial .num{top:58px;font-size:56px}.s-dial .cap{top:122px;font-size:13px}
+.p-dial{width:300px;height:300px}.p-dial .num{top:100px;font-size:96px}.p-dial .cap{top:40px;font-size:15px}.p-dial .rb{width:84px;height:84px}.p-dial .rb svg{width:32px;height:32px}
+
+/* fan level */
+.fan{display:grid;grid-gap:8px;gap:8px}
+.fan .top{display:flex;justify-content:space-between;align-items:baseline}
+.fan .top b{font-weight:300;font-size:30px;line-height:1;color:var(--ivory);font-variant-numeric:tabular-nums}
+.fan .top b em,.lv em{font-style:normal;font-size:17px;letter-spacing:.16em;color:var(--ivory)}
+.fan .row{display:grid;grid-template-columns:48px 1fr 48px;grid-gap:10px;gap:10px;align-items:center}
+.fan .row .rb{width:48px;height:48px}.fan .row .rb svg{width:20px;height:20px}
+.bars{display:grid;grid-template-columns:repeat(8,1fr);grid-gap:4px;gap:4px;align-items:end;height:30px;cursor:pointer;touch-action:none}
+.bars i{display:block;border-radius:2px;background:#2b2723}
+.bars i.f{background:var(--ac)}
+.air{grid-template-columns:auto auto;justify-content:center;grid-gap:14px;gap:14px}
+.air>span{display:grid;grid-gap:6px;gap:6px;justify-items:start}
+.pips{display:flex}.pips i{width:12px;height:3px;border-radius:2px;background:#3a352f;display:block;margin-right:5px}.pips i.f{background:var(--ac)}
+.page .air{height:76px;font-size:15px}.page .air svg{width:38px;height:38px}
+.g2{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px;gap:8px}
+.g2 .k{height:66px;font-size:16px}.g2 .k svg{width:28px;height:28px}
+.sys{position:relative;padding-top:18px}
+.sys::before{content:"";position:absolute;left:30%;right:30%;top:0;height:1px;background:var(--hair)}
+
+/* full panel */
+.sheet{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(90deg,#ffffff03 0 1px,#0000 1px 3px),linear-gradient(160deg,#181614,#0d0c0b 70%);border:1px solid var(--hair);border-right:0;border-radius:28px 0 0 28px;box-shadow:-24px 8px 60px #000c;display:grid;grid-template-rows:auto 1fr;transform:translateX(110%);opacity:0;transition:transform .42s cubic-bezier(.16,1,.3,1),opacity .3s;overflow:hidden}
+.sheet.open{transform:none;opacity:1}
+.timer{position:absolute;left:28px;right:0;top:0;height:2px;background:var(--ac);transform-origin:left;transform:scaleX(0);opacity:.7}
+.sheet.open .timer{animation:drain 8s linear forwards}
+@keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 22px 0 56px}
+.tabs{display:flex}
+.tab{border:0;background:none;padding:20px 0 16px;margin-right:56px;font-size:22px;font-weight:400;letter-spacing:.24em;color:var(--faint);cursor:pointer;position:relative;text-transform:uppercase}
+.tab[aria-selected=true]{color:var(--ivory)}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:0;width:40px;bottom:0;height:2px;border-radius:1px;background:var(--ac)}
+.x{width:76px;height:76px}.x svg{width:30px;height:30px}
+.body{display:grid;grid-template-rows:auto 1fr auto;grid-gap:28px;gap:28px;padding:18px 56px 40px}
+.body.one{grid-template-rows:auto}
+.air3{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:16px;gap:16px}.air3 .k{height:84px;grid-template-columns:auto auto;justify-content:center;grid-gap:16px;gap:16px;font-size:17px}.air3 .k svg{width:36px;height:36px}
+.top{display:grid;grid-template-columns:300px 1fr 300px;grid-gap:36px;gap:36px;align-items:center}
+.mid{display:grid;grid-gap:34px;gap:34px}
+.mid .air{height:120px;font-size:20px;grid-gap:22px;gap:22px}.mid .air svg{width:60px;height:60px}
+.mid .fan .top b{font-size:44px}
+.mid .fan .row{grid-template-columns:84px 1fr 84px;grid-gap:20px;gap:20px}
+.mid .fan .row .rb{width:84px;height:84px}.mid .fan .row .rb svg{width:30px;height:30px}
+.mid .bars{height:60px;grid-gap:8px;gap:8px}
+.row5{display:flex}
+.grp{display:flex;border:1px solid var(--hair);border-radius:22px;padding:6px;background:#0b0a09;margin-right:16px}
+.grp:last-child{margin-right:0}
+.grp .k{flex:1 1 0;height:100px;font-size:18px;border-radius:16px;margin-right:6px;box-shadow:none}
+.grp .k:last-child{margin-right:0}
+.grp .k svg{width:36px;height:36px}
+.grp .k.ico svg{width:40px;height:40px}
+.seats{display:grid;grid-template-columns:1fr 1fr;grid-gap:18px 44px;gap:18px 44px;align-content:start}
+.pair{display:grid;grid-template-columns:1fr 1fr;grid-gap:16px;gap:16px}
+.pair .k{height:420px;font-size:20px}.pair .k svg{width:96px;height:96px;margin-bottom:14px}
+.lvl{display:flex;margin-bottom:12px}.lvl i{width:30px;height:4px;border-radius:2px;background:#3a352f;display:block;margin:0 3px}
+.k.heat .lvl i.f{background:#d9893f}.k.cold .lvl i.f{background:#8ec9dc}
+.amb{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:28px 20px;gap:28px 20px;align-content:start;padding-top:12px}
+.sw{border:0;background:none;display:grid;justify-items:center;grid-gap:14px;gap:14px;cursor:pointer;font-size:17px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.sw i{width:104px;height:104px;border-radius:50%;display:block;box-shadow:0 6px 18px #000a,inset 0 2px 6px #ffffff30,inset 0 -8px 16px #0006;outline:1px solid var(--hair);outline-offset:6px}
+.sw.sel{color:var(--ivory)}.sw.sel i{outline:2px solid currentColor}
+.amb p{grid-column:1/-1;margin:8px 0 0;color:var(--mute);font-size:17px;letter-spacing:.04em}
+
+
+/* in the app: the window holds only the strip, or the strip and the open panel */
+.screen{position:fixed;top:0;right:0;bottom:0;left:auto;width:1411px;background:transparent;border-radius:0;box-shadow:none}
+.strip{width:221px}
+.sheet{right:221px;width:1190px}
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+  <div class="sheet" id="sheet"></div>
+  <div class="strip" id="strip">
+    <div class="head" id="head"></div>
+    <div class="page" id="pages"></div>
+  </div>
+</div>
+<script>
+{
+const P='fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"';
+// icons after the car's own climate screen
+const BODY='<circle cx="15" cy="4" r="1.6"/><path d="M14.5 7.5c-1.5 2-2 4.5-1.5 7l-5 1.5c-1 .3-1.2 1.6-.3 2l3.8 2"/>';
+const TOFACE='<path d="M3 9.5c2.5-1.8 5.5-1.8 8 0"/><path d="M3.5 7l-1 2.7 2.8.5"/>';
+const TOFEET='<path d="M3 16.5c2.5 1.6 5 1.7 7 .3"/><path d="M3.6 19l-.9-2.6 2.8-.6"/>';
+const WAVES='<path d="M8.5 8c-.8.8.8 1.7 0 2.5M12 7c-.8.8.8 1.7 0 2.5M15.5 8c-.8.8.8 1.7 0 2.5"/>';
+const SCREEN='<path d="M3 17c2.5-4.5 15.5-4.5 18 0l-1.5 1.5c-3-2.5-12-2.5-15 0z"/>';
+const I={plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+ cool:'<path d="M8 3v10h8l2 7"/><path d="M8 13l-1.5 7"/><path d="M15 3v5M12.8 4.2l4.4 2.6M12.8 6.8l4.4-2.6"/>',
+ seat:'<path d="M8 3v10h8l2 7"/><path d="M8 13l-1.5 7"/><path d="M12 4c1 1-1 2 0 3M15 4c1 1-1 2 0 3"/>',
+ defrost:SCREEN+WAVES, rdef:'<rect x="3.5" y="5" width="17" height="12" rx="2"/>'+WAVES,
+ fan:'<circle cx="12" cy="12" r="1.6"/><path d="M12 10.4C11 6 13 3 15.5 4.5S14 10 12 10.4zM13.6 12c4.4-1 7.4 1 5.9 3.5S14 14 13.6 12zM12 13.6c1 4.4-1 7.4-3.5 5.9S10 14 12 13.6zM10.4 12C6 13 3 11 4.5 8.5S10 10 10.4 12z"/>',
+ ion:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+ power:'<path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/>',
+ recirc:'<path d="M2.5 16.5l1.8-4.2c.3-.7 1-1.3 1.8-1.3h11.4c.8 0 1.5.5 1.8 1.2l2.2 4.3v2H2.5z"/><circle cx="6.5" cy="19" r="1.2"/><circle cx="17.5" cy="19" r="1.2"/><path d="M14.5 7.5a3 3 0 1 0-1 2.2"/><path d="M14.8 4.8v2.8H12"/>',
+ wifi:'<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r="1"/>',
+ bt:'<path d="M7 7l10 10-5 4V3l5 4L7 17"/>',
+ m0:BODY+TOFACE, m1:BODY+TOFACE+TOFEET, m2:BODY+TOFEET,
+ m3:BODY+TOFEET+'<path d="M2.5 5c2-2.2 6-2.2 8 0"/><path d="M4.5 4.2v-1M6.5 3.6v-1.2M8.5 4.2v-1"/>', m4:SCREEN+WAVES};
+const svg=k=>`<svg viewBox="0 0 24 24" ${P}>${I[k]}</svg>`;
+const MODES=['Face','Face + Feet','Feet','Feet + Screen','Screen'];
+const st={on:false,temp:0,tempR:0,sync:false,fan:0,ac:false,auto:false,max:false,recirc:false,hmax:false,cmax:false,mode:0,defrost:false,rdef:false,ion:false,wifi:false,bt:false,seatL:0,coolL:0,seatR:0,coolR:0,gear:'',spd:0};
+let tab=0,open=false,idle;
+// ambient colours, the way luxury cabins name their trim lighting
+const AMB=[['Champagne','#c9a46a'],['Ivory','#e9e2d3'],['Glacier','#9ec9dc'],['Amber','#d98a3f'],['Jade','#7fb89a'],['Rose','#d4917f'],['Sapphire','#6f8fd9'],['Claret','#c25a6c']];
+let amb=0;
+const setAmb=i=>{amb=i;const c=AMB[i][1],sc=$('screen').style;sc.setProperty('--ac',c);sc.setProperty('--acT',c+'26');};
+const mix=(a,b,f)=>a.map((v,i)=>Math.round(v+(b[i]-v)*f));
+const tcol=t=>{const f=Math.max(-1,Math.min(1,(t-22)/7));return `rgb(${mix([236,230,220],f<0?[127,178,217]:[224,135,90],Math.abs(f)).join(',')})`;};
+const word=w=>`<em>${w}</em>`; // OFF, AUTO, LO set smaller than numbers
+const fTxt=()=>!st.on?word('OFF'):st.auto?word('AUTO'):st.fan?String(st.fan):word('OFF');
+const k=(key,label,icon,cls='')=>`<button class="k ${cls} ${st[key]?'on':''}" data-t="${key}">${icon?svg(icon):''}${label?`<span>${label}</span>`:''}</button>`;
+const air=()=>`<button class="k air" data-a="mode">${svg('m'+st.mode)}<span>${MODES[st.mode]}<span class="pips">${MODES.map((_,i)=>`<i class="${i===st.mode?'f':''}"></i>`).join('')}</span></span></button>`;
+// the dial: a 270° ring with the opening at the bottom where − and + sit
+const ring=(t)=>{const a0=135,sweep=270,f=st.on?(t-16)/16:0,r=44,c=50,pt=a=>{const x=a*Math.PI/180;return [c+r*Math.cos(x),c+r*Math.sin(x)];},
+  arc=(a,b)=>{const [x1,y1]=pt(a),[x2,y2]=pt(b);return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 ${b-a>180?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;};
+  const ticks=[...Array(17)].map((_,i)=>{const a=(a0+sweep*i/16)*Math.PI/180,r1=i%4?48.5:47.5,r2=51;return `<line x1="${(c+r1*Math.cos(a)).toFixed(2)}" y1="${(c+r1*Math.sin(a)).toFixed(2)}" x2="${(c+r2*Math.cos(a)).toFixed(2)}" y2="${(c+r2*Math.sin(a)).toFixed(2)}" stroke="#3a352f" stroke-width=".6"/>`;}).join('');
+  const [kx,ky]=pt(a0+sweep*f);
+  return `<svg viewBox="0 0 100 100">${ticks}<path d="${arc(a0,a0+sweep)}" stroke="#2b2723" stroke-width="2.4" fill="none" stroke-linecap="round"/>${st.on?`<path d="${arc(a0,a0+Math.max(1,sweep*f))}" stroke="${tcol(t)}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="${kx.toFixed(2)}" cy="${ky.toFixed(2)}" r="3.4" fill="#ece6dc" stroke="#0d0c0b" stroke-width="1.4"/>`:''}</svg>`;};
+const dial=(side,size,cap)=>{const R=side==='R',t=R?st.tempR:st.temp;return `<div class="dial ${size}" data-side="${R?'R':'L'}">${ring(t)}${cap?`<span class="cap lbl">${cap}</span>`:''}<span class="num" style="color:${st.on?tcol(t):'#8f877c'}">${st.on?t:word('LO')}</span><button class="k rb m" data-a="${side}-" aria-label="Cooler">${svg('minus')}</button><button class="k rb p" data-a="${side}+" aria-label="Warmer">${svg('plus')}</button></div>`;};
+const fan=()=>`<div class="fan"><div class="top"><span class="lbl">Fan</span><b>${fTxt()}</b></div><div class="row"><button class="k rb" data-a="f-" aria-label="Less air">${svg('minus')}</button><div class="bars">${[1,2,3,4,5,6,7,8].map(i=>`<i class="${st.on&&i<=st.fan?'f':''}" style="height:${30+i*8.75}%"></i>`).join('')}</div><button class="k rb" data-a="f+" aria-label="More air">${svg('plus')}</button></div></div>`;
+const SEATN={seatL:'Heat',coolL:'Cool',seatR:'Heat',coolR:'Cool'},PAIR={seatL:'coolL',coolL:'seatL',seatR:'coolR',coolR:'seatR'};
+const seat=s=>{const c=s.startsWith('cool');return `<button class="k ${st[s]?(c?'cold':'heat'):''}" data-s="${s}">${svg(c?'cool':'seat')}<span class="lvl">${[1,2,3].map(i=>`<i class="${i<=st[s]?'f':''}"></i>`).join('')}</span>${SEATN[s]}</button>`;};
+const NAMES={defrost:'Front defrost',rdef:'Rear defrost',ion:'Ionizer'};
+
+// --- the app: the car's state comes from Car (ClimateStrip.kt); taps go back to it ---
+const $=id=>document.getElementById(id);
+const CAR=window.Car||{settings:()=>{},state:()=>'{}',send:()=>{},open:()=>{},wifi:()=>{},bt:()=>{},ambient:()=>0,setAmbient:()=>{}};
+const REQ={on:106,ac:101,auto:102,max:108,recirc:104,sync:107,defrost:103,rdef:122,ion:109};
+const SEATREQ={seatL:132,coolL:134,seatR:131,coolR:133};
+let busy=0; // a finger is on a ring or the fan bars: hold the car's readings until it lifts
+const pull=()=>{if(busy)return;try{Object.assign(st,JSON.parse(CAR.state()));}catch(e){}render();};
+const sendTemp=key=>{if(key==='tempR'&&!st.sync)CAR.send(112,st.tempR);else CAR.send(113,st.temp);};
+const sendFan=()=>CAR.send(111,st.fan+1); // car level n = raw n+1, raw 1 = off
+const later=()=>setTimeout(pull,350);
+const render=()=>{
+  $('head').innerHTML=`<span class="gears">${['P','R','N','D'].map(g=>`<span class="${g===st.gear?'on':''}">${g}</span>`).join('')}</span><span class="spd">${st.spd}<small>km/h</small></span><span class="ev"><span class="bat"><i style="width:0"></i></span>EV --%</span>`;
+  $('pages').innerHTML=`${dial('t','s-dial','Temp')}${fan()}${air()}<div class="g2">${k('on','','power')}${k('ac','A/C')}${k('auto','Auto')}${k('max','A/C<br>Max')}</div><div class="g2 sys">${k('wifi','','wifi')}${k('bt','','bt')}</div>`;
+  if(open)renderSheet();
+};
+const renderSheet=()=>{$('sheet').innerHTML=`<i class="timer"></i>
+ <div class="bar"><div class="tabs">${['Climate','Seats','Ambience'].map((n,i)=>`<button class="tab" data-tab="${i}" aria-selected="${tab===i}">${n}</button>`).join('')}</div><button class="k rb x" data-a="close" aria-label="Close">${svg('x')}</button></div>
+ ${tab===0?`<div class="body">
+  <div class="air3">${['defrost','rdef','ion'].map(n=>k(n,NAMES[n],n)).join('')}</div>
+  <div class="top">${dial('L','p-dial','Driver')}<div class="mid">${air()}${fan()}</div>${dial('R','p-dial','Passenger')}</div>
+  <div class="row5"><div class="grp" style="flex:1">${k('on','','power','ico')}</div><div class="grp" style="flex:3">${k('ac','A/C')}${k('max','A/C<br>Max')}${k('auto','Auto')}</div><div class="grp" style="flex:2">${k('recirc','','recirc','ico')}${k('sync','Sync')}</div><div class="grp" style="flex:2">${k('hmax','Max','sun')}${k('cmax','Max','snow')}</div></div></div>`
+ :tab===1?`<div class="body one"><div class="seats"><span class="lbl">Driver</span><span class="lbl">Passenger</span>
+   <div class="pair">${seat('seatL')}${seat('coolL')}</div><div class="pair">${seat('seatR')}${seat('coolR')}</div></div></div>`
+ :`<div class="body one"><div class="amb">${AMB.map((a,i)=>`<button class="sw ${i===amb?'sel':''}" data-th="${i}"><i style="background:radial-gradient(circle at 35% 30%,${a[1]},${a[1]}99 60%,#0008)"></i>${a[0]}</button>`).join('')}<p>Lights the strip and panel in the colour you pick. Seat heat stays amber and seat cooling stays blue.</p></div></div>`}`;};
+
+const arm=()=>{clearTimeout(idle);if(!open)return;idle=setTimeout(()=>setOpen(false),8000);const t=$('sheet').querySelector('.timer');if(t){t.style.animation='none';t.offsetWidth;t.style.animation='';}};
+// the window widens before the panel slides in, and narrows after it slides out, so Android Auto keeps its touches
+let shut;
+const setOpen=o=>{clearTimeout(shut);open=o;if(o){CAR.open(true);renderSheet();requestAnimationFrame(()=>requestAnimationFrame(()=>$('sheet').classList.add('open')));}
+  else{$('sheet').classList.remove('open');shut=setTimeout(()=>CAR.open(false),450);}arm();};
+const act=e=>{const b=e.target.closest('[data-a],[data-t],[data-s],[data-tab],[data-th]');if(!b)return;const d=b.dataset;
+  if(d.th){setAmb(+d.th);CAR.setAmbient(+d.th);render();arm();return;}
+  if(d.tab){tab=+d.tab;render();arm();return;}
+  if(d.a==='close'){setOpen(false);return;}
+  if(d.a==='mode'){st.mode=(st.mode+1)%MODES.length;CAR.send(115,st.mode+1);}
+  else if(/^[tLR][+-]$/.test(d.a||'')){if(st.on){const key=d.a[0]==='R'?'tempR':'temp',v=Math.max(16,Math.min(32,st[key]+(d.a[1]==='+'?1:-1)));st[key]=v;if(st.sync)st.temp=st.tempR=v;sendTemp(key);}}
+  else if(d.a==='f+'||d.a==='f-'){st.fan=Math.max(0,Math.min(8,st.fan+(d.a==='f+'?1:-1)));st.auto=false;if(st.fan)st.on=true;sendFan();}
+  else if(d.s){st[d.s]=(st[d.s]+1)%4;if(st[d.s])st[PAIR[d.s]]=0;CAR.send(SEATREQ[d.s],st[d.s]||4);}
+  else if(d.t==='wifi'||d.t==='bt'){st[d.t]=!st[d.t];CAR[d.t](st[d.t]);}
+  else if(d.t&&REQ[d.t]){st[d.t]=!st[d.t];if(d.t==='ac'&&st.ac)st.on=true;if(d.t==='sync'&&st.sync)st.tempR=st.temp;CAR.send(REQ[d.t],st[d.t]?1:2);}
+  else return; // heat MAX and cool MAX only show the car's state: no command for them is known yet
+  render();arm();later();};
+$('screen').addEventListener('click',act);
+const hold=(e,move,done)=>{busy++;move(e);const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);busy--;done();arm();later();};addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);};
+// drag the fan bars; the car is told once, when the finger lifts
+$('screen').addEventListener('pointerdown',e=>{const t=e.target.closest('.bars');if(!t)return;e.preventDefault();
+  const r=t.getBoundingClientRect(); // measured once: render() replaces the bars while the finger moves
+  hold(e,ev=>{const f=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)),v=Math.ceil(f*8);if(v===st.fan&&!st.auto)return;st.fan=v;st.auto=false;if(st.fan)st.on=true;render();arm();},sendFan);});
+// drag around a temperature ring: 16 to 32 in whole degrees
+$('screen').addEventListener('pointerdown',e=>{const d=e.target.closest('.dial');if(!d||e.target.closest('button')||!st.on)return;e.preventDefault();
+  const r=d.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,key=d.dataset.side==='R'?'tempR':'temp';
+  hold(e,ev=>{let a=Math.atan2(ev.clientY-cy,ev.clientX-cx)*180/Math.PI;a=(a-135+720)%360;if(a>270)a=a>315?0:270;
+    const v=16+Math.round(a/270*16);if(v===st[key])return;st[key]=v;if(st.sync)st.temp=st.tempR=v;render();arm();},()=>sendTemp(key));});
+// long press on Wi-Fi or Bluetooth opens the head unit's own list of networks or devices
+let lp,lpFired=false;
+$('screen').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-t="wifi"],[data-t="bt"]');if(!b)return;lpFired=false;clearTimeout(lp);lp=setTimeout(()=>{lpFired=true;CAR.settings(b.dataset.t);},600);});
+['pointerup','pointercancel','pointerleave'].forEach(n=>$('screen').addEventListener(n,()=>clearTimeout(lp)));
+$('screen').addEventListener('click',e=>{if(lpFired&&e.target.closest('[data-t="wifi"],[data-t="bt"]')){lpFired=false;e.stopImmediatePropagation();}},true);
+let last=0;$('head').addEventListener('pointerup',()=>{const n=Date.now();if(n-last<350){last=0;setOpen(!open);}else last=n;});
+// one design pixel = screen width / 1920, whatever the screen's density
+document.body.style.zoom=String(+(new URLSearchParams(location.search).get('zoom'))||1);
+setAmb(Math.max(0,Math.min(AMB.length-1,CAR.ambient()|0)));pull();setInterval(pull,1000);
+}
+</script>
+</body>
+</html>

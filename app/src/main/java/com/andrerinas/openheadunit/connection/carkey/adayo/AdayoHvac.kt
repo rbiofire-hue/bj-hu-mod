@@ -36,6 +36,11 @@ object AdayoHvac {
     const val ID_ION = 10
     const val ID_DEFROST = 12
     const val ID_RECIRC = 13
+    const val ID_SYNC = 7
+    /** Air distribution, 3 bits; 1..5 taken as Face, Face + Feet, Feet, Feet + Screen, Screen (unconfirmed on the car). */
+    const val ID_DISTRIBUTION = 14
+    const val ID_QUICK_COOL = 31
+    const val ID_QUICK_HEAT = 32
     const val ID_MAX = 35
     const val ID_SEAT_HEAT_RIGHT = 71
     const val ID_SEAT_HEAT_LEFT = 72
@@ -56,6 +61,8 @@ object AdayoHvac {
     const val REQ_SEAT_HEAT_LEFT = 132
     const val REQ_SEAT_COOL_RIGHT = 133
     const val REQ_SEAT_COOL_LEFT = 134
+    /** The car reports no rear-defrost state that we know of. */
+    const val REQ_REAR_DEFROST = 122
 
     /** Switches take (and report) 1 for on, 2 for off. */
     fun switchValue(on: Boolean) = if (on) 1 else 2

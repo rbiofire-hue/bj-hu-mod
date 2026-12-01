@@ -3034,6 +3034,11 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("adayo-climate-strip", false)
         set(value) = prefs.edit().putBoolean("adayo-climate-strip", value).apply()
 
+    /** Ambience colour of the climate strip: an index into the strip page's colour list (0 = Champagne). */
+    var adayoClimateAmbient: Int
+        get() = prefs.getInt("adayo-climate-ambient", 0)
+        set(value) = prefs.edit().putInt("adayo-climate-ambient", value).apply()
+
     /** The right inset plus the climate strip's width when the strip is on. */
     val effectiveInsetRight: Int
         get() = insetRight + if (adayoClimateStrip) com.andrerinas.openheadunit.view.ClimateStrip.width() else 0
