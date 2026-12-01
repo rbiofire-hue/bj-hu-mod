@@ -374,6 +374,7 @@ html,body{margin:0;background:#000}
 html,body{height:100%;background:transparent;overflow:hidden}
 .screen{position:fixed;top:0;right:0;left:auto;-webkit-transform-origin:100% 0;transform-origin:100% 0;background:transparent}
 [role=button]{touch-action:manipulation}
+.sheet{will-change:transform} /* slides as one ready-drawn layer */
 </style>
 </head>
 <body>
@@ -490,7 +491,8 @@ const CAR=window.Car||{settings:()=>{},state:()=>'{}',send:()=>{},open:()=>{},wi
 const REQ={on:106,ac:101,auto:102,max:108,recirc:104,sync:107,defrost:103,rdef:122,ion:109};
 const SEATREQ={seatL:132,coolL:134,seatR:131,coolR:133};
 let busy=0; // a finger is on a ring or the fan bars: hold the car's readings until it lifts
-let seen;const pull=()=>{if(busy)return;let s='';try{s=CAR.state();Object.assign(st,JSON.parse(s));}catch(e){}$('screen').classList.toggle('light',st.night===false);skin();if(s!==seen){seen=s;render();}};
+let seen,touchT=0;document.addEventListener('pointerdown',()=>{touchT=Date.now();},true);document.addEventListener('pointerup',()=>{touchT=Date.now();},true);
+const pull=()=>{fitZ();if(busy||Date.now()-touchT<600)return;let s='';try{s=CAR.state();Object.assign(st,JSON.parse(s));}catch(e){}$('screen').classList.toggle('light',st.night===false);skin();if(s!==seen){seen=s;render();}};
 const sendTemp=key=>{if(key==='tempR'&&!st.sync)CAR.send(112,st.tempR);else CAR.send(113,st.temp);};
 const sendFan=()=>CAR.send(111,st.fan+1); // car level n = raw n+1, raw 1 = off
 const later=()=>setTimeout(pull,350);
@@ -576,7 +578,7 @@ $('screen').style.setProperty('--metal',SILVER);
 $('screen').style.setProperty('--grain',tex(120,(g,n)=>{const d=g.createImageData(n,n);for(let i=0;i<d.data.length;i+=4){const v=rnd()<.5?0:255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=rnd()*9;}g.putImageData(d,0,0);}));
 // day: silver knobs. night: knobs anodised in the ambience colour. Redone only when the theme or the colour changes.
 let skinKey;const skin=()=>{const night=!$('screen').classList.contains('light'),key=night+AMB[amb][1];if(key===skinKey)return;skinKey=key;$('screen').style.setProperty('--metalK',night?metal(hex(AMB[amb][1])):SILVER);};
-const fitZ=()=>{const w=window.innerWidth;if(open||w<50)return;const z=w/221,s=$('screen').style;s.webkitTransform=s.transform='scale('+z+')';s.height=window.innerHeight/z+'px';};fitZ();addEventListener('resize',fitZ);
+let fz;const fitZ=()=>{const w=window.innerWidth,h=window.innerHeight;if(open||w<50||fz===w+'x'+h)return;fz=w+'x'+h;const z=w/221,s=$('screen').style;s.webkitTransform=s.transform='scale('+z+')';s.height=h/z+'px';};fitZ();addEventListener('resize',fitZ);
 if(CAR.brightness)bri=CAR.brightness();
 setAmb(Math.max(0,Math.min(AMB.length-1,CAR.ambient()|0)));// ---------------------------------------------------------------------------
 // A.E.G.I.S. spy mode: a fictional game on the climate panel's fourth tab.
