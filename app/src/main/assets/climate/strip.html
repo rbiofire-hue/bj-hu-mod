@@ -61,8 +61,8 @@ html,body{margin:0;background:#000}
 .kn svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
 .kn .trk{stroke:var(--groove);opacity:.9}
 .kn .lvr{stroke:none}
-.kn.lit .lvr{-webkit-filter:drop-shadow(0 0 3px var(--ac));filter:drop-shadow(0 0 3px var(--ac))}
-.kcast{position:absolute;border-radius:999px;background:linear-gradient(var(--kcast1),var(--kcast2));-webkit-transform:rotate(-40deg);transform:rotate(-40deg);-webkit-filter:blur(7px);filter:blur(7px)}
+.kn.lit .lvr{}
+.kcast{position:absolute;border-radius:999px;background:radial-gradient(50% 50% at 50% 35%,var(--kcast1),var(--kcast2) 60%,rgba(0,0,0,0) 100%);-webkit-transform:rotate(-40deg);transform:rotate(-40deg)} /* soft edge drawn in, not blurred: blur is slow on the car */
 .kbez{position:absolute;border-radius:50%;background:linear-gradient(145deg,var(--bez1),var(--bez2));box-shadow:inset 2px 3px 6px rgba(0,0,0,0.55)}
 .kside{position:absolute;border-radius:50%;background:repeating-linear-gradient(90deg,rgba(0,0,0,0.22) 0 2px,rgba(255,255,255,0.3) 2px 4px),var(--wall);box-shadow:3px 8px 9px rgba(0,0,0,0.45)}
 .ktop{position:absolute;border-radius:50%;background:var(--rim);box-shadow:0 1px 1px rgba(0,0,0,0.4)}
@@ -207,7 +207,7 @@ html,body{margin:0;background:#000}
 .sbw svg.sr{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
 .sr path{stroke:var(--groove);fill:none;stroke-width:3.4;stroke-linecap:round}
 .screen.light .sr path{stroke:#c3c8cf}
-.sr path.f,.screen.light .sr path.f{stroke:var(--sc);-webkit-filter:drop-shadow(0 0 3px var(--sc));filter:drop-shadow(0 0 3px var(--sc))}
+.sr path.f,.screen.light .sr path.f{stroke:var(--sc);}
 .sbw .k{position:absolute;left:33px;top:33px;width:204px;height:204px;border-radius:50%}
 .sbw .k svg{width:84px;height:84px}
 .sbw .k b{position:absolute;left:50%;bottom:40px;margin-left:-12px;width:24px;text-align:center;font-size:19px;font-weight:400;color:var(--sc)}
@@ -219,8 +219,8 @@ html,body{margin:0;background:#000}
 .bar .x{color:var(--onmute)}
 .screen.light .atrack .k.sel{color:var(--ac)}
 .atrack .k.sel::after{content:"";position:absolute;bottom:10px;left:50%;width:26px;height:5px;margin-left:-13px;border-radius:3px;background:var(--ac);box-shadow:0 0 10px var(--ac),0 0 3px var(--ac)}
-.atrack .k.sel svg{-webkit-filter:drop-shadow(0 0 4px var(--acT));filter:drop-shadow(0 0 4px var(--acT))}
-.screen.light .sr path.f{-webkit-filter:drop-shadow(0 0 4px var(--sc));filter:drop-shadow(0 0 4px var(--sc))}
+.atrack .k.sel svg{}
+.screen.light .sr path.f{}
 /* ---- A.E.G.I.S. v15 "field console": real equipment fitted into the graphite panel; the ambience colour is the radar phosphor ---- */
 .tab.ag{display:flex;align-items:center}.tab.ag svg{width:40px;height:22px;margin-right:8px;color:var(--ac)}
 .aegis{--rd:#ff7a2f;--ink2:#ebe8e3;--mute2:#9ea2aa;--faint:#6d7179;--line:rgba(255,255,255,0.07);--pan:#1f2125;--pan2:#25282d;--well:#111214;
@@ -450,6 +450,11 @@ const SARC=(()=>{const p=a=>(50+46*Math.cos(a*Math.PI/180)).toFixed(2)+' '+(50+4
 const seatB=s=>{const c=s.startsWith('cool'),v=st[s];return `<div class="seatc ${c?'cold':'heat'} ${v?'on':''}"><div class="sbw"><svg class="sr" viewBox="0 0 100 100">${SARC.map((d,i)=>`<path d="${d}" class="${i<v?'f':''}"/>`).join('')}</svg><div role="button" class="k ${v?(c?'cold':'heat'):''}" data-s="${s}" aria-label="${c?'Seat cooling':'Seat heating'}">${svg(c?'cool':'seat')}<b>${v||''}</b></div></div><span class="sn">${c?'Cool':'Heat'}</span><span class="sv">${v?'Level '+v:word('Off')}</span></div>`;};
 const airRow=()=>`<div class="slab airrow"><span class="lbl">Air direction</span><span class="amv">${MODES[st.mode]}</span><div class="atrack">${MODES.map((m,i)=>`<div role="button" class="k ${i===st.mode?'sel':''}" data-a="md${i}" aria-label="${m}">${svg('m'+i)}</div>`).join('')}</div></div>`;
 const air=()=>`<div role="button" class="slab airt" data-a="mode"><span class="lbl">Air direction</span><span class="note">Tap to change</span><b>${MODES[st.mode].replace(' + ',' +<br>')}</b>${svg('m'+st.mode)}<span class="pips">${MODES.map((_,i)=>`<i class="${i===st.mode?'f':''}"></i>`).join('')}</span></div>`;
+// quick(): switches, keys, knob numbers and markers and the air direction row follow st without redrawing the page
+let redrawT;
+const quick=()=>{document.querySelectorAll('[data-t]').forEach(x=>{const on=!!st[x.dataset.t];x.classList.toggle('on',on);const v=x.querySelector('.swv');if(v)v.textContent=on?'On':'Off';});
+  ['temp','tempR','fan'].forEach(k=>live(k,st[k]));
+  document.querySelectorAll('[data-a^="md"]').forEach(x=>x.classList.toggle('sel',x.dataset.a==='md'+st.mode));const m=document.querySelector('.amv');if(m)m.textContent=MODES[st.mode];};
 // knobs: strip temperature, panel driver and passenger, strip fan
 const KN={t:{key:'temp',lo:16,hi:32},L:{key:'temp',lo:16,hi:32},R:{key:'tempR',lo:16,hi:32},F:{key:'fan',lo:0,hi:8}};
 const ARC=2*Math.PI*46*.75; // length of the 270 degree ring, in the ring's own units
@@ -527,7 +532,8 @@ const act=e=>{const b=e.target.closest('[data-a],[data-t],[data-s],[data-tab],[d
   else if(d.t==='wifi'||d.t==='bt'){st[d.t]=!st[d.t];CAR[d.t](st[d.t]);}
   else if(d.t&&REQ[d.t]){st[d.t]=!st[d.t];if(d.t==='ac'&&st.ac)st.on=true;if(d.t==='sync'&&st.sync)st.tempR=st.temp;CAR.send(REQ[d.t],st[d.t]?1:2);}
   else return; // heat MAX and cool MAX only show the car's state: no command for them is known yet
-  if(b.classList.contains('swt')){document.querySelectorAll('.swt[data-t="'+d.t+'"]').forEach(x=>{x.classList.toggle('on',!!st[d.t]);const v=x.querySelector('.swv');if(v)v.textContent=st[d.t]?'On':'Off';});setTimeout(()=>{if(!busy)render();},320);}
+  // the tapped part shows its new state at once; the full redraw (slow on the car) follows a moment later
+  if(d.t||/^([tLR]|f)[+-]$/.test(d.a||'')||/^md[0-4]$/.test(d.a||'')){quick();clearTimeout(redrawT);redrawT=setTimeout(()=>{if(!busy)render();},b.classList.contains('swt')?320:700);}
   else render();
   arm();later();};
 $('screen').addEventListener('click',act);
