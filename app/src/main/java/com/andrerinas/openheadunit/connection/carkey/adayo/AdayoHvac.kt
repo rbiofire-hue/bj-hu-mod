@@ -19,6 +19,12 @@ object AdayoHvac {
     private const val TX_SEND_CMD = 3
     private const val TX_GET_INT = 4
     private const val MODE_HVAC = 501
+    // ICarset (body: windows, lamps, ...) has the same calls as IHvac.
+    private const val CARSET_DESCRIPTOR = "com.adayo.project.aidl.ICarset"
+    private const val MODE_CARSET = 502
+
+    /** Carset getInt ids that likely hold the window positions (read from the car app; unconfirmed on the car). */
+    val CARSET_WINDOW_GUESS = 300..308
 
     // getInt ids (status) and sendCmd requests (commands).
     const val ID_FAN = 1
@@ -73,12 +79,19 @@ object AdayoHvac {
     const val TEMP_MAX = 32
 
     /** The IHvac binder, or null when this unit has no CanbusService. */
-    fun connect(): IBinder? = try {
+    fun connect(): IBinder? = connect(MODE_HVAC)
+
+    /** The ICarset binder, or null when this unit has no CanbusService. */
+    fun connectCarset(): IBinder? = connect(MODE_CARSET)
+
+    fun getCarset(carset: IBinder, id: Int): Int? = transact(carset, CARSET_DESCRIPTOR, TX_GET_INT, { writeInt(id) }) { readInt() }
+
+    private fun connect(mode: Int): IBinder? = try {
         // ServiceManager is hidden API; on Android 9 getService is on the allowed (light grey) list.
         val canbus = Class.forName("android.os.ServiceManager")
             .getMethod("getService", String::class.java)
             .invoke(null, SERVICE) as IBinder?
-        canbus?.let { transact(it, CANBUS_DESCRIPTOR, TX_GET_BINDER, { writeInt(MODE_HVAC) }) { readStrongBinder() } }
+        canbus?.let { transact(it, CANBUS_DESCRIPTOR, TX_GET_BINDER, { writeInt(mode) }) { readStrongBinder() } }
     } catch (e: Exception) {
         AppLog.e("AdayoHvac: CanbusService not reachable", e)
         null

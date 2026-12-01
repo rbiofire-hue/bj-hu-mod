@@ -46,6 +46,7 @@ object AdayoClimateTestDialog {
                 .show()
             return
         }
+        val carset = AdayoHvac.connectCarset()
         val pad = (16 * context.resources.displayMetrics.density).toInt()
         val status = TextView(context).apply { typeface = Typeface.MONOSPACE; textSize = 15f }
         val grid = GridLayout(context).apply { columnCount = 4 }
@@ -58,7 +59,9 @@ object AdayoClimateTestDialog {
         val main = Handler(Looper.getMainLooper())
         val refresh = object : Runnable {
             override fun run() {
-                status.text = ROWS.joinToString("\n") { (name, id) -> String.format(Locale.ROOT, "%-17s %s", name, AdayoHvac.get(hvac, id) ?: "?") }
+                status.text = ROWS.joinToString("\n") { (name, id) -> String.format(Locale.ROOT, "%-17s %s", name, AdayoHvac.get(hvac, id) ?: "?") } +
+                    // Raw body values; open one window at a time to see which number belongs to it.
+                    "\nWindows? " + AdayoHvac.CARSET_WINDOW_GUESS.joinToString(" ") { id -> "$id:${carset?.let { AdayoHvac.getCarset(it, id) } ?: "?"}" }
                 main.postDelayed(this, 1000)
             }
         }
