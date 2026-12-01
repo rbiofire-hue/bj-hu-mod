@@ -25,7 +25,7 @@ import kotlin.math.abs
 
 /**
  * BJ30E climate strip at the right edge of the Android Auto screen, in the space the right inset leaves free.
- * Gear and speed stay on top; below them four pages (temperature and fan; A/C, AUTO, MAX; power and defrost; seats) change with a
+ * Gear and speed stay on top; below them two pages (temperature and fan; A/C, AUTO, MAX) change with a
  * swipe or a tap on the dots. A double-tap on the top opens the full panel beside the strip.
  * Everything reads the car once a second; the car's own panel stays in charge as well.
  */
@@ -59,21 +59,11 @@ class ClimateStrip private constructor(context: Context, private val hvac: IBind
         addView(head(), weighted(1.1f))
         val pager = Pager(context).apply {
             addView(column(stepper(temp = true), stepper(temp = false)))
-            // The switches rr uses most on page 2; Power and Defrost next; seats, used least, last.
+            // Only what rr uses often; Power, Defrost, Ionizer and the seats live in the full panel.
             addView(column(
                 switch("A/C", AdayoHvac.ID_AC, AdayoHvac.REQ_AC),
                 switch("AUTO", AdayoHvac.ID_AUTO, AdayoHvac.REQ_AUTO),
                 switch("MAX", AdayoHvac.ID_MAX, AdayoHvac.REQ_MAX),
-            ))
-            addView(column(
-                switch("Power", AdayoHvac.ID_POWER, AdayoHvac.REQ_POWER),
-                switch("Defrost", AdayoHvac.ID_DEFROST, AdayoHvac.REQ_DEFROST),
-            ))
-            addView(column(
-                seat("Driver heat", AdayoHvac.ID_SEAT_HEAT_LEFT, AdayoHvac.REQ_SEAT_HEAT_LEFT, HEAT),
-                seat("Driver cool", AdayoHvac.ID_SEAT_COOL_LEFT, AdayoHvac.REQ_SEAT_COOL_LEFT, COLD),
-                seat("Pass. heat", AdayoHvac.ID_SEAT_HEAT_RIGHT, AdayoHvac.REQ_SEAT_HEAT_RIGHT, HEAT),
-                seat("Pass. cool", AdayoHvac.ID_SEAT_COOL_RIGHT, AdayoHvac.REQ_SEAT_COOL_RIGHT, COLD),
             ))
         }
         for (i in 0 until pager.childCount) pages += pager.getChildAt(i)
