@@ -1914,4 +1914,6 @@
     <string name="home_hotspot_not_found">Kein WLAN verbunden. Ist der Hotspot des Handys an?</string>
     <string name="home_wifi_hotspot_hint">Ist der Hotspot des Handys an?</string>
     <string name="home_wifi_off_hint">Zum Verbinden einschalten</string>
+    <string name="adayo_remember_brightness_summary">Behält Tag- und Abblendlicht-Helligkeit nach dem Neustart des Autos</string>
+    <string name="adayo_remember_brightness_help">Das Auto setzt die Bildschirmhelligkeit bei jedem Start zurück. Ist dies an, speichert die App die Helligkeit bei ausgeschaltetem und eingeschaltetem Licht und stellt sie nach jedem Start und jedem Lichtwechsel wieder her. Bis du eine Helligkeit für eingeschaltetes Licht wählst, gilt die dunkelste.</string>
 </resources>

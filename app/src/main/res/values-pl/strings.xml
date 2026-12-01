@@ -1912,4 +1912,6 @@
     <string name="home_hotspot_not_found">Brak połączenia z WiFi. Czy hotspot telefonu jest włączony?</string>
     <string name="home_wifi_hotspot_hint">Czy hotspot telefonu jest włączony?</string>
     <string name="home_wifi_off_hint">Włącz je, aby się połączyć</string>
+    <string name="adayo_remember_brightness_summary">Zachowuje jasność dzienną i przy światłach po restarcie auta</string>
+    <string name="adayo_remember_brightness_help">Auto przy każdym uruchomieniu resetuje jasność ekranu. Po włączeniu aplikacja zapisuje jasność ustawioną przy wyłączonych i włączonych światłach i przywraca ją po każdym uruchomieniu i zmianie świateł. Dopóki nie ustawisz poziomu przy włączonych światłach, używany jest najciemniejszy.</string>
 </resources>

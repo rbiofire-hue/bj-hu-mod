@@ -1911,4 +1911,6 @@
     <string name="home_hotspot_not_found">Žádná Wi-Fi není připojena. Je hotspot telefonu zapnutý?</string>
     <string name="home_wifi_hotspot_hint">Je hotspot telefonu zapnutý?</string>
     <string name="home_wifi_off_hint">Zapněte ji pro připojení</string>
+    <string name="adayo_remember_brightness_summary">Zachová jas pro den i zapnutá světla i po restartu auta</string>
+    <string name="adayo_remember_brightness_help">Auto při každém startu resetuje jas obrazovky. Je-li zapnuto, aplikace uloží jas nastavený při vypnutých i zapnutých světlech a obnoví ho po každém startu a při každém přepnutí světel. Dokud nenastavíte jas pro zapnutá světla, použije se nejnižší.</string>
 </resources>

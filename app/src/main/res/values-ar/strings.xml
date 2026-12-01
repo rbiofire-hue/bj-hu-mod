@@ -1912,4 +1912,6 @@
     <string name="home_hotspot_not_found">لا توجد شبكة WiFi متصلة. هل نقطة اتصال الهاتف مفعّلة؟</string>
     <string name="home_wifi_hotspot_hint">هل نقطة اتصال الهاتف مفعّلة؟</string>
     <string name="home_wifi_off_hint">شغّله للاتصال</string>
+    <string name="adayo_remember_brightness_summary">يحفظ سطوع النهار وسطوع الأضواء الأمامية بعد إعادة تشغيل السيارة</string>
+    <string name="adayo_remember_brightness_help">تعيد السيارة ضبط سطوع الشاشة عند كل تشغيل. عند التفعيل، يحفظ التطبيق السطوع الذي تختاره والأضواء الأمامية مطفأة ومضاءة، ويعيده بعد كل تشغيل وعند كل تبديل للأضواء. إلى أن تختار مستوى للأضواء المضاءة، يُستخدم أخفت مستوى.</string>
 </resources>

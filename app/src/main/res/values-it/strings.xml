@@ -1913,4 +1913,6 @@
     <string name="home_hotspot_not_found">Nessun WiFi connesso. L’hotspot del telefono è attivo?</string>
     <string name="home_wifi_hotspot_hint">L’hotspot del telefono è attivo?</string>
     <string name="home_wifi_off_hint">Accendilo per connetterti</string>
+    <string name="adayo_remember_brightness_summary">Mantiene la luminosità di giorno e con fari accesi dopo il riavvio</string>
+    <string name="adayo_remember_brightness_help">L\'auto reimposta la luminosità dello schermo a ogni avvio. Se attivo, l\'app salva la luminosità scelta con i fari spenti e accesi e la ripristina dopo ogni avvio e ogni cambio dei fari. Finché non scegli un livello con fari accesi, usa il più basso.</string>
 </resources>

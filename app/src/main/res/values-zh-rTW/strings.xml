@@ -1909,4 +1909,6 @@
     <string name="home_hotspot_not_found">未連上 Wi-Fi。手機熱點已開啟嗎？</string>
     <string name="home_wifi_hotspot_hint">手機熱點已開啟嗎？</string>
     <string name="home_wifi_off_hint">開啟後即可連線</string>
+    <string name="adayo_remember_brightness_summary">車輛重新啟動後保留白天和開大燈時的亮度</string>
+    <string name="adayo_remember_brightness_help">車輛每次啟動都會重設螢幕亮度。開啟後，應用程式會儲存你在大燈關閉和開啟時設定的亮度，並在每次啟動和大燈切換後還原。在你設定開大燈時的亮度之前，使用最暗亮度。</string>
 </resources>

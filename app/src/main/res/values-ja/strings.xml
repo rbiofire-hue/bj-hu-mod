@@ -1913,4 +1913,6 @@
     <string name="home_hotspot_not_found">Wi-Fiに接続できませんでした。スマートフォンのテザリングはオンですか？</string>
     <string name="home_wifi_hotspot_hint">スマートフォンのテザリングはオンですか？</string>
     <string name="home_wifi_off_hint">接続するにはオンにしてください</string>
+    <string name="adayo_remember_brightness_summary">車の再起動後も昼間とライト点灯時の明るさを保持</string>
+    <string name="adayo_remember_brightness_help">車は起動するたびに画面の明るさをリセットします。オンにすると、ライト消灯時と点灯時に設定した明るさを保存し、起動のたびとライトの切り替えのたびに戻します。点灯時の明るさを設定するまでは最も暗い明るさを使います。</string>
 </resources>
