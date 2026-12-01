@@ -29,6 +29,8 @@ object AdayoClimateTestDialog {
         "Temp left" to AdayoHvac.ID_TEMP_LEFT,
         "Temp right" to AdayoHvac.ID_TEMP_RIGHT,
         "Recirc" to AdayoHvac.ID_RECIRC,
+        "Air direction" to AdayoHvac.ID_DISTRIBUTION,
+        "Sync" to AdayoHvac.ID_SYNC,
         "MAX" to AdayoHvac.ID_MAX,
         "Driver seat heat" to AdayoHvac.ID_SEAT_HEAT_LEFT,
         "Driver seat cool" to AdayoHvac.ID_SEAT_COOL_LEFT,

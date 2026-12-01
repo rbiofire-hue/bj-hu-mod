@@ -7,10 +7,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
 import android.graphics.Color
+import android.net.Uri
 import android.net.wifi.WifiManager
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.provider.Settings.System
 import android.view.Gravity
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -82,6 +85,9 @@ class ClimateStrip private constructor(
             put("spd", CarSignal.speedKmh ?: 0)
             put("wifi", wifi()?.isWifiEnabled == true)
             put("bt", bluetooth()?.isEnabled == true)
+            // Day look while the headlights are off, the same signal the app's Car Headlight night mode uses.
+            val lamp = CarSignal.read(context)
+            put("night", lamp == -1 || settings.resolveCarSignalNight(lamp))
         }.toString()
     }
 
@@ -120,6 +126,25 @@ class ClimateStrip private constructor(
             main.post {
                 try { context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: ActivityNotFoundException) {}
             }
+        }
+
+        /** Screen brightness 1..255. The car may also drive the backlight itself, which can override this. */
+        @JavascriptInterface fun brightness(): Int =
+            try { System.getInt(context.contentResolver, System.SCREEN_BRIGHTNESS) } catch (_: Exception) { 128 }
+
+        @JavascriptInterface fun setBrightness(v: Int) {
+            if (Build.VERSION.SDK_INT >= 23 && !System.canWrite(context)) {
+                // Android asks the person once to let the app change system settings.
+                main.post {
+                    try {
+                        context.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + context.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } catch (_: ActivityNotFoundException) {}
+                }
+                return
+            }
+            val cr = context.contentResolver
+            System.putInt(cr, System.SCREEN_BRIGHTNESS_MODE, System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+            System.putInt(cr, System.SCREEN_BRIGHTNESS, v.coerceIn(1, 255))
         }
 
         @JavascriptInterface fun ambient(): Int = settings.adayoClimateAmbient

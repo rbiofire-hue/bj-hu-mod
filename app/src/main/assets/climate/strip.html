@@ -13,19 +13,19 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden}
 /* v9, high-end SUV. Drawn in the head unit's own pixels: every size is a real screen pixel. */
 *{box-sizing:border-box;min-width:0}
 .screen{position:absolute;left:0;top:0;transform-origin:0 0;background:#000;color:#ece6dc;font-family:Jost,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden;border-radius:18px;box-shadow:0 0 0 3px #26221e;
- --ivory:#ece6dc;--mute:#8f877c;--faint:#57504a;--hair:#2b2723;--key:#1a1816;--keyhi:#201d1a}
-button{font:inherit;color:inherit}
-button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+ --ivory:#ece6dc;--mute:#8f877c;--faint:#57504a;--hair:#2b2723;--key:#1a1816;--keyhi:#201d1a;--tick:#3a352f}
+[role=button]{font:inherit;color:inherit;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+
 
 
 /* shared key: satin metal, champagne when on */
-.k{position:relative;border:1px solid var(--hair);border-radius:16px;background:linear-gradient(var(--keyhi),var(--key));color:var(--mute);display:grid;place-items:center;align-content:center;cursor:pointer;font-weight:400;letter-spacing:.14em;text-transform:uppercase;line-height:1.1;text-align:center;box-shadow:0 2px 6px #0009,inset 0 1px 0 #ffffff0a;transition:border-color .2s,color .2s,background .2s}
+.k{position:relative;border:1px solid var(--hair);border-radius:16px;background:linear-gradient(var(--keyhi),var(--key));color:var(--mute);display:grid;place-items:center;align-content:center;cursor:pointer;font-weight:400;letter-spacing:.14em;text-transform:uppercase;line-height:1.1;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.039);transition:border-color .2s,color .2s,background .2s}
 .k:active{background:#23201c}
 .k svg{display:block}
-.k.on{color:var(--ivory);border-color:var(--ac);background:linear-gradient(var(--acT),#00000000 120%),linear-gradient(var(--keyhi),var(--key))}
+.k.on{color:var(--ivory);border-color:var(--ac);background:linear-gradient(var(--acT),rgba(0,0,0,0.0) 120%),linear-gradient(var(--keyhi),var(--key))}
 .k.on::after{content:"";position:absolute;top:10px;right:10px;width:6px;height:6px;border-radius:50%;background:var(--ac)}
-.k.heat{color:var(--ivory);border-color:#d9893f;background:linear-gradient(#d9893f1f,#0000 120%),linear-gradient(var(--keyhi),var(--key))}
-.k.cold{color:var(--ivory);border-color:#8ec9dc;background:linear-gradient(#8ec9dc1f,#0000 120%),linear-gradient(var(--keyhi),var(--key))}
+.k.heat{color:var(--ivory);border-color:#d9893f;background:linear-gradient(rgba(217,137,63,0.122),rgba(0,0,0,0.0) 120%),linear-gradient(var(--keyhi),var(--key))}
+.k.cold{color:var(--ivory);border-color:#8ec9dc;background:linear-gradient(rgba(142,201,220,0.122),rgba(0,0,0,0.0) 120%),linear-gradient(var(--keyhi),var(--key))}
 .lbl{font-size:16px;font-weight:400;letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
 .rb{border-radius:50%;width:56px;height:56px;padding:0}
 
@@ -34,7 +34,7 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 .head{display:grid;justify-items:center;grid-gap:6px;gap:6px;padding:18px 14px 16px;border-bottom:1px solid var(--hair);cursor:pointer}
 .gears{display:grid;grid-template-columns:repeat(4,1fr);width:100%;background:#0a0908;border:1px solid var(--hair);border-radius:22px;padding:3px}
 .gears span{text-align:center;font-size:20px;font-weight:400;line-height:34px;color:var(--faint);border-radius:18px}
-.gears span.on{color:var(--ivory);background:#2a2622;box-shadow:0 2px 4px #000a}
+.gears span.on{color:var(--ivory);background:#2a2622;box-shadow:0 2px 4px rgba(0,0,0,0.667)}
 .spd{font-weight:300;font-size:60px;line-height:1;color:var(--ivory);font-variant-numeric:tabular-nums;margin-top:8px}
 .spd small{font-size:18px;color:var(--mute);font-weight:400;margin-left:6px;letter-spacing:.08em}
 .ev{display:flex;align-items:center;font-size:17px;color:var(--mute);letter-spacing:.12em;font-variant-numeric:tabular-nums}
@@ -73,7 +73,7 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 .sys::before{content:"";position:absolute;left:30%;right:30%;top:0;height:1px;background:var(--hair)}
 
 /* full panel */
-.sheet{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(90deg,#ffffff03 0 1px,#0000 1px 3px),linear-gradient(160deg,#181614,#0d0c0b 70%);border:1px solid var(--hair);border-right:0;border-radius:28px 0 0 28px;box-shadow:-24px 8px 60px #000c;display:grid;grid-template-rows:auto 1fr;transform:translateX(110%);opacity:0;transition:transform .42s cubic-bezier(.16,1,.3,1),opacity .3s;overflow:hidden}
+.sheet{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,0.012) 0 1px,rgba(0,0,0,0.0) 1px 3px),linear-gradient(160deg,#181614,#0d0c0b 70%);border:1px solid var(--hair);border-right:0;border-radius:28px 0 0 28px;box-shadow:-24px 8px 60px rgba(0,0,0,0.8);display:grid;grid-template-rows:auto 1fr;transform:translateX(110%);opacity:0;transition:transform .42s cubic-bezier(.16,1,.3,1),opacity .3s;overflow:hidden}
 .sheet.open{transform:none;opacity:1}
 .timer{position:absolute;left:28px;right:0;top:0;height:2px;background:var(--ac);transform-origin:left;transform:scaleX(0);opacity:.7}
 .sheet.open .timer{animation:drain 8s linear forwards}
@@ -108,15 +108,25 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 .k.heat .lvl i.f{background:#d9893f}.k.cold .lvl i.f{background:#8ec9dc}
 .amb{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:28px 20px;gap:28px 20px;align-content:start;padding-top:12px}
 .sw{border:0;background:none;display:grid;justify-items:center;grid-gap:14px;gap:14px;cursor:pointer;font-size:17px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
-.sw i{width:104px;height:104px;border-radius:50%;display:block;box-shadow:0 6px 18px #000a,inset 0 2px 6px #ffffff30,inset 0 -8px 16px #0006;outline:1px solid var(--hair);outline-offset:6px}
-.sw.sel{color:var(--ivory)}.sw.sel i{outline:2px solid currentColor}
+.sw i{width:104px;height:104px;border-radius:50%;display:block;box-shadow:0 6px 18px rgba(0,0,0,0.667),inset 0 2px 6px rgba(255,255,255,0.188),inset 0 -8px 16px rgba(0,0,0,0.4);position:relative}.sw i:after{content:'';position:absolute;top:-7px;left:-7px;right:-7px;bottom:-7px;border:1px solid var(--hair);border-radius:50%}
+.sw.sel{color:var(--ivory)}.sw.sel i:after{border:2px solid currentColor}
+.bri{grid-column:1/-1;display:flex;align-items:center;margin-top:24px}.bri .lbl{width:190px}.bri b{width:80px;font-weight:300;font-size:24px;color:var(--ivory)}.bri .track{flex:1;height:48px;position:relative;touch-action:none;cursor:pointer}.bri .track:before,.bri .track i{content:'';position:absolute;left:0;top:22px;height:4px;border-radius:2px}.bri .track:before{right:0;background:var(--hair)}.bri .track i{background:var(--ac)}.bri .track i:after{content:'';position:absolute;right:-11px;top:-9px;width:22px;height:22px;border-radius:50%;background:var(--ivory)}
 .amb p{grid-column:1/-1;margin:8px 0 0;color:var(--mute);font-size:17px;letter-spacing:.04em}
 
 
 /* in the app: the window holds only the strip, or the strip and the open panel */
 .screen{position:fixed;top:0;right:0;bottom:0;left:auto;width:1411px;background:transparent;border-radius:0;box-shadow:none}
-.strip{width:221px}
+.strip{width:221px;border:1px solid var(--hair);border-radius:28px;overflow:hidden}
 .sheet{right:221px;width:1190px}
+/* day look: follows the app's headlight (night mode) signal, see ClimateStrip.state() */
+.screen.light{--ivory:#1d1a17;--mute:#6b645b;--faint:#a39a8e;--hair:#d6cfc4;--tick:#c4bbae;--key:#ebe6de;--keyhi:#f9f7f3;color:#1d1a17;box-shadow:none}
+.light .strip{background:linear-gradient(#f6f3ee,#ebe6de)}
+.light .gears{background:#e4ded5}.light .gears span.on{background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.light .ev .bat,.light .bars i:not(.f){background:#d6cfc4}.light .pips i:not(.f),.light .lvl i:not(.f){background:#cfc7bb}
+.light .sheet{background:linear-gradient(160deg,#faf8f4,#ebe6de 70%)}
+.light .grp{background:#ebe6de}
+.light .k{box-shadow:0 2px 6px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.8)}.light .k:active{background:#e2dcd2}
+.light .sw i{box-shadow:0 6px 14px rgba(0,0,0,.18),inset 0 2px 6px rgba(255,255,255,.3),inset 0 -8px 16px rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
@@ -145,7 +155,7 @@ const I={plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<pa
  fan:'<circle cx="12" cy="12" r="1.6"/><path d="M12 10.4C11 6 13 3 15.5 4.5S14 10 12 10.4zM13.6 12c4.4-1 7.4 1 5.9 3.5S14 14 13.6 12zM12 13.6c1 4.4-1 7.4-3.5 5.9S10 14 12 13.6zM10.4 12C6 13 3 11 4.5 8.5S10 10 10.4 12z"/>',
  ion:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
  power:'<path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/>',
- recirc:'<path d="M2.5 16.5l1.8-4.2c.3-.7 1-1.3 1.8-1.3h11.4c.8 0 1.5.5 1.8 1.2l2.2 4.3v2H2.5z"/><circle cx="6.5" cy="19" r="1.2"/><circle cx="17.5" cy="19" r="1.2"/><path d="M14.5 7.5a3 3 0 1 0-1 2.2"/><path d="M14.8 4.8v2.8H12"/>',
+ recirc:'<path d="M2.5 17v-3.4l3.2-.9 3-4.2h12.3V17"/><path d="M2.5 17h2.3M9 17h6.1M19.4 17h1.6"/><circle cx="6.9" cy="17.3" r="1.9"/><circle cx="17.2" cy="17.3" r="1.9"/><path d="M16.39 11.5A1.6 1.6 0 1 1 14.72 10.72"/><path d="M14 10l.72.72-.72.7"/>',
  wifi:'<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r="1"/>',
  bt:'<path d="M7 7l10 10-5 4V3l5 4L7 17"/>',
  m0:BODY+TOFACE, m1:BODY+TOFACE+TOFEET, m2:BODY+TOFEET,
@@ -156,24 +166,25 @@ const st={on:false,temp:0,tempR:0,sync:false,fan:0,ac:false,auto:false,max:false
 let tab=0,open=false,idle;
 // ambient colours, the way luxury cabins name their trim lighting
 const AMB=[['Champagne','#c9a46a'],['Ivory','#e9e2d3'],['Glacier','#9ec9dc'],['Amber','#d98a3f'],['Jade','#7fb89a'],['Rose','#d4917f'],['Sapphire','#6f8fd9'],['Claret','#c25a6c']];
-let amb=0;
-const setAmb=i=>{amb=i;const c=AMB[i][1],sc=$('screen').style;sc.setProperty('--ac',c);sc.setProperty('--acT',c+'26');};
+let amb=0,bri=128;
+const setAmb=i=>{amb=i;const c=AMB[i][1],sc=$('screen').style;sc.setProperty('--ac',c);sc.setProperty('--acT',rgba(c,.15));};
+const rgba=(h,a)=>`rgba(${[1,3,5].map(i=>parseInt(h.substr(i,2),16)).join(',')},${a})`;
 const mix=(a,b,f)=>a.map((v,i)=>Math.round(v+(b[i]-v)*f));
-const tcol=t=>{const f=Math.max(-1,Math.min(1,(t-22)/7));return `rgb(${mix([236,230,220],f<0?[127,178,217]:[224,135,90],Math.abs(f)).join(',')})`;};
+const tcol=t=>{const f=Math.max(-1,Math.min(1,(t-22)/7));return `rgb(${mix(st.night===false?[40,36,32]:[236,230,220],f<0?[127,178,217]:[224,135,90],Math.abs(f)).join(',')})`;};
 const word=w=>`<em>${w}</em>`; // OFF, AUTO, LO set smaller than numbers
 const fTxt=()=>!st.on?word('OFF'):st.auto?word('AUTO'):st.fan?String(st.fan):word('OFF');
-const k=(key,label,icon,cls='')=>`<button class="k ${cls} ${st[key]?'on':''}" data-t="${key}">${icon?svg(icon):''}${label?`<span>${label}</span>`:''}</button>`;
-const air=()=>`<button class="k air" data-a="mode">${svg('m'+st.mode)}<span>${MODES[st.mode]}<span class="pips">${MODES.map((_,i)=>`<i class="${i===st.mode?'f':''}"></i>`).join('')}</span></span></button>`;
+const k=(key,label,icon,cls='')=>`<div role="button" class="k ${cls} ${st[key]?'on':''}" data-t="${key}">${icon?svg(icon):''}${label?`<span>${label}</span>`:''}</div>`;
+const air=()=>`<div role="button" class="k air" data-a="mode">${svg('m'+st.mode)}<span>${MODES[st.mode]}<span class="pips">${MODES.map((_,i)=>`<i class="${i===st.mode?'f':''}"></i>`).join('')}</span></span></div>`;
 // the dial: a 270° ring with the opening at the bottom where − and + sit
 const ring=(t)=>{const a0=135,sweep=270,f=st.on?(t-16)/16:0,r=44,c=50,pt=a=>{const x=a*Math.PI/180;return [c+r*Math.cos(x),c+r*Math.sin(x)];},
   arc=(a,b)=>{const [x1,y1]=pt(a),[x2,y2]=pt(b);return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 ${b-a>180?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;};
-  const ticks=[...Array(17)].map((_,i)=>{const a=(a0+sweep*i/16)*Math.PI/180,r1=i%4?48.5:47.5,r2=51;return `<line x1="${(c+r1*Math.cos(a)).toFixed(2)}" y1="${(c+r1*Math.sin(a)).toFixed(2)}" x2="${(c+r2*Math.cos(a)).toFixed(2)}" y2="${(c+r2*Math.sin(a)).toFixed(2)}" stroke="#3a352f" stroke-width=".6"/>`;}).join('');
+  const ticks=[...Array(17)].map((_,i)=>{const a=(a0+sweep*i/16)*Math.PI/180,r1=i%4?48.5:47.5,r2=51;return `<line x1="${(c+r1*Math.cos(a)).toFixed(2)}" y1="${(c+r1*Math.sin(a)).toFixed(2)}" x2="${(c+r2*Math.cos(a)).toFixed(2)}" y2="${(c+r2*Math.sin(a)).toFixed(2)}" style="stroke:var(--tick)" stroke-width=".6"/>`;}).join('');
   const [kx,ky]=pt(a0+sweep*f);
-  return `<svg viewBox="0 0 100 100">${ticks}<path d="${arc(a0,a0+sweep)}" stroke="#2b2723" stroke-width="2.4" fill="none" stroke-linecap="round"/>${st.on?`<path d="${arc(a0,a0+Math.max(1,sweep*f))}" stroke="${tcol(t)}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="${kx.toFixed(2)}" cy="${ky.toFixed(2)}" r="3.4" fill="#ece6dc" stroke="#0d0c0b" stroke-width="1.4"/>`:''}</svg>`;};
-const dial=(side,size,cap)=>{const R=side==='R',t=R?st.tempR:st.temp;return `<div class="dial ${size}" data-side="${R?'R':'L'}">${ring(t)}${cap?`<span class="cap lbl">${cap}</span>`:''}<span class="num" style="color:${st.on?tcol(t):'#8f877c'}">${st.on?t:word('LO')}</span><button class="k rb m" data-a="${side}-" aria-label="Cooler">${svg('minus')}</button><button class="k rb p" data-a="${side}+" aria-label="Warmer">${svg('plus')}</button></div>`;};
-const fan=()=>`<div class="fan"><div class="top"><span class="lbl">Fan</span><b>${fTxt()}</b></div><div class="row"><button class="k rb" data-a="f-" aria-label="Less air">${svg('minus')}</button><div class="bars">${[1,2,3,4,5,6,7,8].map(i=>`<i class="${st.on&&i<=st.fan?'f':''}" style="height:${30+i*8.75}%"></i>`).join('')}</div><button class="k rb" data-a="f+" aria-label="More air">${svg('plus')}</button></div></div>`;
+  return `<svg viewBox="0 0 100 100">${ticks}<path d="${arc(a0,a0+sweep)}" style="stroke:var(--hair)" stroke-width="2.4" fill="none" stroke-linecap="round"/>${st.on?`<path d="${arc(a0,a0+Math.max(1,sweep*f))}" stroke="${tcol(t)}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="${kx.toFixed(2)}" cy="${ky.toFixed(2)}" r="3.4" fill="#ece6dc" stroke="#0d0c0b" stroke-width="1.4"/>`:''}</svg>`;};
+const dial=(side,size,cap)=>{const R=side==='R',t=R?st.tempR:st.temp;return `<div class="dial ${size}" data-side="${R?'R':'L'}">${ring(t)}${cap?`<span class="cap lbl">${cap}</span>`:''}<span class="num" style="color:${st.on?tcol(t):'#8f877c'}">${st.on?t:word('LO')}</span><div role="button" class="k rb m" data-a="${side}-" aria-label="Cooler">${svg('minus')}</div><div role="button" class="k rb p" data-a="${side}+" aria-label="Warmer">${svg('plus')}</div></div>`;};
+const fan=()=>`<div class="fan"><div class="top"><span class="lbl">Fan</span><b>${fTxt()}</b></div><div class="row"><div role="button" class="k rb" data-a="f-" aria-label="Less air">${svg('minus')}</div><div class="bars">${[1,2,3,4,5,6,7,8].map(i=>`<i class="${st.on&&i<=st.fan?'f':''}" style="height:${30+i*8.75}%"></i>`).join('')}</div><div role="button" class="k rb" data-a="f+" aria-label="More air">${svg('plus')}</div></div></div>`;
 const SEATN={seatL:'Heat',coolL:'Cool',seatR:'Heat',coolR:'Cool'},PAIR={seatL:'coolL',coolL:'seatL',seatR:'coolR',coolR:'seatR'};
-const seat=s=>{const c=s.startsWith('cool');return `<button class="k ${st[s]?(c?'cold':'heat'):''}" data-s="${s}">${svg(c?'cool':'seat')}<span class="lvl">${[1,2,3].map(i=>`<i class="${i<=st[s]?'f':''}"></i>`).join('')}</span>${SEATN[s]}</button>`;};
+const seat=s=>{const c=s.startsWith('cool');return `<div role="button" class="k ${st[s]?(c?'cold':'heat'):''}" data-s="${s}">${svg(c?'cool':'seat')}<span class="lvl">${[1,2,3].map(i=>`<i class="${i<=st[s]?'f':''}"></i>`).join('')}</span>${SEATN[s]}</div>`;};
 const NAMES={defrost:'Front defrost',rdef:'Rear defrost',ion:'Ionizer'};
 
 // --- the app: the car's state comes from Car (ClimateStrip.kt); taps go back to it ---
@@ -182,7 +193,7 @@ const CAR=window.Car||{settings:()=>{},state:()=>'{}',send:()=>{},open:()=>{},wi
 const REQ={on:106,ac:101,auto:102,max:108,recirc:104,sync:107,defrost:103,rdef:122,ion:109};
 const SEATREQ={seatL:132,coolL:134,seatR:131,coolR:133};
 let busy=0; // a finger is on a ring or the fan bars: hold the car's readings until it lifts
-const pull=()=>{if(busy)return;try{Object.assign(st,JSON.parse(CAR.state()));}catch(e){}render();};
+const pull=()=>{if(busy)return;try{Object.assign(st,JSON.parse(CAR.state()));}catch(e){}$('screen').classList.toggle('light',st.night===false);render();};
 const sendTemp=key=>{if(key==='tempR'&&!st.sync)CAR.send(112,st.tempR);else CAR.send(113,st.temp);};
 const sendFan=()=>CAR.send(111,st.fan+1); // car level n = raw n+1, raw 1 = off
 const later=()=>setTimeout(pull,350);
@@ -192,14 +203,14 @@ const render=()=>{
   if(open)renderSheet();
 };
 const renderSheet=()=>{$('sheet').innerHTML=`<i class="timer"></i>
- <div class="bar"><div class="tabs">${['Climate','Seats','Ambience'].map((n,i)=>`<button class="tab" data-tab="${i}" aria-selected="${tab===i}">${n}</button>`).join('')}</div><button class="k rb x" data-a="close" aria-label="Close">${svg('x')}</button></div>
+ <div class="bar"><div class="tabs">${['Climate','Seats','Ambience'].map((n,i)=>`<div role="button" class="tab" data-tab="${i}" aria-selected="${tab===i}">${n}</div>`).join('')}</div><div role="button" class="k rb x" data-a="close" aria-label="Close">${svg('x')}</div></div>
  ${tab===0?`<div class="body">
   <div class="air3">${['defrost','rdef','ion'].map(n=>k(n,NAMES[n],n)).join('')}</div>
   <div class="top">${dial('L','p-dial','Driver')}<div class="mid">${air()}${fan()}</div>${dial('R','p-dial','Passenger')}</div>
   <div class="row5"><div class="grp" style="flex:1">${k('on','','power','ico')}</div><div class="grp" style="flex:3">${k('ac','A/C')}${k('max','A/C<br>Max')}${k('auto','Auto')}</div><div class="grp" style="flex:2">${k('recirc','','recirc','ico')}${k('sync','Sync')}</div><div class="grp" style="flex:2">${k('hmax','Max','sun')}${k('cmax','Max','snow')}</div></div></div>`
  :tab===1?`<div class="body one"><div class="seats"><span class="lbl">Driver</span><span class="lbl">Passenger</span>
    <div class="pair">${seat('seatL')}${seat('coolL')}</div><div class="pair">${seat('seatR')}${seat('coolR')}</div></div></div>`
- :`<div class="body one"><div class="amb">${AMB.map((a,i)=>`<button class="sw ${i===amb?'sel':''}" data-th="${i}"><i style="background:radial-gradient(circle at 35% 30%,${a[1]},${a[1]}99 60%,#0008)"></i>${a[0]}</button>`).join('')}<p>Lights the strip and panel in the colour you pick. Seat heat stays amber and seat cooling stays blue.</p></div></div>`}`;};
+ :`<div class="body one"><div class="amb">${AMB.map((a,i)=>`<div role="button" class="sw ${i===amb?'sel':''}" data-th="${i}"><i style="background:radial-gradient(circle at 35% 30%,${a[1]},${rgba(a[1],.6)} 60%,rgba(0,0,0,0.533))"></i>${a[0]}</div>`).join('')}<p>Lights the strip and panel in the colour you pick. Seat heat stays amber and seat cooling stays blue.</p><div class="bri"><span class="lbl">Brightness</span><b>${Math.round(bri/2.55)}%</b><div class="track"><i style="width:${bri/2.55}%"></i></div></div></div></div>`}`;};
 
 const arm=()=>{clearTimeout(idle);if(!open)return;idle=setTimeout(()=>setOpen(false),8000);const t=$('sheet').querySelector('.timer');if(t){t.style.animation='none';t.offsetWidth;t.style.animation='';}};
 // the window widens before the panel slides in, and narrows after it slides out, so Android Auto keeps its touches
@@ -224,8 +235,11 @@ const hold=(e,move,done)=>{busy++;move(e);const up=()=>{removeEventListener('poi
 $('screen').addEventListener('pointerdown',e=>{const t=e.target.closest('.bars');if(!t)return;e.preventDefault();
   const r=t.getBoundingClientRect(); // measured once: render() replaces the bars while the finger moves
   hold(e,ev=>{const f=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)),v=Math.ceil(f*8);if(v===st.fan&&!st.auto)return;st.fan=v;st.auto=false;if(st.fan)st.on=true;render();arm();},sendFan);});
+// screen brightness: drag along the line, told to the car when the finger lifts
+$('screen').addEventListener('pointerdown',e=>{const t=e.target.closest('.bri .track');if(!t)return;e.preventDefault();const r=t.getBoundingClientRect();
+  hold(e,ev=>{bri=Math.round(Math.max(.02,Math.min(1,(ev.clientX-r.left)/r.width))*255);render();},()=>CAR.setBrightness&&CAR.setBrightness(bri));});
 // drag around a temperature ring: 16 to 32 in whole degrees
-$('screen').addEventListener('pointerdown',e=>{const d=e.target.closest('.dial');if(!d||e.target.closest('button')||!st.on)return;e.preventDefault();
+$('screen').addEventListener('pointerdown',e=>{const d=e.target.closest('.dial');if(!d||e.target.closest('[role=button]')||!st.on)return;e.preventDefault();
   const r=d.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,key=d.dataset.side==='R'?'tempR':'temp';
   hold(e,ev=>{let a=Math.atan2(ev.clientY-cy,ev.clientX-cx)*180/Math.PI;a=(a-135+720)%360;if(a>270)a=a>315?0:270;
     const v=16+Math.round(a/270*16);if(v===st[key])return;st[key]=v;if(st.sync)st.temp=st.tempR=v;render();arm();},()=>sendTemp(key));});
@@ -237,6 +251,7 @@ $('screen').addEventListener('click',e=>{if(lpFired&&e.target.closest('[data-t="
 let last=0;$('head').addEventListener('pointerup',()=>{const n=Date.now();if(n-last<350){last=0;setOpen(!open);}else last=n;});
 // one design pixel = screen width / 1920, whatever the screen's density
 document.body.style.zoom=String(+(new URLSearchParams(location.search).get('zoom'))||1);
+if(CAR.brightness)bri=CAR.brightness();
 setAmb(Math.max(0,Math.min(AMB.length-1,CAR.ambient()|0)));pull();setInterval(pull,1000);
 }
 </script>
