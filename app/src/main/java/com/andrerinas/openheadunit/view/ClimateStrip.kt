@@ -174,7 +174,7 @@ class ClimateStrip private constructor(context: Context, private val hvac: IBind
                     append(g, ForegroundColorSpan(if (g == lit) TEXT else GEAR_OFF), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
             }
-            speed.text = SpannableStringBuilder(CarSignal.speedKmh?.toString() ?: "--")
+            speed.text = SpannableStringBuilder((CarSignal.speedKmh ?: 0).toString())
                 .append(" km/h", RelativeSizeSpan(0.42f), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         val taps = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
