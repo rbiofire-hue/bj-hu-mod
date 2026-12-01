@@ -85,9 +85,13 @@ class ClimateStrip private constructor(
             put("spd", CarSignal.speedKmh ?: 0)
             put("wifi", wifi()?.isWifiEnabled == true)
             put("bt", bluetooth()?.isEnabled == true)
-            // Day look while the headlights are off, the same signal the app's Car Headlight night mode uses.
-            val lamp = CarSignal.read(context)
-            put("night", lamp == -1 || settings.resolveCarSignalNight(lamp))
+            put("theme", settings.adayoClimateTheme)
+            put("night", when (settings.adayoClimateTheme) {
+                1 -> false
+                2 -> true
+                // Auto: day look while the headlights are off, the same signal the app's Car Headlight night mode uses.
+                else -> CarSignal.read(context).let { lamp -> lamp == -1 || settings.resolveCarSignalNight(lamp) }
+            })
         }.toString()
     }
 
@@ -150,6 +154,8 @@ class ClimateStrip private constructor(
         @JavascriptInterface fun ambient(): Int = settings.adayoClimateAmbient
 
         @JavascriptInterface fun setAmbient(i: Int) { settings.adayoClimateAmbient = i }
+
+        @JavascriptInterface fun setTheme(i: Int) { settings.adayoClimateTheme = i.coerceIn(0, 2) }
     }
 
     companion object {

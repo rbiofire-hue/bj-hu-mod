@@ -3039,6 +3039,11 @@ class Settings(private val context: Context) {
         get() = prefs.getInt("adayo-climate-ambient", 0)
         set(value) = prefs.edit().putInt("adayo-climate-ambient", value).apply()
 
+    /** Climate strip look: 0 = auto (follows the car's headlights), 1 = always light, 2 = always dark. */
+    var adayoClimateTheme: Int
+        get() = prefs.getInt("adayo-climate-theme", 0)
+        set(value) = prefs.edit().putInt("adayo-climate-theme", value).apply()
+
     /** The right inset plus the climate strip's width when the strip is on. */
     val effectiveInsetRight: Int
         get() = insetRight + if (adayoClimateStrip) com.andrerinas.openheadunit.view.ClimateStrip.width() else 0

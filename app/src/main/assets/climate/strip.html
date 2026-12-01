@@ -111,6 +111,7 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden}
 .sw i{width:104px;height:104px;border-radius:50%;display:block;box-shadow:0 6px 18px rgba(0,0,0,0.667),inset 0 2px 6px rgba(255,255,255,0.188),inset 0 -8px 16px rgba(0,0,0,0.4);position:relative}.sw i:after{content:'';position:absolute;top:-7px;left:-7px;right:-7px;bottom:-7px;border:1px solid var(--hair);border-radius:50%}
 .sw.sel{color:var(--ivory)}.sw.sel i:after{border:2px solid currentColor}
 .bri{grid-column:1/-1;display:flex;align-items:center;margin-top:24px}.bri .lbl{width:190px}.bri b{width:80px;font-weight:300;font-size:24px;color:var(--ivory)}.bri .track{flex:1;height:48px;position:relative;touch-action:none;cursor:pointer}.bri .track:before,.bri .track i{content:'';position:absolute;left:0;top:22px;height:4px;border-radius:2px}.bri .track:before{right:0;background:var(--hair)}.bri .track i{background:var(--ac)}.bri .track i:after{content:'';position:absolute;right:-11px;top:-9px;width:22px;height:22px;border-radius:50%;background:var(--ivory)}
+.thm{grid-column:1/-1;display:flex;align-items:center;margin-top:24px}.thm .lbl{width:190px}.thm .k{flex:1;height:64px;margin-left:16px;font-size:16px}
 .amb p{grid-column:1/-1;margin:8px 0 0;color:var(--mute);font-size:17px;letter-spacing:.04em}
 
 
@@ -210,15 +211,16 @@ const renderSheet=()=>{$('sheet').innerHTML=`<i class="timer"></i>
   <div class="row5"><div class="grp" style="flex:1">${k('on','','power','ico')}</div><div class="grp" style="flex:3">${k('ac','A/C')}${k('max','A/C<br>Max')}${k('auto','Auto')}</div><div class="grp" style="flex:2">${k('recirc','','recirc','ico')}${k('sync','Sync')}</div><div class="grp" style="flex:2">${k('hmax','Max','sun')}${k('cmax','Max','snow')}</div></div></div>`
  :tab===1?`<div class="body one"><div class="seats"><span class="lbl">Driver</span><span class="lbl">Passenger</span>
    <div class="pair">${seat('seatL')}${seat('coolL')}</div><div class="pair">${seat('seatR')}${seat('coolR')}</div></div></div>`
- :`<div class="body one"><div class="amb">${AMB.map((a,i)=>`<div role="button" class="sw ${i===amb?'sel':''}" data-th="${i}"><i style="background:radial-gradient(circle at 35% 30%,${a[1]},${rgba(a[1],.6)} 60%,rgba(0,0,0,0.533))"></i>${a[0]}</div>`).join('')}<p>Lights the strip and panel in the colour you pick. Seat heat stays amber and seat cooling stays blue.</p><div class="bri"><span class="lbl">Brightness</span><b>${Math.round(bri/2.55)}%</b><div class="track"><i style="width:${bri/2.55}%"></i></div></div></div></div>`}`;};
+ :`<div class="body one"><div class="amb">${AMB.map((a,i)=>`<div role="button" class="sw ${i===amb?'sel':''}" data-th="${i}"><i style="background:radial-gradient(circle at 35% 30%,${a[1]},${rgba(a[1],.6)} 60%,rgba(0,0,0,0.533))"></i>${a[0]}</div>`).join('')}<p>Lights the strip and panel in the colour you pick. Seat heat stays amber and seat cooling stays blue.</p><div class="thm"><span class="lbl">Theme</span>${['Auto','Light','Dark'].map((n,i)=>`<div role="button" class="k ${(st.theme|0)===i?'on':''}" data-tm="${i}">${n}</div>`).join('')}</div><div class="bri"><span class="lbl">Brightness</span><b>${Math.round(bri/2.55)}%</b><div class="track"><i style="width:${bri/2.55}%"></i></div></div></div></div>`}`;};
 
 const arm=()=>{clearTimeout(idle);if(!open)return;idle=setTimeout(()=>setOpen(false),8000);const t=$('sheet').querySelector('.timer');if(t){t.style.animation='none';t.offsetWidth;t.style.animation='';}};
 // the window widens before the panel slides in, and narrows after it slides out, so Android Auto keeps its touches
 let shut;
 const setOpen=o=>{clearTimeout(shut);open=o;if(o){CAR.open(true);renderSheet();requestAnimationFrame(()=>requestAnimationFrame(()=>$('sheet').classList.add('open')));}
   else{$('sheet').classList.remove('open');shut=setTimeout(()=>CAR.open(false),450);}arm();};
-const act=e=>{const b=e.target.closest('[data-a],[data-t],[data-s],[data-tab],[data-th]');if(!b)return;const d=b.dataset;
+const act=e=>{const b=e.target.closest('[data-a],[data-t],[data-s],[data-tab],[data-th],[data-tm]');if(!b)return;const d=b.dataset;
   if(d.th){setAmb(+d.th);CAR.setAmbient(+d.th);render();arm();return;}
+  if(d.tm){st.theme=+d.tm;CAR.setTheme&&CAR.setTheme(st.theme);pull();arm();return;} // pull() re-reads the light/dark answer
   if(d.tab){tab=+d.tab;render();arm();return;}
   if(d.a==='close'){setOpen(false);return;}
   if(d.a==='mode'){st.mode=(st.mode+1)%MODES.length;CAR.send(115,st.mode+1);}
