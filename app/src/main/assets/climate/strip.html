@@ -531,6 +531,7 @@ const act=e=>{const b=e.target.closest('[data-a],[data-t],[data-s],[data-tab],[d
   else render();
   arm();later();};
 $('screen').addEventListener('click',act);
+let outside=false;document.addEventListener('pointerdown',e=>{outside=open&&!e.target.closest('#sheet,#strip');},true);document.addEventListener('click',()=>{if(outside&&open){outside=false;setOpen(false);}});
 document.addEventListener('pointerdown',()=>arm(),true);
 const hold=(e,move,done)=>{busy++;move(e);const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);busy--;done();arm();later();};addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);};
 // what the finger does is drawn at once, and the car is told once, when the finger lifts

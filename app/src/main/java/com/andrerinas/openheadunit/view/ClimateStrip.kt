@@ -135,9 +135,9 @@ class ClimateStrip private constructor(
             AdayoHvac.send(hvac, req, value)
         }
 
-        /** Wide enough for the panel while it is open; only the strip otherwise, so Android Auto keeps its touches. */
+        /** The whole screen while the panel is open, so a tap beside it closes it; only the strip otherwise, so Android Auto keeps its touches. */
         @JavascriptInterface fun open(open: Boolean) {
-            main.post { layoutParams = layoutParams.apply { width = if (open) width() + panelWidth() else width() } }
+            main.post { layoutParams = layoutParams.apply { width = if (open) FrameLayout.LayoutParams.MATCH_PARENT else width() } }
         }
 
         // Android 9 still lets an app switch the radios (setWifiEnabled is refused from Android 10 on).
@@ -206,17 +206,14 @@ class ClimateStrip private constructor(
     }
 
     companion object {
-        /** The mock-up is drawn for a 1920 px wide screen; the strip takes 11.5% and the panel 62% of it. */
+        /** The mock-up is drawn for a 1920 px wide screen; the strip takes 11.5% of it. */
         private const val DESIGN_WIDTH = 1920f
         private const val WIDTH_SHARE = 0.115f
-        private const val PANEL_SHARE = 0.62f
 
         private fun screenWidth() = Resources.getSystem().displayMetrics.widthPixels
 
         /** Strip width in pixels (221 on a 1920 px screen); the right inset reserves the same width for it. */
         fun width() = (screenWidth() * WIDTH_SHARE).roundToInt()
-
-        private fun panelWidth() = (screenWidth() * PANEL_SHARE).roundToInt()
 
         /** Shows or removes the strip in [parent] to match the setting, e.g. after it was switched off on another screen. */
         fun sync(parent: FrameLayout, on: Boolean) {
