@@ -27,18 +27,28 @@ object AdayoHvac {
     const val ID_TEMP_RIGHT = 4
     const val ID_AUTO = 5
     const val ID_TEMP_LEFT = 6
+    const val ID_ION = 10
+    const val ID_DEFROST = 12
     const val ID_RECIRC = 13
     const val ID_MAX = 35
+    const val ID_SEAT_HEAT_RIGHT = 71
     const val ID_SEAT_HEAT_LEFT = 72
+    const val ID_SEAT_COOL_RIGHT = 74
     const val ID_SEAT_COOL_LEFT = 75
     const val ID_OUTSIDE = 76
     const val ID_INSIDE = 77
 
     const val REQ_AC = 101
+    const val REQ_AUTO = 102
+    const val REQ_DEFROST = 103
     const val REQ_POWER = 106
+    const val REQ_MAX = 108
+    const val REQ_ION = 109
     const val REQ_FAN = 111
     const val REQ_TEMP_LEFT = 113
+    const val REQ_SEAT_HEAT_RIGHT = 131
     const val REQ_SEAT_HEAT_LEFT = 132
+    const val REQ_SEAT_COOL_RIGHT = 133
     const val REQ_SEAT_COOL_LEFT = 134
 
     /** Switches take (and report) 1 for on, 2 for off. */
