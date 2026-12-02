@@ -1,13 +1,22 @@
-## What's new in v13 (2 Dec 2026)
-**Fixed**
-- A fresh install now **skips the setup steps** and starts with the BJ30E settings ready and the **climate strip turned on**. The built-in settings were missing these.
+## What's new in v14 (2 Dec 2026)
+**Added**
+- Our own **screenshots** of the climate strip and panel, in the dark and light themes.
 
 **Changed**
-- Release pages now list what was added, changed and fixed in every version. Links to Google Play and other app stores were removed, since this version is only available here.
+- The download is now named **BJ30E-OHU_v14.apk** (the version changes with each release). It still installs over earlier versions and keeps your settings.
+
+**Fixed**
+- On a fresh install on a device that isn't a BJ30E, Android Auto is no longer squeezed by room kept for the climate strip.
 
 ---
 
 This is a modded **Open Headunit** (a free, open-source app that turns an Android head unit into an Android Auto screen), made to work properly on the **BAIC BJ30E** stock head unit. Download the `.apk` under **Assets** below. This version is **only available here**: it is not on Google Play or any app store, and the original app's downloads won't install over it.
+
+**Screenshots** (orange ambience; the map is an illustration)
+
+<img src="https://raw.githubusercontent.com/rbiofire-hue/bj-hu-mod/main/docs/screenshots/dark-1-strip.jpg" width="49%"/> <img src="https://raw.githubusercontent.com/rbiofire-hue/bj-hu-mod/main/docs/screenshots/light-1-strip.jpg" width="49%"/>
+<img src="https://raw.githubusercontent.com/rbiofire-hue/bj-hu-mod/main/docs/screenshots/dark-2-climate.jpg" width="49%"/> <img src="https://raw.githubusercontent.com/rbiofire-hue/bj-hu-mod/main/docs/screenshots/light-2-climate.jpg" width="49%"/>
+<img src="https://raw.githubusercontent.com/rbiofire-hue/bj-hu-mod/main/docs/screenshots/dark-3-seats.jpg" width="49%"/> <img src="https://raw.githubusercontent.com/rbiofire-hue/bj-hu-mod/main/docs/screenshots/dark-5-spy-mode.jpg" width="49%"/>
 
 **What this BJ30E mod adds to the original Open Headunit**
 1. **Steering wheel buttons work in Android Auto.** On the BJ30E the buttons never reach normal apps, so the original app can't see them. This mod listens to the car's own button service, so next, previous, play/pause, answer and hang up all work.
@@ -48,6 +57,16 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v14 (2 Dec 2026)
+**Added**
+- Our own **screenshots** of the climate strip and panel, in the dark and light themes.
+
+**Changed**
+- The download is now named **BJ30E-OHU_v14.apk** (the version changes with each release). It still installs over earlier versions and keeps your settings.
+
+**Fixed**
+- On a fresh install on a device that isn't a BJ30E, Android Auto is no longer squeezed by room kept for the climate strip.
 
 ### v13 (2 Dec 2026)
 **Fixed**
