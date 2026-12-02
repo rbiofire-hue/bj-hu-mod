@@ -18,9 +18,13 @@
 >
 > **Download:** get the latest APK from this repository's [Releases page](https://github.com/rbiofire-hue/bj-hu-mod/releases/latest). Each release lists what was added, changed and fixed. This version is not on Google Play or any app store, and the original app's downloads won't install over it.
 >
+> ⭐ **If you like this build, please give it a star** (the Star button at the top of this page). It helps other BJ30E owners find it.
+>
 > All credit for the app goes to the original authors: [Open Headunit](https://github.com/andreknieriem/open-headunit) by andreknieriem and contributors, revived from [headunit](https://github.com/mikereidis/headunit) by Michael Reid. Thank you! Please report problems with this mod here, not to the original project.
 
 ---
+
+<p align="center"><img src="docs/screenshots/dark-2-climate.jpg" alt="BJ30E climate panel beside Android Auto" width="900"/></p>
 
 <p align="center">
     <img src="https://github.com/user-attachments/assets/579b7b03-23e0-4eda-a05d-c51d28a72113"
@@ -40,9 +44,15 @@ It runs on Android 4.1 and newer.
 Use a **USB wireless dongle**, **Native Mode** or the **Headunit Server** instead. **Wireless Helper** works up to Android Auto **17.3**, or on **17.4+** with the root workaround. See [Wireless Connection Options](#wireless-connection-options).
 
 ## Screenshots
-<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/6ed31626-480e-404f-ba7a-753b14230a02" />
-<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/ce67584e-fcf6-4308-b11a-116780df47f7" />
-<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/fc2870be-a173-4113-8187-4835bd564842" />
+BJ30E climate strip and panel in the orange ambience colour, in the dark and light themes. The map behind the panel is an illustration; on the car it is your Android Auto screen.
+
+| | Dark | Light |
+|---|---|---|
+| Climate strip beside Android Auto | <img src="docs/screenshots/dark-1-strip.jpg" width="400"/> | <img src="docs/screenshots/light-1-strip.jpg" width="400"/> |
+| Climate panel | <img src="docs/screenshots/dark-2-climate.jpg" width="400"/> | <img src="docs/screenshots/light-2-climate.jpg" width="400"/> |
+| Seat heating and cooling | <img src="docs/screenshots/dark-3-seats.jpg" width="400"/> | <img src="docs/screenshots/light-3-seats.jpg" width="400"/> |
+| Ambience page | <img src="docs/screenshots/dark-4-ambience.jpg" width="400"/> | <img src="docs/screenshots/light-4-ambience.jpg" width="400"/> |
+| A.E.G.I.S. spy mode | <img src="docs/screenshots/dark-5-spy-mode.jpg" width="400"/> | <img src="docs/screenshots/light-5-spy-mode.jpg" width="400"/> |
 
 
 ## How to use
