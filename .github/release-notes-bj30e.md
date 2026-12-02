@@ -1,6 +1,9 @@
-## What's new in v12 (1 Dec 2026)
+## What's new in v13 (2 Dec 2026)
 **Fixed**
-- The **brightness slider** on the Ambience page now changes the screen brightness. It used Android's own brightness setting, which the BJ30E ignores; it now uses the car's backlight control.
+- A fresh install now **skips the setup steps** and starts with the BJ30E settings ready and the **climate strip turned on**. The built-in settings were missing these.
+
+**Changed**
+- Release pages now list what was added, changed and fixed in every version. Links to Google Play and other app stores were removed, since this version is only available here.
 
 ---
 
@@ -43,6 +46,13 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v13 (2 Dec 2026)
+**Fixed**
+- A fresh install now **skips the setup steps** and starts with the BJ30E settings ready and the **climate strip turned on**. The built-in settings were missing these.
+
+**Changed**
+- Release pages now list what was added, changed and fixed in every version. Links to Google Play and other app stores were removed, since this version is only available here.
 
 ### v12 (1 Dec 2026)
 **Fixed**
