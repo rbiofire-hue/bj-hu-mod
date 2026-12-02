@@ -2,6 +2,7 @@ package com.andrerinas.openheadunit.utils
 
 import android.content.Context
 import com.andrerinas.openheadunit.BuildConfig
+import com.andrerinas.openheadunit.connection.carkey.adayo.CarAdayoReceiver
 import com.andrerinas.openheadunit.main.OnboardingActivity
 
 /**
@@ -31,7 +32,8 @@ object BundledDefaults {
                     .putBoolean("has-accepted-disclaimer", true)
                     .putBoolean("has-completed-setup-wizard", true)
                     .putInt("onboarding-version", OnboardingActivity.CURRENT_ONBOARDING_VERSION)
-                    .putBoolean("adayo-climate-strip", true)
+                    // Only where the car service exists; elsewhere the strip's reserved width would squeeze Android Auto.
+                    .putBoolean("adayo-climate-strip", CarAdayoReceiver().isSupportedOn(context))
                     .apply()
             }
             prefs.edit().putBoolean(APPLIED_KEY, true).apply()
