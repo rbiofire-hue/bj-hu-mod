@@ -1,4 +1,6 @@
 <resources>
+    <string name="adayo_remember_brightness_summary">Păstrează luminozitatea de zi și cu faruri după repornirea mașinii</string>
+    <string name="adayo_remember_brightness_help">Mașina resetează luminozitatea ecranului la fiecare pornire. Activat, aplicația salvează luminozitatea aleasă cu farurile stinse și aprinse și o reface după fiecare pornire și schimbare a farurilor. Până alegi un nivel cu faruri aprinse, se folosește cel mai slab.</string>
     <string name="app_name">Open Headunit</string>
     <string name="menu">Meniu</string>
     <string name="settings">Setări</string>

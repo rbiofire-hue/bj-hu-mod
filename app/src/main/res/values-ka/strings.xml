@@ -1,4 +1,6 @@
 <resources>
+    <string name="adayo_remember_brightness_summary">ინახავს დღის და ფარების სიკაშკაშეს მანქანის გადატვირთვის შემდეგ</string>
+    <string name="adayo_remember_brightness_help">მანქანა ყოველ ჩართვაზე ეკრანის სიკაშკაშეს აბრუნებს საწყისზე. ჩართვისას აპი ინახავს სიკაშკაშეს ფარებით და ფარების გარეშე და აღადგენს მას ყოველი ჩართვისა და ფარების გადართვის შემდეგ. სანამ ფარების დონეს არ აირჩევთ, გამოიყენება ყველაზე მკრთალი.</string>
     <string name="app_name">Open Headunit</string>
     <string name="menu">მენიუ</string>
     <string name="settings">პარამეტრები</string>

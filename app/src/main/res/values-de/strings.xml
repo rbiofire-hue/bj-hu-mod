@@ -1,4 +1,6 @@
 <resources>
+    <string name="adayo_remember_brightness_summary">Behält Tag- und Abblendlicht-Helligkeit nach dem Neustart des Autos</string>
+    <string name="adayo_remember_brightness_help">Das Auto setzt die Bildschirmhelligkeit bei jedem Start zurück. Ist dies an, speichert die App die Helligkeit bei ausgeschaltetem und eingeschaltetem Licht und stellt sie nach jedem Start und jedem Lichtwechsel wieder her. Bis du eine Helligkeit für eingeschaltetes Licht wählst, gilt die dunkelste.</string>
     <string name="app_name">Open Headunit</string>
     <string name="menu">Menü</string>
     <string name="settings">Einstellungen</string>

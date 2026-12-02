@@ -3029,6 +3029,29 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("native-aa-enable-bluetooth", false)
         set(value) = prefs.edit().putBoolean("native-aa-enable-bluetooth", value).apply()
 
+    // Adayo units: save the driver's screen brightness for headlights on and off, put it back after each start.
+    var adayoClimateStrip: Boolean
+        get() = prefs.getBoolean("adayo-climate-strip", false)
+        set(value) = prefs.edit().putBoolean("adayo-climate-strip", value).apply()
+
+    /** Ambience colour of the climate strip: an index into the strip page's colour list (0 = Champagne). */
+    var adayoClimateAmbient: Int
+        get() = prefs.getInt("adayo-climate-ambient", 0)
+        set(value) = prefs.edit().putInt("adayo-climate-ambient", value).apply()
+
+    /** Climate strip look: 0 = auto (follows the car's headlights), 1 = always light, 2 = always dark. */
+    var adayoClimateTheme: Int
+        get() = prefs.getInt("adayo-climate-theme", 0)
+        set(value) = prefs.edit().putInt("adayo-climate-theme", value).apply()
+
+    /** The right inset plus the climate strip's width when the strip is on. */
+    val effectiveInsetRight: Int
+        get() = insetRight + if (adayoClimateStrip) com.andrerinas.openheadunit.view.ClimateStrip.width() else 0
+
+    var adayoRememberBrightness: Boolean
+        get() = prefs.getBoolean("adayo-remember-brightness", true)
+        set(value) = prefs.edit().putBoolean("adayo-remember-brightness", value).apply()
+
     var autoKillOemApps: Boolean
         get() = prefs.getBoolean("auto-kill-oem-apps", false)
         set(value) = prefs.edit().putBoolean("auto-kill-oem-apps", value).apply()

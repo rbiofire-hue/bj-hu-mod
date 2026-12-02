@@ -1,4 +1,6 @@
 <resources>
+    <string name="adayo_remember_brightness_summary">Zachová jas pro den i zapnutá světla i po restartu auta</string>
+    <string name="adayo_remember_brightness_help">Auto při každém startu resetuje jas obrazovky. Je-li zapnuto, aplikace uloží jas nastavený při vypnutých i zapnutých světlech a obnoví ho po každém startu a při každém přepnutí světel. Dokud nenastavíte jas pro zapnutá světla, použije se nejnižší.</string>
     <string name="app_name">Open Headunit</string>
     <string name="menu">Nabídka</string>
     <string name="settings">Nastavení</string>

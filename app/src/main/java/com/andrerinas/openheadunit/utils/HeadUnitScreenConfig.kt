@@ -264,7 +264,7 @@ object HeadUnitScreenConfig {
         val usableH: Int
         var left = settings.insetLeft
         var top = settings.insetTop
-        var right = settings.insetRight
+        var right = settings.effectiveInsetRight
         var bottom = settings.insetBottom
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -901,7 +901,7 @@ object HeadUnitScreenConfig {
         pixelAspectRatioE4 = settings.pixelAspectRatioE4,
         insetLeft = settings.insetLeft,
         insetTop = settings.insetTop,
-        insetRight = settings.insetRight,
+        insetRight = settings.effectiveInsetRight,
         insetBottom = settings.insetBottom,
         viewMode = settings.viewMode.ordinal,
         screenOrientation = settings.screenOrientation.ordinal,

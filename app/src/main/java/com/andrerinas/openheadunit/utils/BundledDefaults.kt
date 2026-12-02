@@ -2,6 +2,8 @@ package com.andrerinas.openheadunit.utils
 
 import android.content.Context
 import com.andrerinas.openheadunit.BuildConfig
+import com.andrerinas.openheadunit.connection.carkey.adayo.CarAdayoReceiver
+import com.andrerinas.openheadunit.main.OnboardingActivity
 
 /**
  * Starts a fresh install with the BJ30e's settings, bundled as a settings backup in assets.
@@ -24,6 +26,15 @@ object BundledDefaults {
                 val json = context.assets.open(ASSET).bufferedReader().use { it.readText() }
                 val result = SettingsBackupManager.importFromJson(context, json)
                 AppLog.i("BundledDefaults: fresh install, applied ${result.importedKeys} bundled settings")
+                // Settings backups leave out the wizard flags and the BJ30e keys: the bundled settings already
+                // are the setup, so skip the wizard (and its safety step) and turn the climate strip on.
+                prefs.edit()
+                    .putBoolean("has-accepted-disclaimer", true)
+                    .putBoolean("has-completed-setup-wizard", true)
+                    .putInt("onboarding-version", OnboardingActivity.CURRENT_ONBOARDING_VERSION)
+                    // Only where the car service exists; elsewhere the strip's reserved width would squeeze Android Auto.
+                    .putBoolean("adayo-climate-strip", CarAdayoReceiver().isSupportedOn(context))
+                    .apply()
             }
             prefs.edit().putBoolean(APPLIED_KEY, true).apply()
         } catch (e: Exception) {

@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.input
 
 import android.view.KeyEvent
+import com.andrerinas.openheadunit.connection.carkey.adayo.AdayoHvac
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -87,9 +88,50 @@ class AdayoKeyTest {
     }
 
     @Test
+    fun `brightness reports read the level`() {
+        assertEquals(35, AdayoKey.parseBacklight(102, 1, intArrayOf(35)))
+        assertNull(AdayoKey.parseBacklight(100, 1, intArrayOf(35)))
+        assertNull(AdayoKey.parseBacklight(102, 2, intArrayOf(35)))
+        assertNull(AdayoKey.parseBacklight(102, 1, intArrayOf()))
+    }
+
+    @Test
     fun `gear reports read the gear`() {
         assertEquals(AdayoKey.GEAR_REVERSE, AdayoKey.parseGear(100, 13, intArrayOf(8)))
         assertNull(AdayoKey.parseGear(100, 5, intArrayOf(8)))
         assertNull(AdayoKey.parseGear(100, 13, null))
+    }
+
+    // Climate codes (AdayoHvac); kept in this class so the two test JVMs keep their class split.
+
+    @Test
+    fun `switches send 1 for on and 2 for off, like the factory panel`() {
+        assertEquals(1, AdayoHvac.switchValue(true))
+        assertEquals(2, AdayoHvac.switchValue(false))
+    }
+
+    @Test
+    fun `seat levels send 1 to 3, and off sends 4`() {
+        assertEquals(1, AdayoHvac.seatValue(1))
+        assertEquals(3, AdayoHvac.seatValue(3))
+        assertEquals(4, AdayoHvac.seatValue(0))
+    }
+
+    @Test
+    fun `fan steps stay within the car's 0 to 8 levels`() {
+        assertEquals(4, AdayoHvac.fanStep(3, up = true))
+        assertEquals(AdayoHvac.FAN_MAX, AdayoHvac.fanStep(AdayoHvac.FAN_MAX, up = true))
+        assertEquals(AdayoHvac.FAN_MIN, AdayoHvac.fanStep(AdayoHvac.FAN_MIN, up = false))
+        // Panel fan 3 reads 4 (checked on the car); 1 is fan off.
+        assertEquals(3, AdayoHvac.fanLevel(4))
+        assertEquals(0, AdayoHvac.fanLevel(1))
+        assertEquals(8, AdayoHvac.fanLevel(9))
+    }
+
+    @Test
+    fun `temperature steps by one degree within the panel's range`() {
+        assertEquals(23, AdayoHvac.tempStep(22, up = true))
+        assertEquals(AdayoHvac.TEMP_MIN, AdayoHvac.tempStep(AdayoHvac.TEMP_MIN, up = false))
+        assertEquals(AdayoHvac.TEMP_MAX, AdayoHvac.tempStep(AdayoHvac.TEMP_MAX, up = true))
     }
 }

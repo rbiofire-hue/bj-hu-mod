@@ -1,4 +1,6 @@
 <resources>
+    <string name="adayo_remember_brightness_summary">Garde la luminosité de jour et phares allumés après redémarrage</string>
+    <string name="adayo_remember_brightness_help">La voiture réinitialise la luminosité de l\'écran à chaque démarrage. Activé, l\'app enregistre la luminosité choisie phares éteints et allumés, puis la rétablit après chaque démarrage et chaque changement des phares. Tant qu\'aucun niveau phares allumés n\'est choisi, le plus sombre est utilisé.</string>
     <string name="app_name">Open Headunit</string>
     <string name="menu">Menu</string>
     <string name="settings">Paramètres</string>

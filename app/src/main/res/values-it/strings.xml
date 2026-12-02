@@ -1,4 +1,6 @@
 <resources>
+    <string name="adayo_remember_brightness_summary">Mantiene la luminosità di giorno e con fari accesi dopo il riavvio</string>
+    <string name="adayo_remember_brightness_help">L\'auto reimposta la luminosità dello schermo a ogni avvio. Se attivo, l\'app salva la luminosità scelta con i fari spenti e accesi e la ripristina dopo ogni avvio e ogni cambio dei fari. Finché non scegli un livello con fari accesi, usa il più basso.</string>
     <string name="app_name">Open Headunit</string>
     <string name="menu">Menu</string>
     <string name="settings">Impostazioni</string>

@@ -13,6 +13,13 @@ object CarSignal {
     @Volatile
     var adayoLamp: Boolean? = null
 
+    /** Gear (Adayo McuDef.CarGear: 8 R, 9 P, 10 N, 11 D) and speed in km/h; null until the car reports them. */
+    @Volatile
+    var gear: Int? = null
+
+    @Volatile
+    var speedKmh: Int? = null
+
     fun read(context: Context): Int = adayoLamp?.let { if (it) 1 else 0 }
         ?: try {
             SystemSettings.System.getInt(context.contentResolver, "car_mode")

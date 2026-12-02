@@ -1,4 +1,6 @@
 <resources>
+    <string name="adayo_remember_brightness_summary">कार रीस्टार्ट के बाद दिन और हेडलाइट वाली ब्राइटनेस याद रखता है</string>
+    <string name="adayo_remember_brightness_help">कार हर स्टार्ट पर स्क्रीन ब्राइटनेस रीसेट कर देती है। इसे चालू करने पर ऐप हेडलाइट बंद और चालू होने पर चुनी गई ब्राइटनेस सेव करता है और हर स्टार्ट व हर हेडलाइट बदलाव के बाद वापस लगाता है। हेडलाइट चालू का स्तर चुनने तक सबसे कम ब्राइटनेस इस्तेमाल होती है।</string>
     <string name="app_name">Open Headunit</string>
     <string name="menu">मेनू</string>
     <string name="settings">सेटिंग्स</string>

@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.main
 
 import com.andrerinas.openheadunit.connection.carkey.fyt.FytCallScreen
+import com.andrerinas.openheadunit.connection.carkey.adayo.CarAdayoReceiver
 import com.andrerinas.openheadunit.connection.carkey.fyt.FytCallScreenPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.hct.HctServiceObserver
 import android.app.AlertDialog
@@ -2722,6 +2723,40 @@ class SettingsFragment : Fragment() {
                 findNavController().navigate(R.id.action_settingsFragment_to_deviceSpecificSettingsFragment)
             }
         ))
+
+        if (CarAdayoReceiver().isSupportedOn(requireContext())) {
+            items.add(SettingItem.ToggleSettingEntry(
+                stableId = "adayoRememberBrightness",
+                nameResId = R.string.adayo_remember_brightness,
+                descriptionResId = R.string.adayo_remember_brightness_summary,
+                helpResId = R.string.adayo_remember_brightness_help,
+                isChecked = settings.adayoRememberBrightness,
+                searchKeywords = "brightness backlight dim night headlights Adayo",
+                onCheckedChanged = { isChecked ->
+                    settings.adayoRememberBrightness = isChecked
+                    updateSettingsList()
+                }
+            ))
+            items.add(SettingItem.ToggleSettingEntry(
+                stableId = "adayoClimateStrip",
+                nameResId = R.string.adayo_climate_strip,
+                descriptionResId = null,
+                isChecked = settings.adayoClimateStrip,
+                searchKeywords = "climate A/C air conditioning fan temperature seat strip panel Adayo",
+                onCheckedChanged = { isChecked ->
+                    settings.adayoClimateStrip = isChecked
+                    updateSettingsList()
+                }
+            ))
+            // Raw climate readings and the factory panel's own codes, to check against the car first.
+            items.add(SettingItem.SettingEntry(
+                stableId = "adayoClimateTest",
+                nameResId = R.string.adayo_climate_test,
+                value = "",
+                searchKeywords = "climate A/C air conditioning fan temperature seat Adayo",
+                onClick = { _ -> AdayoClimateTestDialog.show(requireContext()) }
+            ))
+        }
 
         // --- Backup and reset ---
         items.add(SettingItem.CategoryHeader("backup", R.string.category_backup_reset))

@@ -1,4 +1,22 @@
-This is a modded **Open Headunit** (a free, open-source app that turns an Android head unit into an Android Auto screen), made to work properly on the **BAIC BJ30E** stock head unit. Download the `.apk` below.
+## What's new in v14 (2 Dec 2026)
+**Added**
+- Our own **screenshots** of the climate strip and panel, in the dark and light themes.
+
+**Changed**
+- The download is now named **BJ30E-OHU_v14.apk** (the version changes with each release). It still installs over earlier versions and keeps your settings.
+
+**Fixed**
+- On a fresh install on a device that isn't a BJ30E, Android Auto is no longer squeezed by room kept for the climate strip.
+
+---
+
+This is a modded **Open Headunit** (a free, open-source app that turns an Android head unit into an Android Auto screen), made to work properly on the **BAIC BJ30E** stock head unit. Download the `.apk` under **Assets** below. This version is **only available here**: it is not on Google Play or any app store, and the original app's downloads won't install over it.
+
+**Screenshots** (orange ambience; the map is an illustration)
+
+<img src="https://raw.githubusercontent.com/rbiofire-hue/bj-hu-mod/main/docs/screenshots/dark-1-strip.jpg" width="49%"/> <img src="https://raw.githubusercontent.com/rbiofire-hue/bj-hu-mod/main/docs/screenshots/light-1-strip.jpg" width="49%"/>
+<img src="https://raw.githubusercontent.com/rbiofire-hue/bj-hu-mod/main/docs/screenshots/dark-2-climate.jpg" width="49%"/> <img src="https://raw.githubusercontent.com/rbiofire-hue/bj-hu-mod/main/docs/screenshots/light-2-climate.jpg" width="49%"/>
+<img src="https://raw.githubusercontent.com/rbiofire-hue/bj-hu-mod/main/docs/screenshots/dark-3-seats.jpg" width="49%"/> <img src="https://raw.githubusercontent.com/rbiofire-hue/bj-hu-mod/main/docs/screenshots/dark-5-spy-mode.jpg" width="49%"/>
 
 **What this BJ30E mod adds to the original Open Headunit**
 1. **Steering wheel buttons work in Android Auto.** On the BJ30E the buttons never reach normal apps, so the original app can't see them. This mod listens to the car's own button service, so next, previous, play/pause, answer and hang up all work.
@@ -11,6 +29,10 @@ This is a modded **Open Headunit** (a free, open-source app that turns an Androi
 8. **Stays up to date with the original app.** Each build includes the latest Open Headunit code, and a fresh build is made twice a month.
 9. **Updates keep your settings.** The release build is signed with one fixed key, so a new version installs over the old one without losing anything.
 10. **Smaller download:** arm64 only and English only, about 10 MB.
+11. **Climate strip and panel.** Temperature, fan, A/C, air direction, seat heating and cooling, defrost and more, right beside Android Auto and on the home screen. Double tap the strip for the full panel; double tap the fan knob for power and the temperature knob for A/C.
+12. **Ambience page.** Choose the panel's colour, an Auto / Light / Dark theme, and the screen brightness.
+13. **Brightness is remembered** for day and for night, and the screen dims when the headlights come on.
+14. **A.E.G.I.S. spy mode.** A James Bond style game on the panel's fourth tab, with radar, missions, music and a recorded British voice. Music stops while driving.
 
 **Still included from the original app:** Android Auto through a USB dongle (wired or wireless), auto-start with the car, key mapping, night mode and everything else Open Headunit does.
 
@@ -23,9 +45,103 @@ This is a modded **Open Headunit** (a free, open-source app that turns an Androi
 **Install**
 ```
 adb connect <head-unit-ip>:5555
-adb install <file>.apk
+adb install BJ30E-OHU_<version>.apk
 ```
-Later updates: `adb install -r <file>.apk` (your settings are kept).
+Later updates: `adb install -r BJ30E-OHU_<version>.apk` (your settings are kept).
+
+⭐ **If you like this build, please give it a star** on GitHub (the ☆ Star button at the top of https://github.com/rbiofire-hue/bj-hu-mod). It helps other BJ30E owners find it.
 
 **Credits**
 All the hard work is by the original authors: **Open Headunit** by andreknieriem and contributors (https://github.com/andreknieriem/open-headunit), revived from **headunit** by Michael Reid. Big thanks to them! Please report problems with this mod here, not to the original project.
+
+---
+
+## Version history
+
+### v14 (2 Dec 2026)
+**Added**
+- Our own **screenshots** of the climate strip and panel, in the dark and light themes.
+
+**Changed**
+- The download is now named **BJ30E-OHU_v14.apk** (the version changes with each release). It still installs over earlier versions and keeps your settings.
+
+**Fixed**
+- On a fresh install on a device that isn't a BJ30E, Android Auto is no longer squeezed by room kept for the climate strip.
+
+### v13 (2 Dec 2026)
+**Fixed**
+- A fresh install now **skips the setup steps** and starts with the BJ30E settings ready and the **climate strip turned on**. The built-in settings were missing these.
+
+**Changed**
+- Release pages now list what was added, changed and fixed in every version. Links to Google Play and other app stores were removed, since this version is only available here.
+
+### v12 (1 Dec 2026)
+**Fixed**
+- The **brightness slider** on the Ambience page now changes the screen brightness. It used Android's own brightness setting, which the BJ30E ignores; it now uses the car's backlight control.
+
+### v11 (1 Dec 2026)
+**Changed**
+- Buttons on the climate strip and panel **respond faster** on the car. Heavy glow and blur effects were removed, and a tap now redraws only the button you pressed.
+
+### v10 (1 Dec 2026)
+**Added**
+- **Double tap the fan knob** to turn the climate on or off.
+- **Double tap the temperature knob** to turn the A/C on or off.
+
+**Changed**
+- A knob only starts turning after a small movement, so a tap is never mistaken for a turn.
+
+### v9 (1 Dec 2026)
+**Added**
+- **Tap anywhere outside the open panel** to close it.
+
+**Fixed**
+- Turning the climate strip off in Settings now hides it **on the home screen too**, not only in Android Auto.
+
+### v8 (1 Dec 2026)
+**Changed**
+- The panel **slides open more smoothly**, and the page no longer redraws while your finger is on it.
+
+### v7 (1 Dec 2026)
+**Fixed**
+- The strip was too narrow and the panel looked squeezed on the car's screen. Both now size themselves to the screen.
+- Taps that landed in the wrong place or did nothing.
+- A stray copy of part of the radar showing in spy mode.
+
+### v6 (1 Dec 2026)
+**Added**
+- The spy mode handler now **speaks with a recorded British voice** (the car has no built-in speech engine). Voice can be turned off in the Agent profile.
+
+**Fixed**
+- The spy mode radar now follows the **ambience colour**.
+
+### v5 (1 Dec 2026)
+**Added**
+- **Climate strip** at the right edge of Android Auto and the home screen: gear, speed, and temperature and fan knobs. Swipe for more controls.
+- **Full climate panel** (double tap the strip): Power, A/C, Auto, Max, recirculation, ionizer, defrost, the five air directions, and **seat heating and cooling** for both front seats. It closes by itself after 8 seconds.
+- **Ambience page**: pick the strip's colour, an Auto / Light / Dark theme, and screen brightness.
+- **A.E.G.I.S. spy mode**: a James Bond style game on the panel's fourth tab, with a radar, missions, sounds and music. Music stops while driving.
+- **Brightness is remembered** for day and for night, and the screen dims to its lowest when the headlights come on. A switch in Settings turns this off.
+- A **Climate test** screen in Settings that shows the raw readings from the car.
+
+**Fixed**
+- Colours, buttons and seat icons on the car's older built-in web view.
+
+### v4 (30 Nov 2026)
+**Added**
+- **Android Auto comes back after reversing**, if it was on screen when you put the car in reverse.
+
+### v3 (30 Nov 2026)
+**Added**
+- **Night mode follows the headlights**, automatic headlights included (Car Headlight Signal).
+
+### v2 (30 Nov 2026)
+**Added**
+- Android Auto comes straight back after the **phone button** opens the car's own phone screen, when you've given that button a new job.
+
+**Fixed**
+- A **hiss from the speakers** while the app was running.
+
+### v1 (30 Nov 2026)
+**Added**
+- First BJ30E release: steering wheel buttons in Android Auto, any wheel button (★ included) can be mapped to Google Assistant, Bluetooth turns on by itself, ready-made BJ30E settings, and a signed build that updates without losing settings.
