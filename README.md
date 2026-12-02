@@ -9,16 +9,18 @@
 > - **Night mode follows the headlights**, automatic headlights included (Car Headlight Signal, read from the car service).
 > - **Android Auto comes back after reversing** if it was on screen when reverse was engaged.
 > - **Bluetooth turns on automatically** when the car starts.
+> - A **climate strip and full climate panel** beside Android Auto and on the home screen: temperature, fan, A/C, air direction, seat heating and cooling, defrost and more. Double tap the fan knob for power, the temperature knob for A/C.
+> - An **Ambience page** for the panel's colour, an Auto / Light / Dark theme and the screen brightness, which is remembered for day and night.
+> - **A.E.G.I.S. spy mode**, a James Bond style game on the panel's fourth tab, with radar, missions, music and a recorded British voice.
 > - **Ready-made settings for the BJ30E** on a fresh install of the release build.
 > - Release builds **include the latest upstream Open Headunit code**, rebuilt twice a month.
 > - A **signed release build** (arm64, English, about 10 MB) that updates over itself without losing settings.
 >
+> **Download:** get the latest APK from this repository's [Releases page](https://github.com/rbiofire-hue/bj-hu-mod/releases/latest). Each release lists what was added, changed and fixed. This version is not on Google Play or any app store, and the original app's downloads won't install over it.
+>
 > All credit for the app goes to the original authors: [Open Headunit](https://github.com/andreknieriem/open-headunit) by andreknieriem and contributors, revived from [headunit](https://github.com/mikereidis/headunit) by Michael Reid. Thank you! Please report problems with this mod here, not to the original project.
 
 ---
-
-<a href='https://play.google.com/store/apps/details?id=com.andrerinas.headunitrevived'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' width="200"/></a>
-<a href='http://www.amazon.com/gp/mas/dl/android?p=com.andrerinas.headunitrevived'><img alt='Available at Amazon Appstore' src='https://images-na.ssl-images-amazon.com/images/G/01/mobile-apps/devportal2/res/images/amazon-appstore-badge-english-black.png' width="200"/></a>
 
 <p align="center">
     <img src="https://github.com/user-attachments/assets/579b7b03-23e0-4eda-a05d-c51d28a72113"
@@ -29,7 +31,7 @@
 Open Headunit is an Android app that allows you to turn your Android tablet or phone into an Android Auto receiver. This project is a revived version of the original headunit project by the great Michael Reid. The original project can be found here:
 https://github.com/mikereidis/headunit
 
-It runs on Android 4.1 and newer (Android 5.0 and newer for the Play Store build). Besides the stores above, you can download APKs from the [Releases page](https://github.com/andreknieriem/open-headunit/releases).
+It runs on Android 4.1 and newer.
 
 **Contents:** [How to use](#how-to-use) · [Known Issues](#known-issues) · [Planned](#planned) · [Changelog](#changelog) · [Contributing](#contributing)
 
