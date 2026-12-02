@@ -36,9 +36,11 @@ This is a modded **Open Headunit** (a free, open-source app that turns an Androi
 **Install**
 ```
 adb connect <head-unit-ip>:5555
-adb install <file>.apk
+adb install BJ30E-OHU_<version>.apk
 ```
-Later updates: `adb install -r <file>.apk` (your settings are kept).
+Later updates: `adb install -r BJ30E-OHU_<version>.apk` (your settings are kept).
+
+⭐ **If you like this build, please give it a star** on GitHub (the ☆ Star button at the top of https://github.com/rbiofire-hue/bj-hu-mod). It helps other BJ30E owners find it.
 
 **Credits**
 All the hard work is by the original authors: **Open Headunit** by andreknieriem and contributors (https://github.com/andreknieriem/open-headunit), revived from **headunit** by Michael Reid. Big thanks to them! Please report problems with this mod here, not to the original project.

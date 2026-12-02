@@ -18,6 +18,8 @@
 >
 > **Download:** get the latest APK from this repository's [Releases page](https://github.com/rbiofire-hue/bj-hu-mod/releases/latest). Each release lists what was added, changed and fixed. This version is not on Google Play or any app store, and the original app's downloads won't install over it.
 >
+> ⭐ **If you like this build, please give it a star** (the Star button at the top of this page). It helps other BJ30E owners find it.
+>
 > All credit for the app goes to the original authors: [Open Headunit](https://github.com/andreknieriem/open-headunit) by andreknieriem and contributors, revived from [headunit](https://github.com/mikereidis/headunit) by Michael Reid. Thank you! Please report problems with this mod here, not to the original project.
 
 ---

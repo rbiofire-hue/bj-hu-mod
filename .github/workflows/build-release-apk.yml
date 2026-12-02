@@ -107,5 +107,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release_tag }}
         run: |
+          # One APK; named after the release so downloads are easy to tell apart, e.g. BJ30E-OHU_v14.apk.
+          mv apk/*.apk "apk/BJ30E-OHU_${TAG#bj30e-}.apk"
           gh release create "$TAG" apk/*.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Open Headunit for BAIC BJ30E ($TAG)" --notes-file .github/release-notes-bj30e.md
