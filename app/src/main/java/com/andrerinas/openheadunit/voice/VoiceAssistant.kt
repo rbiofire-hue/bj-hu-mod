@@ -52,6 +52,7 @@ object VoiceAssistant {
     @Volatile private var micWanted = false
     @Volatile private var yielded = false
     @Volatile private var micOpen = false
+    @Volatile private var micSource = MediaRecorder.AudioSource.VOICE_RECOGNITION
 
     // Everything below is touched on the control thread only.
     private var phase = Phase.WAKE
@@ -138,6 +139,7 @@ object VoiceAssistant {
     @SuppressLint("MissingPermission")
     private fun micLoop() {
         var record: AudioRecord? = null
+        var silentChunks = 0
         var wasBusy = false
         val audio = app?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         while (running) {
@@ -154,7 +156,7 @@ object VoiceAssistant {
             if (record == null) {
                 record = try {
                     val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-                    AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO,
+                    AudioRecord(micSource, RATE, AudioFormat.CHANNEL_IN_MONO,
                         AudioFormat.ENCODING_PCM_16BIT, maxOf(min, CHUNK_BYTES * 4)).also {
                         if (it.state != AudioRecord.STATE_INITIALIZED) { it.release(); throw IllegalStateException("not initialised") }
                         it.startRecording()
@@ -165,10 +167,22 @@ object VoiceAssistant {
                     continue
                 }
                 micOpen = true
+                silentChunks = 0
             }
             val buf = ByteArray(CHUNK_BYTES)
             val n = record.read(buf, 0, buf.size)
             if (n <= 0) { Thread.sleep(50); continue }
+            // Some BAIC units record pure silence from VOICE_RECOGNITION; VOICE_COMMUNICATION works there.
+            if (micSource == MediaRecorder.AudioSource.VOICE_RECOGNITION) {
+                silentChunks = if (peak(buf) < 8) silentChunks + 1 else -1_000_000
+                if (silentChunks >= 30) {
+                    AppLog.w("VoiceAssistant: microphone gives only silence, switching to the voice call source")
+                    micSource = MediaRecorder.AudioSource.VOICE_COMMUNICATION
+                    record.release()
+                    record = null
+                    continue
+                }
+            }
             ctl.post { onAudio(buf, n) }
         }
         record?.let { r -> runCatching { r.stop() }; r.release() }
