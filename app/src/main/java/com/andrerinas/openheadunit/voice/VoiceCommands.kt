@@ -25,11 +25,8 @@ data class Command(val action: Action, val value: Int? = null)
  */
 object VoiceCommands {
 
-    /** "Agent R" and "Hi BJ" / "Hello BJ": the speech model spells the letters as these words. */
-    val WAKE_PHRASES = listOf(
-        "agent are", "agent r", "agent our",
-        "hi bee jay", "hello bee jay", "hey bee jay", "hi b j", "hello b j", "hey b j",
-    )
+    /** "Hi BJ" / "Hello BJ": the speech model spells the letters as these words. */
+    val WAKE_PHRASES = listOf("hi bee jay", "hello bee jay", "hey bee jay", "hi b j", "hello b j", "hey b j")
 
     private val NUMBERS = listOf(
         "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",

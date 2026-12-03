@@ -616,7 +616,7 @@ object VoiceAssistant {
             done(error)
         }
         session = GeminiLive(object : GeminiLive.Listener {
-            override fun onReady() = session.sendText("Say exactly this, in a friendly tone: Hello, I am Agent R, speaking with the $voice voice. Say Agent R when you need me.")
+            override fun onReady() = session.sendText("Say exactly this, in a friendly tone: Hello, I am $voice. Say Hi BJ when you need me.")
             override fun onAudio(pcm24k: ByteArray) { (player ?: Player().also { player = it }).write(pcm24k) }
             override fun onToolCall(id: String, name: String, args: JSONObject) = Unit
             override fun onHeard(text: String) = Unit
@@ -629,7 +629,7 @@ object VoiceAssistant {
         session.connect(p.apiKey, p.model, voice, "You are a voice preview. Only say what you are asked to say.", JSONArray())
     }
 
-    private const val SYSTEM_PROMPT = """You are Agent R, the voice assistant built into a BAIC BJ30E car in Laos. The driver speaks English with any accent, or Lao.
+    private const val SYSTEM_PROMPT = """You are BJ, the voice assistant built into a BAIC BJ30E car in Laos. The driver speaks English with any accent, or Lao.
 Always answer in the language the driver used, in one short spoken sentence: they are driving.
 Use car_control for every climate, seat, steering wheel heat, volume or spy mode request. Call it once per change; for combined requests call it several times.
 Fan levels are 0 to 8 (0 is off). Temperature is 16 to 32 degrees Celsius, whole degrees only. Airflow modes: face, face and feet, feet, feet and windscreen, windscreen. Power turns the whole climate system on or off; A/C is only the compressor. Seat heat and seat cooling levels are 0 to 3. Volume is the car's media volume.

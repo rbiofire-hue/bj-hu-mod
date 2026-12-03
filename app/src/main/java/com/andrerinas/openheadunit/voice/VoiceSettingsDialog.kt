@@ -33,8 +33,8 @@ object VoiceSettingsDialog {
         val pad = (16 * d).toInt()
         fun label(text: String, size: Float = 15f) = TextView(context).apply { this.text = text; textSize = size; setPadding(0, pad / 2, 0, 0) }
 
-        val enabled = CheckBox(context).apply { text = "Voice control on (★ button, \"Agent R\" and \"Hi BJ\")"; isChecked = prefs.enabled }
-        val wake = CheckBox(context).apply { text = "Listen for \"Agent R\" and \"Hi BJ\""; isChecked = prefs.wakeWord }
+        val enabled = CheckBox(context).apply { text = "Voice control on (★ button and \"Hi BJ\")"; isChecked = prefs.enabled }
+        val wake = CheckBox(context).apply { text = "Listen for \"Hi BJ\" / \"Hello BJ\""; isChecked = prefs.wakeWord }
         val key = EditText(context).apply {
             hint = "Paste your Gemini API key here"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
@@ -63,8 +63,8 @@ object VoiceSettingsDialog {
         val download = Button(context).apply { text = "Download offline pack (40 MB)" }
         fun showPack() {
             val ready = OfflineModel.isReady(context)
-            packStatus.text = if (ready) "Offline pack installed: \"Agent R\", \"Hi BJ\" and the fixed commands work without internet."
-            else "Offline pack not installed. Needed for \"Agent R\", \"Hi BJ\" and for commands without internet."
+            packStatus.text = if (ready) "Offline pack installed: \"Hi BJ\" and the fixed commands work without internet."
+            else "Offline pack not installed. Needed for \"Hi BJ\" and for commands without internet."
             download.text = if (ready) "Download offline pack again" else "Download offline pack (40 MB)"
         }
         showPack()
