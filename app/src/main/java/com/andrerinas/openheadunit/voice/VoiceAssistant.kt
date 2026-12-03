@@ -435,6 +435,9 @@ object VoiceAssistant {
             }
 
             override fun onAudio(pcm24k: ByteArray) = current {
+                // Gemini is still talking (e.g. after a tool call) while we already listen for a follow-up:
+                // close the mic again, or it hears the car speakers and cuts its own reply off.
+                if (phase == Phase.LISTEN) { AppLog.i("VoiceAssistant: Gemini kept talking, back to reply"); phase = Phase.REPLY }
                 gotResponse = true
                 if (player == null) { player = Player(); VoicePill.show(app ?: return@current, heard?.let { "“$it”" } ?: "Speaking…") }
                 player?.write(pcm24k)
@@ -459,7 +462,7 @@ object VoiceAssistant {
                 if (p0 == null) afterReply(conv) else p0.finish { ctl.post { afterReply(conv) } }
             }
 
-            override fun onInterrupted() = current { player?.stop(); player = null }
+            override fun onInterrupted() = current { AppLog.i("VoiceAssistant: Gemini says it was interrupted"); player?.stop(); player = null }
 
             override fun onClosed(error: String?) = current {
                 gemini = null
@@ -580,6 +583,8 @@ object VoiceAssistant {
             run {
                 val until = SystemClock.uptimeMillis() + 30_000
                 while (!stopped && track.playbackHeadPosition < frames && SystemClock.uptimeMillis() < until) Thread.sleep(50)
+                // The head position counts what left the mixer; car units still hold ~0.5 s in their own buffers.
+                if (!stopped) Thread.sleep(700)
                 release()
                 done()
             }
