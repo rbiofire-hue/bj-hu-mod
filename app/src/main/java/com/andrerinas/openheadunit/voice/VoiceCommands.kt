@@ -16,7 +16,7 @@ enum class Action {
     MEDIA_PLAY, MEDIA_PAUSE, MEDIA_NEXT, MEDIA_PREVIOUS, TIME,
     BRIGHTNESS_UP, BRIGHTNESS_DOWN, BRIGHTNESS_SET, AMBIENCE_SET, TIMER,
     SCENE_HOT, SCENE_COLD, SCENE_DEFOG,
-    SPY_MODE, STATUS,
+    SPY_MODE, STATUS, END_CONVERSATION,
 }
 
 data class Command(val action: Action, val value: Int? = null)
@@ -98,6 +98,7 @@ object VoiceCommands {
         add("i am hot" to Command(Action.SCENE_HOT))
         add("i am cold" to Command(Action.SCENE_COLD))
         add("defog" to Command(Action.SCENE_DEFOG))
+        for (p in listOf("thank you", "thanks", "that is all", "stop", "goodbye", "cancel")) add(p to Command(Action.END_CONVERSATION))
         add("spy mode" to Command(Action.SPY_MODE))
     }
 

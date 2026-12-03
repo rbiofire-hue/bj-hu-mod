@@ -39,6 +39,7 @@ object VoiceAssistant {
     private const val SPEECH_PEAK = 2_500
     private const val FIRST_LISTEN_MS = 7_000L
     private const val FOLLOW_UP_MS = 5_000L
+    private const val MAX_FOLLOW_UPS = 3
     private const val MAX_UTTERANCE_MS = 12_000L
     private const val ENERGY_END_MS = 800L
     private const val GEMINI_TIMEOUT_MS = 8_000L
@@ -66,6 +67,7 @@ object VoiceAssistant {
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var followUp = false
+    private var followUps = 0
     private var listenStart = 0L
     private var ignoreUntil = 0L
     private var speechSeen = false
@@ -271,6 +273,8 @@ object VoiceAssistant {
     private fun beginConversation(isFollowUp: Boolean = false) {
         val context = app ?: return
         val p = prefs ?: return
+        // Never an endless loop of follow-ups, whatever the cabin noise does.
+        if (isFollowUp) { if (++followUps > MAX_FOLLOW_UPS) { endConversation(); return } } else followUps = 0
         phase = Phase.LISTEN
         followUp = isFollowUp
         listenStart = SystemClock.uptimeMillis()
@@ -305,16 +309,18 @@ object VoiceAssistant {
         if (lastUtterance.size() < RATE * 2 * 15) lastUtterance.write(chunk, 0, n)
         gemini?.let { g -> if (g.isReady) g.sendAudio(chunk) else if (pending.size < 150) pending.add(chunk) }
 
-        if (peak(chunk) > SPEECH_PEAK) { speechSeen = true; lastLoud = now }
+        // In a follow-up, loudness alone is not speech: music and road noise would keep it listening forever.
+        if (peak(chunk) > SPEECH_PEAK) { if (!followUp) speechSeen = true; lastLoud = now }
         var ended = false
         val r = cmdRec as? org.vosk.Recognizer
         if (r != null) {
             if (r.acceptWaveForm(chunk, n)) {
                 val text = json(r.result, "text")
                 AppLog.i("VoiceAssistant: offline result \"$text\"")
-                if (text.isNotBlank()) { speechSeen = true; if (text != "[unk]") offlineText = text }
+                val words = text.isNotBlank() && (!followUp || text.replace("[unk]", "").isNotBlank())
+                if (words) { speechSeen = true; if (text != "[unk]") offlineText = text }
                 if (speechSeen) ended = true
-            } else if (json(r.partialResult, "partial").isNotBlank()) speechSeen = true
+            } else json(r.partialResult, "partial").let { if (it.isNotBlank() && (!followUp || it.replace("[unk]", "").isNotBlank())) speechSeen = true }
         } else if (speechSeen && now - lastLoud > ENERGY_END_MS) ended = true
 
         if (!speechSeen && now - listenStart > if (followUp) FOLLOW_UP_MS else FIRST_LISTEN_MS) {
@@ -373,6 +379,7 @@ object VoiceAssistant {
     private fun runOffline() {
         closeGemini()
         val cmd = offlineText?.let(VoiceCommands::parse)
+        if (cmd?.action == Action.END_CONVERSATION) { endConversation(); return }
         if (cmd == null) {
             Earcons.play(Earcons.Tone.ERROR)
             say("Sorry, I did not catch that.", chime = false)
@@ -450,7 +457,11 @@ object VoiceAssistant {
                 session.sendToolResponse(id, name, JSONObject().put("result", result))
             }
 
-            override fun onHeard(text: String) = current { heard = (heard ?: "") + text; AppLog.i("GeminiLive: heard \"$text\"") }
+            override fun onHeard(text: String) = current {
+                heard = (heard ?: "") + text
+                AppLog.i("GeminiLive: heard \"$text\"")
+                if (phase == Phase.LISTEN) { speechSeen = true; lastLoud = SystemClock.uptimeMillis() }
+            }
 
             override fun onTurnComplete() = current {
                 if (phase != Phase.REPLY) return@current
@@ -641,7 +652,7 @@ You can only do what these functions offer; say so politely if asked for anythin
 
     private val TOOLS: JSONArray by lazy {
         val actions = JSONArray()
-        Action.values().filter { it != Action.STATUS }.forEach { actions.put(it.name.lowercase(Locale.US)) }
+        Action.values().filter { it != Action.STATUS && it != Action.END_CONVERSATION }.forEach { actions.put(it.name.lowercase(Locale.US)) }
         JSONArray().put(JSONObject().put("functionDeclarations", JSONArray()
             .put(JSONObject()
                 .put("name", "car_control")
