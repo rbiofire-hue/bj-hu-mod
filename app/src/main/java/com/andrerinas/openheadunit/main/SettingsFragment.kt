@@ -2756,6 +2756,13 @@ class SettingsFragment : Fragment() {
                 searchKeywords = "climate A/C air conditioning fan temperature seat Adayo",
                 onClick = { _ -> AdayoClimateTestDialog.show(requireContext()) }
             ))
+            items.add(SettingItem.SettingEntry(
+                stableId = "voiceControl",
+                nameResId = R.string.voice_control,
+                value = if (com.andrerinas.openheadunit.voice.VoicePrefs(requireContext()).enabled) "On" else "Off",
+                searchKeywords = "voice gemini assistant hi bj wake word climate spy speech",
+                onClick = { _ -> com.andrerinas.openheadunit.voice.VoiceSettingsDialog.show(requireContext()) }
+            ))
         }
 
         // --- Backup and reset ---

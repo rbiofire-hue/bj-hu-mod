@@ -44,6 +44,9 @@ object AdayoKey {
     private const val MODE_SYSTEM = 102
     private const val FUNC_BACKLIGHT_LEVEL = 1
 
+    /** KeyDef UserDefine: the ★ wheel button. */
+    const val KEY_STAR = 2036
+
     /** McuDef.CarGear value for Reverse. */
     const val GEAR_REVERSE = 8
 

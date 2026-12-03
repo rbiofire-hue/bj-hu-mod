@@ -327,6 +327,11 @@ dependencies {
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
     implementation("com.github.topjohnwu.libsu:core:6.0.0")
+
+    // Voice control: Gemini Live over a WebSocket (OkHttp 3.12 still runs on minSdk 16) and offline
+    // speech for "Hi BJ" (Vosk; its classes are only loaded on Android 5+).
+    implementation("com.squareup.okhttp3:okhttp:3.12.13")
+    implementation("com.alphacephei:vosk-android:0.3.75")
 }
 
 // Robolectric installs Conscrypt's OpenSSL provider, which needs the desktop JNI library. The app

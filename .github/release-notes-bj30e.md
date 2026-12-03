@@ -1,12 +1,18 @@
-## What's new in v14 (2 Dec 2026)
+## What's new in v15 (3 Dec 2026)
 **Added**
-- Our own **screenshots** of the climate strip and panel, in the dark and light themes.
+- **Voice control, "Hi BJ".** Say "Hi BJ" or "Hello BJ" (or press ★ on the steering wheel) and ask for the fan, A/C, climate power, temperature, air direction, defrost, recirculation, auto, seat heating and cooling, steering wheel heat or the volume. Talk normally in English or Lao: it uses Google's Gemini with your own free API key. The music is turned down while it listens and answers, a small pill at the top of the screen shows Listening / Thinking / Speaking, and you can ask a follow-up straight after without saying "Hi BJ" again.
+- **Choose the assistant's voice** from Gemini's 30 voices, with a Preview button.
+- **Works without internet too:** with the offline pack (a one-time 40 MB download in Settings), "Hi BJ" and a fixed list of English commands ("fan three", "temperature twenty two", "feet and screen", "A C off"...) work with no signal (a chime and the on-screen pill confirm).
+- **"Activate spy mode"** opens the A.E.G.I.S. panel (while parked).
+- Find it in **Settings › Voice control**. It's off until you switch it on.
 
 **Changed**
-- The download is now named **BJ30E-OHU_v14.apk** (the version changes with each release). It still installs over earlier versions and keeps your settings.
+- The download is a few MB bigger, for the offline speech engine.
+- With voice control on, the ★ button starts and ends a voice conversation instead of its key mapping.
 
 **Fixed**
-- On a fresh install on a device that isn't a BJ30E, Android Auto is no longer squeezed by room kept for the climate strip.
+- Nothing in this release.
+
 
 ---
 
@@ -33,6 +39,7 @@ This is a modded **Open Headunit** (a free, open-source app that turns an Androi
 12. **Ambience page.** Choose the panel's colour, an Auto / Light / Dark theme, and the screen brightness.
 13. **Brightness is remembered** for day and for night, and the screen dims when the headlights come on.
 14. **A.E.G.I.S. spy mode.** A James Bond style game on the panel's fourth tab, with radar, missions, music and a recorded British voice. Music stops while driving.
+15. **Voice control, "Hi BJ".** Ask for the climate, seats, wheel heat or volume in English or Lao (Gemini, with your own free key), or a fixed English list offline. Settings › Voice control.
 
 **Still included from the original app:** Android Auto through a USB dongle (wired or wireless), auto-start with the car, key mapping, night mode and everything else Open Headunit does.
 
@@ -57,6 +64,21 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v15 (3 Dec 2026)
+**Added**
+- **Voice control, "Hi BJ".** Say "Hi BJ" or "Hello BJ" (or press ★ on the steering wheel) and ask for the fan, A/C, climate power, temperature, air direction, defrost, recirculation, auto, seat heating and cooling, steering wheel heat or the volume. Talk normally in English or Lao: it uses Google's Gemini with your own free API key. The music is turned down while it listens and answers, a small pill at the top of the screen shows Listening / Thinking / Speaking, and you can ask a follow-up straight after without saying "Hi BJ" again.
+- **Choose the assistant's voice** from Gemini's 30 voices, with a Preview button.
+- **Works without internet too:** with the offline pack (a one-time 40 MB download in Settings), "Hi BJ" and a fixed list of English commands ("fan three", "temperature twenty two", "feet and screen", "A C off"...) work with no signal (a chime and the on-screen pill confirm).
+- **"Activate spy mode"** opens the A.E.G.I.S. panel (while parked).
+- Find it in **Settings › Voice control**. It's off until you switch it on.
+
+**Changed**
+- The download is a few MB bigger, for the offline speech engine.
+- With voice control on, the ★ button starts and ends a voice conversation instead of its key mapping.
+
+**Fixed**
+- Nothing in this release.
 
 ### v14 (2 Dec 2026)
 **Added**

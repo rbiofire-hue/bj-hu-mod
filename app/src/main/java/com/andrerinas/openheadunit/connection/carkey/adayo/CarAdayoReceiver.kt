@@ -17,6 +17,8 @@ import com.andrerinas.openheadunit.connection.carkey.CarKeyReceiver
 import com.andrerinas.openheadunit.input.AdayoKey
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.CarSignal
+import com.andrerinas.openheadunit.voice.VoiceAssistant
+import com.andrerinas.openheadunit.voice.VoicePrefs
 
 /**
  * Wheel keys on Adayo units, from a callback on `com.adayo.carmanager`'s exported car service.
@@ -84,6 +86,7 @@ class CarAdayoReceiver : CarKeyReceiver {
         if (app.bindService(intent, connection, Context.BIND_AUTO_CREATE)) {
             this.context = app
             AppLog.i("CarAdayoReceiver: binding to the Adayo car service for wheel keys")
+            VoiceAssistant.start(app)
         } else {
             runCatching { app.unbindService(connection) }
             AppLog.w("CarAdayoReceiver: Adayo car service not found")
@@ -93,6 +96,7 @@ class CarAdayoReceiver : CarKeyReceiver {
     override fun unregister() {
         val app = context ?: return
         context = null
+        VoiceAssistant.stop()
         service?.let { call(it, AdayoKey.TX_UNREGISTER) {} }
         service = null
         app.unbindService(connection)
@@ -220,6 +224,11 @@ class CarAdayoReceiver : CarKeyReceiver {
 
     private fun onKey(event: AdayoKey.Event) {
         val app = context ?: return
+        // ★ (UserDefine) starts or ends a voice conversation while voice control is on.
+        if (event.adayoKey == AdayoKey.KEY_STAR && VoicePrefs(app).enabled) {
+            if (event.edge != AdayoKey.Edge.DOWN) VoiceAssistant.trigger()
+            return
+        }
         val virtual = AdayoKey.toKeyCode(event.adayoKey)
         val bindings = App.provide(app).settings.keyBindings
         val send = AdayoKey.sendCode(event.adayoKey, bindings)
