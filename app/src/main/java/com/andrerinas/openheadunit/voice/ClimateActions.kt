@@ -26,6 +26,11 @@ class ClimateActions(private val context: Context) {
         when (cmd.action) {
             Action.VOLUME_SET, Action.VOLUME_UP, Action.VOLUME_DOWN -> return volume(cmd)
             Action.SPY_MODE -> return spyMode()
+            Action.MEDIA_PLAY -> return media(android.view.KeyEvent.KEYCODE_MEDIA_PLAY, "Playing.")
+            Action.MEDIA_PAUSE -> return media(android.view.KeyEvent.KEYCODE_MEDIA_PAUSE, "Paused.")
+            Action.MEDIA_NEXT -> return media(android.view.KeyEvent.KEYCODE_MEDIA_NEXT, "Next track.")
+            Action.MEDIA_PREVIOUS -> return media(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS, "Previous track.")
+            Action.TIME -> return "It's ${java.text.SimpleDateFormat("h:mm a", java.util.Locale.US).format(java.util.Date())}."
             else -> Unit
         }
         val h = hvac() ?: return "The car's climate service is not answering."
@@ -123,6 +128,16 @@ class ClimateActions(private val context: Context) {
     }
 
     /** The climate state now, for Gemini's "status" call and questions like "how hot is it outside". */
+    /** Presses a media key in Android Auto, the same way the steering wheel buttons do. */
+    private fun media(key: Int, done: String): String {
+        val comm = com.andrerinas.openheadunit.App.provide(context).commManager
+        if (comm.connectionState.value !is com.andrerinas.openheadunit.connection.CommManager.ConnectionState.TransportStarted)
+            return "Android Auto is not connected, so I can't control the music."
+        comm.sendKey(key, true, null, "voice")
+        comm.sendKey(key, false, null, "voice")
+        return done
+    }
+
     fun status(h: IBinder? = hvac()): JSONObject = JSONObject().apply {
         if (h == null) { put("error", "climate service not answering"); return@apply }
         val power = get(h, AdayoHvac.ID_POWER) == 1

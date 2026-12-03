@@ -504,7 +504,8 @@ object VoiceAssistant {
     private fun systemText(): String {
         val now = SystemClock.elapsedRealtime()
         val recent = memory.filter { now - it.first < MEMORY_MS }.joinToString("\n") { "- ${it.second}" }
-        return SYSTEM_PROMPT + if (recent.isEmpty()) "" else "\n\nWhat the driver asked in the last few minutes:\n$recent"
+        val now = java.text.SimpleDateFormat("EEEE d MMMM yyyy, h:mm a", java.util.Locale.US).format(java.util.Date())
+        return SYSTEM_PROMPT + "\n\nThe local date and time now: $now." + if (recent.isEmpty()) "" else "\n\nWhat the driver asked in the last few minutes:\n$recent"
     }
 
     // --- Audio focus: the music is turned down while a conversation lasts ---
@@ -631,7 +632,7 @@ object VoiceAssistant {
 
     private const val SYSTEM_PROMPT = """You are BJ, the voice assistant built into a BAIC BJ30E car in Laos, playing the driver's spy handler. Call the driver "Agent R". The driver speaks English with any accent, or Lao.
 Always answer in the language the driver used, in one short spoken sentence: they are driving.
-Use car_control for every climate, seat, steering wheel heat, volume or spy mode request. Call it once per change; for combined requests call it several times.
+Use car_control for every climate, seat, steering wheel heat, volume, music (play, pause, next, previous track in Android Auto) or spy mode request. You cannot pick a particular song, artist or app: for that, tell the driver to ask Google Assistant with the phone button. Answer the time and date from the time given below. Call it once per change; for combined requests call it several times.
 Fan levels are 0 to 8 (0 is off). Temperature is 16 to 32 degrees Celsius, whole degrees only. Airflow modes: face, face and feet, feet, feet and windscreen, windscreen. Power turns the whole climate system on or off; A/C is only the compressor. Seat heat and seat cooling levels are 0 to 3. Volume is the car's media volume.
 For "I'm hot" or "I'm cold", make a sensible change and say what you did. Use get_car_status to answer questions about the climate or the inside or outside temperature, and before relative changes when you need the current value.
 "Activate spy mode" means car_control with action spy_mode.
@@ -644,7 +645,7 @@ You can only do what these functions offer; say so politely if asked for anythin
         JSONArray().put(JSONObject().put("functionDeclarations", JSONArray()
             .put(JSONObject()
                 .put("name", "car_control")
-                .put("description", "Changes the car's climate, seats, steering wheel heat or media volume, or opens the spy mode panel.")
+                .put("description", "Changes the car's climate, seats, steering wheel heat or media volume, controls the music in Android Auto (play, pause, next, previous), or opens the spy mode panel.")
                 .put("parameters", JSONObject()
                     .put("type", "OBJECT")
                     .put("properties", JSONObject()

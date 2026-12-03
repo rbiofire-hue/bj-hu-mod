@@ -1,6 +1,7 @@
 ## What's new in v17 (3 Dec 2026)
 **Added**
 - **BJ is now your handler.** The assistant calls you "Agent R". The wake word stays "Hi BJ".
+- **Music and time by voice.** "Hi BJ, next song", "pause the music", "play music", "previous song", and "what time is it?" (also without internet). To pick a particular song or app, use Google Assistant with the phone button.
 
 **Changed**
 - Nothing in this release.
@@ -64,6 +65,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ### v17 (3 Dec 2026)
 **Added**
 - **BJ is now your handler.** The assistant calls you "Agent R". The wake word stays "Hi BJ".
+- **Music and time by voice.** "Hi BJ, next song", "pause the music", "play music", "previous song", and "what time is it?" (also without internet). To pick a particular song or app, use Google Assistant with the phone button.
 
 **Changed**
 - Nothing in this release.

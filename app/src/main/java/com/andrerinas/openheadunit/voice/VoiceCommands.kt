@@ -13,6 +13,7 @@ enum class Action {
     SEAT_HEAT_DRIVER, SEAT_HEAT_PASSENGER, SEAT_COOL_DRIVER, SEAT_COOL_PASSENGER,
     WHEEL_HEAT_ON, WHEEL_HEAT_OFF,
     VOLUME_SET, VOLUME_UP, VOLUME_DOWN,
+    MEDIA_PLAY, MEDIA_PAUSE, MEDIA_NEXT, MEDIA_PREVIOUS, TIME,
     SPY_MODE, STATUS,
 }
 
@@ -78,6 +79,12 @@ object VoiceCommands {
         add("volume up" to Command(Action.VOLUME_UP))
         add("volume down" to Command(Action.VOLUME_DOWN))
         add("activate spy mode" to Command(Action.SPY_MODE))
+        add("play music" to Command(Action.MEDIA_PLAY))
+        add("pause music" to Command(Action.MEDIA_PAUSE))
+        add("stop music" to Command(Action.MEDIA_PAUSE))
+        add("next song" to Command(Action.MEDIA_NEXT))
+        add("previous song" to Command(Action.MEDIA_PREVIOUS))
+        add("what time is it" to Command(Action.TIME))
         add("spy mode" to Command(Action.SPY_MODE))
     }
 
