@@ -2761,7 +2761,7 @@ class SettingsFragment : Fragment() {
                 nameResId = R.string.voice_control,
                 value = if (com.andrerinas.openheadunit.voice.VoicePrefs(requireContext()).enabled) "On" else "Off",
                 searchKeywords = "voice gemini assistant hi bj wake word climate spy speech",
-                onClick = { _ -> com.andrerinas.openheadunit.voice.VoiceSettingsDialog.show(requireContext()) }
+                onClick = { _ -> com.andrerinas.openheadunit.voice.VoiceSettingsDialog.show(requireContext()) { updateSettingsList() } }
             ))
         }
 

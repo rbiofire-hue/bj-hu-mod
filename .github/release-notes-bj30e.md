@@ -1,17 +1,15 @@
-## What's new in v15 (3 Dec 2026)
+## What's new in v16 (3 Dec 2026)
 **Added**
-- **Voice control, "Hi BJ".** Say "Hi BJ" or "Hello BJ" (or press ★ on the steering wheel) and ask for the fan, A/C, climate power, temperature, air direction, defrost, recirculation, auto, seat heating and cooling, steering wheel heat or the volume. Talk normally in English or Lao: it uses Google's Gemini with your own free API key. The music is turned down while it listens and answers, a small pill at the top of the screen shows Listening / Thinking / Speaking, and you can ask a follow-up straight after without saying "Hi BJ" again.
-- **Choose the assistant's voice** from Gemini's 30 voices, with a Preview button.
-- **Works without internet too:** with the offline pack (a one-time 40 MB download in Settings), "Hi BJ" and a fixed list of English commands ("fan three", "temperature twenty two", "feet and screen", "A C off"...) work with no signal (a chime and the on-screen pill confirm).
-- **"Activate spy mode"** opens the A.E.G.I.S. panel (while parked).
-- Find it in **Settings › Voice control**. It's off until you switch it on.
+- Nothing in this release.
 
 **Changed**
-- The download is a few MB bigger, for the offline speech engine.
-- With voice control on, the ★ button starts and ends a voice conversation instead of its key mapping.
+- Voice control tells Gemini as soon as you stop talking, so it answers sooner, and waits a little longer for its answer on a slow connection.
+- Preview voice shows a message when Gemini doesn't answer, and the log now records what Gemini heard.
 
 **Fixed**
-- Nothing in this release.
+- **Voice control couldn't understand you.** It used a different microphone input from Android Auto, and on the BJ30E that input sounded garbled. It now uses the same microphone as Android Auto (Settings › Microphone Input Source).
+- **Voice control heard nothing on some cars.** After "Listening" the assistant never reacted, because the car's speech microphone gave only silence. The app now notices the silence after a moment and switches to the car's phone-call microphone by itself.
+- Settings showed Voice control as "Off" after you switched it on and pressed Save. It now updates straight away.
 
 
 ---
@@ -64,6 +62,19 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v16 (3 Dec 2026)
+**Added**
+- Nothing in this release.
+
+**Changed**
+- Voice control tells Gemini as soon as you stop talking, so it answers sooner, and waits a little longer for its answer on a slow connection.
+- Preview voice shows a message when Gemini doesn't answer, and the log now records what Gemini heard.
+
+**Fixed**
+- **Voice control couldn't understand you.** It used a different microphone input from Android Auto, and on the BJ30E that input sounded garbled. It now uses the same microphone as Android Auto (Settings › Microphone Input Source).
+- **Voice control heard nothing on some cars.** After "Listening" the assistant never reacted, because the car's speech microphone gave only silence. The app now notices the silence after a moment and switches to the car's phone-call microphone by itself.
+- Settings showed Voice control as "Off" after you switched it on and pressed Save. It now updates straight away.
 
 ### v15 (3 Dec 2026)
 **Added**

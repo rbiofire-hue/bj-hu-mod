@@ -41,7 +41,7 @@ object VoiceAssistant {
     private const val FOLLOW_UP_MS = 5_000L
     private const val MAX_UTTERANCE_MS = 12_000L
     private const val ENERGY_END_MS = 800L
-    private const val GEMINI_TIMEOUT_MS = 5_000L
+    private const val GEMINI_TIMEOUT_MS = 8_000L
     private const val CHIME_SKIP_MS = 400L
     private const val MEMORY_MS = 10 * 60_000L
 
@@ -52,6 +52,7 @@ object VoiceAssistant {
     @Volatile private var micWanted = false
     @Volatile private var yielded = false
     @Volatile private var micOpen = false
+    @Volatile private var micSource = MediaRecorder.AudioSource.MIC
 
     // Everything below is touched on the control thread only.
     private var phase = Phase.WAKE
@@ -75,6 +76,8 @@ object VoiceAssistant {
     private var endAfterReply = false
     private var conversation = 0
     private val pending = ArrayList<ByteArray>()
+    /** The last thing the driver said, saved as voice-last.wav for troubleshooting (adb pull). */
+    private val lastUtterance = java.io.ByteArrayOutputStream()
     private val memory = ArrayList<Pair<Long, String>>()
     private var focus: Any? = null
 
@@ -88,10 +91,16 @@ object VoiceAssistant {
             app = appContext
             if (!::ctl.isInitialized) ctl = Handler(HandlerThread("voice-control").apply { start() }.looper)
             running = true
+            // Same input as Android Auto's mic (BJ30E default: MIC); VOICE_RECOGNITION came out unintelligible on the BJ30E.
+            micSource = when (com.andrerinas.openheadunit.utils.Settings(appContext).micInputSource) {
+                2 -> MediaRecorder.AudioSource.VOICE_RECOGNITION
+                3 -> MediaRecorder.AudioSource.VOICE_COMMUNICATION
+                else -> MediaRecorder.AudioSource.MIC
+            }
         }
         ctl.post { init(appContext) }
         micThread = Thread(::micLoop, "voice-mic").apply { start() }
-        AppLog.i("VoiceAssistant: started")
+        AppLog.i("VoiceAssistant: started (mic source $micSource)")
     }
 
     fun stop() {
@@ -138,6 +147,7 @@ object VoiceAssistant {
     @SuppressLint("MissingPermission")
     private fun micLoop() {
         var record: AudioRecord? = null
+        var silentChunks = 0
         var wasBusy = false
         val audio = app?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         while (running) {
@@ -154,7 +164,7 @@ object VoiceAssistant {
             if (record == null) {
                 record = try {
                     val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-                    AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO,
+                    AudioRecord(micSource, RATE, AudioFormat.CHANNEL_IN_MONO,
                         AudioFormat.ENCODING_PCM_16BIT, maxOf(min, CHUNK_BYTES * 4)).also {
                         if (it.state != AudioRecord.STATE_INITIALIZED) { it.release(); throw IllegalStateException("not initialised") }
                         it.startRecording()
@@ -165,10 +175,22 @@ object VoiceAssistant {
                     continue
                 }
                 micOpen = true
+                silentChunks = 0
             }
             val buf = ByteArray(CHUNK_BYTES)
             val n = record.read(buf, 0, buf.size)
             if (n <= 0) { Thread.sleep(50); continue }
+            // Some BAIC units record pure silence from the plain sources; VOICE_COMMUNICATION works there.
+            if (micSource != MediaRecorder.AudioSource.VOICE_COMMUNICATION) {
+                silentChunks = if (peak(buf) < 8) silentChunks + 1 else -1_000_000
+                if (silentChunks >= 30) {
+                    AppLog.w("VoiceAssistant: microphone gives only silence, switching to the voice call source")
+                    micSource = MediaRecorder.AudioSource.VOICE_COMMUNICATION
+                    record.release()
+                    record = null
+                    continue
+                }
+            }
             ctl.post { onAudio(buf, n) }
         }
         record?.let { r -> runCatching { r.stop() }; r.release() }
@@ -258,6 +280,7 @@ object VoiceAssistant {
         gotResponse = false
         endAfterReply = false
         pending.clear()
+        lastUtterance.reset()
         (cmdRec as? org.vosk.Recognizer)?.reset()
         updateMicWanted()
         VoicePill.show(context, "Listening…")
@@ -279,6 +302,7 @@ object VoiceAssistant {
         val now = SystemClock.uptimeMillis()
         if (now < ignoreUntil) return
         val chunk = if (n == buf.size) buf else buf.copyOf(n)
+        if (lastUtterance.size() < RATE * 2 * 15) lastUtterance.write(chunk, 0, n)
         gemini?.let { g -> if (g.isReady) g.sendAudio(chunk) else if (pending.size < 150) pending.add(chunk) }
 
         if (peak(chunk) > SPEECH_PEAK) { speechSeen = true; lastLoud = now }
@@ -287,6 +311,7 @@ object VoiceAssistant {
         if (r != null) {
             if (r.acceptWaveForm(chunk, n)) {
                 val text = json(r.result, "text")
+                AppLog.i("VoiceAssistant: offline result \"$text\"")
                 if (text.isNotBlank()) { speechSeen = true; if (text != "[unk]") offlineText = text }
                 if (speechSeen) ended = true
             } else if (json(r.partialResult, "partial").isNotBlank()) speechSeen = true
@@ -302,7 +327,8 @@ object VoiceAssistant {
 
     private fun utteranceDone() {
         phase = Phase.REPLY
-        AppLog.i("VoiceAssistant: driver finished; offline heard \"${offlineText ?: ""}\"")
+        saveLastUtterance()
+        AppLog.i("VoiceAssistant: driver finished; offline heard \"${offlineText ?: ""}\", gemini ready=${gemini?.isReady}, offline pack=${cmdRec != null}")
         val g = gemini
         if (g == null) { runOffline(); return }
         VoicePill.show(app ?: return, "Thinking…")
@@ -321,9 +347,27 @@ object VoiceAssistant {
     }
 
     /** 800 ms of digital silence, so the server's own voice detection hears the pause it needs. */
+    private fun saveLastUtterance() {
+        val pcm = lastUtterance.toByteArray()
+        val dir = app?.getExternalFilesDir(null) ?: return
+        Thread {
+            try {
+                java.io.File(dir, "voice-last.wav").outputStream().use { out ->
+                    val h = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                    h.put("RIFF".toByteArray()).putInt(36 + pcm.size).put("WAVEfmt ".toByteArray())
+                        .putInt(16).putShort(1).putShort(1).putInt(RATE).putInt(RATE * 2).putShort(2).putShort(16)
+                        .put("data".toByteArray()).putInt(pcm.size)
+                    out.write(h.array()); out.write(pcm)
+                }
+                AppLog.i("VoiceAssistant: saved ${pcm.size / (RATE * 2.0)} s to voice-last.wav, loudest ${peak(pcm)}")
+            } catch (e: Exception) { AppLog.w("VoiceAssistant: could not save voice-last.wav: ${e.message}") }
+        }.start()
+    }
+
     private fun sendSilenceTail(g: GeminiLive) {
         val silence = ByteArray(1_600)
         repeat(16) { g.sendAudio(silence) }
+        g.endAudio()
     }
 
     private fun runOffline() {
@@ -403,7 +447,7 @@ object VoiceAssistant {
                 session.sendToolResponse(id, name, JSONObject().put("result", result))
             }
 
-            override fun onHeard(text: String) = current { heard = (heard ?: "") + text }
+            override fun onHeard(text: String) = current { heard = (heard ?: "") + text; AppLog.i("GeminiLive: heard \"$text\"") }
 
             override fun onTurnComplete() = current {
                 if (phase != Phase.REPLY) return@current
@@ -575,6 +619,8 @@ object VoiceAssistant {
             override fun onInterrupted() = Unit
             override fun onClosed(error: String?) { player?.stop(); end(error?.let { "Gemini said: $it" }) }
         })
+        // Without this the Preview button stays greyed out forever when Gemini never answers.
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ if (player == null) end("No answer from Gemini after 15 s. Check the key and the model name.") }, 15_000)
         session.connect(p.apiKey, p.model, voice, "You are a voice preview. Only say what you are asked to say.", JSONArray())
     }
 

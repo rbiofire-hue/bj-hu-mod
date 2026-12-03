@@ -74,14 +74,16 @@ class GeminiLive(private val listener: Listener) {
         if (closed) return
         closed = true
         isReady = false
-        if (error != null) AppLog.w("GeminiLive: session ended: $error")
+        AppLog.w("GeminiLive: session ended: ${error ?: "normally"}")
         listener.onClosed(error)
     }
 
     private fun handle(text: String) {
         if (closed) return
         val msg = try { JSONObject(text) } catch (e: Exception) { return }
+        if (!isReady && !msg.has("setupComplete")) AppLog.i("GeminiLive: before setup got ${text.take(300)}")
         if (msg.has("setupComplete")) {
+            AppLog.i("GeminiLive: setup complete")
             isReady = true
             listener.onReady()
         }
@@ -109,6 +111,11 @@ class GeminiLive(private val listener: Listener) {
         if (!isReady) return
         val data = Base64.encodeToString(pcm16k, 0, length, Base64.NO_WRAP)
         socket?.send("{\"realtimeInput\":{\"audio\":{\"data\":\"$data\",\"mimeType\":\"audio/pcm;rate=16000\"}}}")
+    }
+
+    /** Tells the server the driver stopped talking, so it answers now instead of waiting for its own pause detection. */
+    fun endAudio() {
+        if (isReady) socket?.send("{\"realtimeInput\":{\"audioStreamEnd\":true}}")
     }
 
     /** Asks the model to say [text] aloud, e.g. for a voice preview. */
