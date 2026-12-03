@@ -1,15 +1,12 @@
-## What's new in v18 (3 Dec 2026)
+## What's new in v19 (3 Dec 2026)
 **Added**
-- Say "thanks", "that's all", "stop" or "goodbye" to end a conversation, also without internet.
-- **"Dark mode" / "light mode" by voice** for the climate panel and Android Auto together (also offline). "Automatic mode" goes back to following the headlights.
-- **Welcome card.** Each time the car starts, a quiet 3-second card says "Good morning / afternoon / evening, Agent R" with the time and outside temperature, with a soft chime. It works offline and doesn't use Gemini.
+- **Spoken welcome.** When the car starts, BJ greets you out loud. With internet: "Good morning / afternoon / evening, Agent R. Welcome back." in your chosen Gemini voice. Without internet: Edward's recorded "Welcome back, Agent".
 
 **Changed**
-- After a reply, BJ waits for a follow-up at most 3 times in a row, then goes back to sleep.
+- The welcome card and greeting use the agent name saved in the climate panel's Agent profile, instead of always "R".
 
 **Fixed**
-- **BJ kept listening after every reply.** Music or road noise counted as you talking. Follow-ups now need real words.
-
+- Nothing new.
 
 ---
 
@@ -61,6 +58,16 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v19 (3 Dec 2026)
+**Added**
+- **Spoken welcome.** When the car starts, BJ greets you out loud. With internet: "Good morning / afternoon / evening, Agent R. Welcome back." in your chosen Gemini voice. Without internet: Edward's recorded "Welcome back, Agent".
+
+**Changed**
+- The welcome card and greeting use the agent name saved in the climate panel's Agent profile, instead of always "R".
+
+**Fixed**
+- Nothing new.
 
 ### v18 (3 Dec 2026)
 **Added**

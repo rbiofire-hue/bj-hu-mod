@@ -18,7 +18,11 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-/** "Good evening, Agent R": a quiet 3-second card with the time and outside temperature, once each time the car starts. */
+/**
+ * "Good evening, Agent R": a 3-second card with the time and outside temperature, once each time the car starts.
+ * Spoken too: with internet, Gemini greets by the time of day in the chosen voice; without, Edward's recorded "Welcome back, Agent".
+ * The name is the agent name saved in the climate panel's Agent profile (Ambience page).
+ */
 object WelcomeCard {
     private const val SHOW_MS = 3_000L
 
@@ -41,13 +45,14 @@ object WelcomeCard {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val greeting = when { hour < 12 -> "Good morning"; hour < 18 -> "Good afternoon"; else -> "Good evening" }
         val time = SimpleDateFormat("h:mm a", Locale.US).format(Date())
+        val name = app.getSharedPreferences("aegis", Context.MODE_PRIVATE).getString("aegis-name", "")?.trim().orEmpty().ifEmpty { "R" }
         val d = app.resources.displayMetrics.density
         val card = LinearLayout(app).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding((40 * d).toInt(), (24 * d).toInt(), (40 * d).toInt(), (24 * d).toInt())
             background = GradientDrawable().apply { cornerRadius = 28 * d; setColor(0xF21F2125.toInt()) }
-            addView(TextView(app).apply { text = "$greeting, Agent R"; textSize = 30f; setTextColor(0xFFF2EEE8.toInt()) })
+            addView(TextView(app).apply { text = "$greeting, Agent $name"; textSize = 30f; setTextColor(0xFFF2EEE8.toInt()) })
             addView(TextView(app).apply {
                 text = time + (outsideC?.let { " · Outside ${Math.round(it)}°" } ?: "")
                 textSize = 18f
@@ -65,10 +70,40 @@ object WelcomeCard {
         ).apply { gravity = Gravity.CENTER }
         val wm = app.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         try { wm.addView(card, lp) } catch (e: Exception) { AppLog.w("WelcomeCard: ${e.message}"); return }
-        Earcons.play(Earcons.Tone.DONE)
+        speak(app, "$greeting, Agent $name. Welcome back.")
         card.animate().alpha(1f).setDuration(400).start()
         card.postDelayed({
             card.animate().alpha(0f).setDuration(500).withEndAction { runCatching { wm.removeView(card) } }.start()
         }, SHOW_MS)
+    }
+
+    private fun speak(app: Context, line: String) {
+        val p = VoicePrefs(app)
+        val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+        @Suppress("DEPRECATION")
+        val online = cm?.activeNetworkInfo?.isConnected == true
+        if (p.enabled && p.apiKey.isNotEmpty() && online) {
+            VoiceAssistant.preview(app, p.voice, line) { error -> if (error != null) { AppLog.w("WelcomeCard: $error"); playRecorded(app) } }
+        } else playRecorded(app)
+    }
+
+    /** Edward's "Welcome back, Agent", cut from the spy mode greeting (assets/climate/sounds/voice/v01.mp3). */
+    private fun playRecorded(app: Context) {
+        try {
+            val fd = app.assets.openFd("climate/sounds/voice/welcome-back.mp3")
+            android.media.MediaPlayer().apply {
+                if (Build.VERSION.SDK_INT >= 21) setAudioAttributes(android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+                fd.close()
+                setOnCompletionListener { it.release() }
+                prepare()
+                start()
+            }
+        } catch (e: Exception) {
+            AppLog.w("WelcomeCard: recorded greeting failed: ${e.message}")
+            Earcons.play(Earcons.Tone.DONE)
+        }
     }
 }
