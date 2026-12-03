@@ -1,15 +1,13 @@
-## What's new in v16 (3 Dec 2026)
+## What's new in v17 (3 Dec 2026)
 **Added**
-- Nothing in this release.
+- **BJ is now your handler.** The assistant calls you "Agent R". The wake word stays "Hi BJ".
 
 **Changed**
-- Voice control tells Gemini as soon as you stop talking, so it answers sooner, and waits a little longer for its answer on a slow connection.
-- Preview voice shows a message when Gemini doesn't answer, and the log now records what Gemini heard.
+- Nothing in this release.
 
 **Fixed**
-- **Voice control couldn't understand you.** It used a different microphone input from Android Auto, and on the BJ30E that input sounded garbled. It now uses the same microphone as Android Auto (Settings › Microphone Input Source).
-- **Voice control heard nothing on some cars.** After "Listening" the assistant never reacted, because the car's speech microphone gave only silence. The app now notices the silence after a moment and switches to the car's phone-call microphone by itself.
-- Settings showed Voice control as "Off" after you switched it on and pressed Save. It now updates straight away.
+- **Replies were cut off before the end.** The app stopped the speaker while the car was still playing the last half second, and if BJ kept talking after changing a setting, the reopened mic made it interrupt itself.
+- **"Activate spy mode" didn't open the panel.** It now opens the climate panel on the A.E.G.I.S. tab.
 
 
 ---
@@ -62,6 +60,17 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v17 (3 Dec 2026)
+**Added**
+- **BJ is now your handler.** The assistant calls you "Agent R". The wake word stays "Hi BJ".
+
+**Changed**
+- Nothing in this release.
+
+**Fixed**
+- **Replies were cut off before the end.** The app stopped the speaker while the car was still playing the last half second, and if BJ kept talking after changing a setting, the reopened mic made it interrupt itself.
+- **"Activate spy mode" didn't open the panel.** It now opens the climate panel on the A.E.G.I.S. tab.
 
 ### v16 (3 Dec 2026)
 **Added**
