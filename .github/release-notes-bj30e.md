@@ -7,6 +7,7 @@
 - Preview voice shows a message when Gemini doesn't answer, and the log now records what Gemini heard.
 
 **Fixed**
+- **Voice control couldn't understand you.** It used a different microphone input from Android Auto, and on the BJ30E that input sounded garbled. It now uses the same microphone as Android Auto (Settings › Microphone Input Source).
 - **Voice control heard nothing on some cars.** After "Listening" the assistant never reacted, because the car's speech microphone gave only silence. The app now notices the silence after a moment and switches to the car's phone-call microphone by itself.
 - Settings showed Voice control as "Off" after you switched it on and pressed Save. It now updates straight away.
 
@@ -71,6 +72,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 - Preview voice shows a message when Gemini doesn't answer, and the log now records what Gemini heard.
 
 **Fixed**
+- **Voice control couldn't understand you.** It used a different microphone input from Android Auto, and on the BJ30E that input sounded garbled. It now uses the same microphone as Android Auto (Settings › Microphone Input Source).
 - **Voice control heard nothing on some cars.** After "Listening" the assistant never reacted, because the car's speech microphone gave only silence. The app now notices the silence after a moment and switches to the car's phone-call microphone by itself.
 - Settings showed Voice control as "Off" after you switched it on and pressed Save. It now updates straight away.
 

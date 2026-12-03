@@ -52,7 +52,7 @@ object VoiceAssistant {
     @Volatile private var micWanted = false
     @Volatile private var yielded = false
     @Volatile private var micOpen = false
-    @Volatile private var micSource = MediaRecorder.AudioSource.VOICE_RECOGNITION
+    @Volatile private var micSource = MediaRecorder.AudioSource.MIC
 
     // Everything below is touched on the control thread only.
     private var phase = Phase.WAKE
@@ -91,10 +91,16 @@ object VoiceAssistant {
             app = appContext
             if (!::ctl.isInitialized) ctl = Handler(HandlerThread("voice-control").apply { start() }.looper)
             running = true
+            // Same input as Android Auto's mic (BJ30E default: MIC); VOICE_RECOGNITION came out unintelligible on the BJ30E.
+            micSource = when (com.andrerinas.openheadunit.utils.Settings(appContext).micInputSource) {
+                2 -> MediaRecorder.AudioSource.VOICE_RECOGNITION
+                3 -> MediaRecorder.AudioSource.VOICE_COMMUNICATION
+                else -> MediaRecorder.AudioSource.MIC
+            }
         }
         ctl.post { init(appContext) }
         micThread = Thread(::micLoop, "voice-mic").apply { start() }
-        AppLog.i("VoiceAssistant: started")
+        AppLog.i("VoiceAssistant: started (mic source $micSource)")
     }
 
     fun stop() {
@@ -174,8 +180,8 @@ object VoiceAssistant {
             val buf = ByteArray(CHUNK_BYTES)
             val n = record.read(buf, 0, buf.size)
             if (n <= 0) { Thread.sleep(50); continue }
-            // Some BAIC units record pure silence from VOICE_RECOGNITION; VOICE_COMMUNICATION works there.
-            if (micSource == MediaRecorder.AudioSource.VOICE_RECOGNITION) {
+            // Some BAIC units record pure silence from the plain sources; VOICE_COMMUNICATION works there.
+            if (micSource != MediaRecorder.AudioSource.VOICE_COMMUNICATION) {
                 silentChunks = if (peak(buf) < 8) silentChunks + 1 else -1_000_000
                 if (silentChunks >= 30) {
                     AppLog.w("VoiceAssistant: microphone gives only silence, switching to the voice call source")
