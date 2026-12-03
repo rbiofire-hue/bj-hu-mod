@@ -1,0 +1,102 @@
+package com.andrerinas.openheadunit.voice
+
+/**
+ * Everything voice control can do in the car, shared by Gemini (online) and the fixed offline phrases.
+ * [value] is a level, degrees or a volume step where the action takes one.
+ */
+enum class Action {
+    FAN_SET, FAN_UP, FAN_DOWN,
+    AC_ON, AC_OFF, POWER_ON, POWER_OFF, AUTO_ON, AUTO_OFF,
+    TEMP_SET, TEMP_UP, TEMP_DOWN,
+    MODE_FACE, MODE_FACE_FEET, MODE_FEET, MODE_FEET_SCREEN, MODE_SCREEN,
+    DEFROST_ON, DEFROST_OFF, RECIRCULATE, FRESH_AIR,
+    SEAT_HEAT_DRIVER, SEAT_HEAT_PASSENGER, SEAT_COOL_DRIVER, SEAT_COOL_PASSENGER,
+    WHEEL_HEAT_ON, WHEEL_HEAT_OFF,
+    VOLUME_SET, VOLUME_UP, VOLUME_DOWN,
+    SPY_MODE, STATUS,
+}
+
+data class Command(val action: Action, val value: Int? = null)
+
+/**
+ * The offline phrase list. To change what can be said without internet, edit [PHRASES] (and
+ * [WAKE_PHRASES] for the wake word): each line is the words to say and what they do. Words must be
+ * plain lower-case English that the offline speech model knows; numbers are written as words.
+ */
+object VoiceCommands {
+
+    /** "Hi BJ" / "Hello BJ": the speech model spells the letters as these words. */
+    val WAKE_PHRASES = listOf("hi bee jay", "hello bee jay", "hey bee jay", "hi b j", "hello b j", "hey b j")
+
+    private val NUMBERS = listOf(
+        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+        "twenty", "twenty one", "twenty two", "twenty three", "twenty four", "twenty five", "twenty six",
+        "twenty seven", "twenty eight", "twenty nine", "thirty", "thirty one", "thirty two",
+    )
+
+    private fun numberWord(n: Int) = NUMBERS[n]
+
+    val PHRASES: List<Pair<String, Command>> = buildList {
+        add("fan up" to Command(Action.FAN_UP))
+        add("fan down" to Command(Action.FAN_DOWN))
+        add("fan off" to Command(Action.FAN_SET, 0))
+        for (n in 1..8) add("fan ${numberWord(n)}" to Command(Action.FAN_SET, n))
+        add("a c on" to Command(Action.AC_ON))
+        add("a c off" to Command(Action.AC_OFF))
+        add("air conditioning on" to Command(Action.AC_ON))
+        add("air conditioning off" to Command(Action.AC_OFF))
+        add("power on" to Command(Action.POWER_ON))
+        add("power off" to Command(Action.POWER_OFF))
+        add("climate on" to Command(Action.POWER_ON))
+        add("climate off" to Command(Action.POWER_OFF))
+        add("temperature up" to Command(Action.TEMP_UP))
+        add("temperature down" to Command(Action.TEMP_DOWN))
+        add("warmer" to Command(Action.TEMP_UP))
+        add("cooler" to Command(Action.TEMP_DOWN))
+        for (n in 16..32) add("temperature ${numberWord(n)}" to Command(Action.TEMP_SET, n))
+        add("face" to Command(Action.MODE_FACE))
+        add("feet" to Command(Action.MODE_FEET))
+        add("screen" to Command(Action.MODE_SCREEN))
+        add("windscreen" to Command(Action.MODE_SCREEN))
+        add("feet and screen" to Command(Action.MODE_FEET_SCREEN))
+        add("face and feet" to Command(Action.MODE_FACE_FEET))
+        add("defrost" to Command(Action.DEFROST_ON))
+        add("defrost on" to Command(Action.DEFROST_ON))
+        add("defrost off" to Command(Action.DEFROST_OFF))
+        add("recirculate" to Command(Action.RECIRCULATE))
+        add("fresh air" to Command(Action.FRESH_AIR))
+        add("auto" to Command(Action.AUTO_ON))
+        add("auto on" to Command(Action.AUTO_ON))
+        add("auto off" to Command(Action.AUTO_OFF))
+        add("seat heat on" to Command(Action.SEAT_HEAT_DRIVER, 3))
+        add("seat heat off" to Command(Action.SEAT_HEAT_DRIVER, 0))
+        add("seat cooling on" to Command(Action.SEAT_COOL_DRIVER, 3))
+        add("seat cooling off" to Command(Action.SEAT_COOL_DRIVER, 0))
+        add("steering wheel heat on" to Command(Action.WHEEL_HEAT_ON))
+        add("steering wheel heat off" to Command(Action.WHEEL_HEAT_OFF))
+        add("volume up" to Command(Action.VOLUME_UP))
+        add("volume down" to Command(Action.VOLUME_DOWN))
+        add("activate spy mode" to Command(Action.SPY_MODE))
+        add("spy mode" to Command(Action.SPY_MODE))
+    }
+
+    /** What the offline recogniser may hear while waiting for a command; anything else comes out as [unk]. */
+    val commandGrammar: List<String> get() = PHRASES.map { it.first } + "[unk]"
+
+    val wakeGrammar: List<String> get() = WAKE_PHRASES + "[unk]"
+
+    /** The command [heard] names, or null; [heard] is the recogniser's text (lower case, words split by spaces). */
+    fun parse(heard: String): Command? {
+        val text = heard.trim().replace(Regex("\\s+"), " ")
+        if (text.isEmpty()) return null
+        // The longest phrase inside what was heard, so "feet and screen" wins over "feet" and "screen".
+        return PHRASES.filter { (phrase, _) -> " $text ".contains(" $phrase ") }
+            .maxByOrNull { it.first.length }?.second
+    }
+
+    fun isWake(heard: String): Boolean {
+        val text = " " + heard.trim().replace(Regex("\\s+"), " ") + " "
+        return WAKE_PHRASES.any { text.contains(" $it ") }
+    }
+}

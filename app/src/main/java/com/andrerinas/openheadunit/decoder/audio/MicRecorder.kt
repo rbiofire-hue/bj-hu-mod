@@ -186,6 +186,7 @@ class MicRecorder(
         val claim = claimedForeground
         claimedForeground = null
         cleanup("foreground claim") { claim?.release() }
+        com.andrerinas.openheadunit.voice.VoiceAssistant.resumeMic()
     }
 
     private inline fun cleanup(name: String, release: () -> Unit) {
@@ -283,6 +284,8 @@ class MicRecorder(
     fun start(): Int {
         // The poll-side policy may have accepted Open before this lifecycle job ran.
         if (!settings.useHeadUnitMicrophone) return ERROR_DISABLED
+        // Voice control listens for "Hi BJ" on the same microphone; Android Auto comes first.
+        com.andrerinas.openheadunit.voice.VoiceAssistant.yieldMic()
         if (!isAvailable) {
             AppLog.w("MicRecorder: Cannot start, mic not available on this device")
             return ERROR_UNAVAILABLE

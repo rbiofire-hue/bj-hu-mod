@@ -125,8 +125,14 @@ class ClimateStrip private constructor(
         else @Suppress("DEPRECATION") t.speak(text, TextToSpeech.QUEUE_FLUSH, null)
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        shownStrip = java.lang.ref.WeakReference(this)
+    }
+
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
+        if (shownStrip?.get() === this) shownStrip = null
         tts?.shutdown()
         tts = null
         ttsReady = false
@@ -227,6 +233,20 @@ class ClimateStrip private constructor(
     }
 
     companion object {
+        /** The strip attached last (Android Auto's or the home screen's), for voice control. */
+        @Volatile private var shownStrip: java.lang.ref.WeakReference<ClimateStrip>? = null
+
+        /** Opens the panel on its spy mode tab; false when no strip is on screen. Any thread. */
+        fun openSpyMode(): Boolean {
+            val strip = shownStrip?.get() ?: return false
+            // tab and setOpen are the page's own globals (assets/climate/strip.html).
+            val js = "tab=3;if(open){render();arm();}else{setOpen(true);}"
+            strip.main.post {
+                if (Build.VERSION.SDK_INT >= 19) strip.evaluateJavascript(js, null) else strip.loadUrl("javascript:$js")
+            }
+            return true
+        }
+
         /** The mock-up is drawn for a 1920 px wide screen; the strip takes 11.5% of it. */
         private const val DESIGN_WIDTH = 1920f
         private const val WIDTH_SHARE = 0.115f
