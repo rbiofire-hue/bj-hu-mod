@@ -15,7 +15,7 @@ enum class Action {
     VOLUME_SET, VOLUME_UP, VOLUME_DOWN,
     MEDIA_PLAY, MEDIA_PAUSE, MEDIA_NEXT, MEDIA_PREVIOUS, TIME,
     BRIGHTNESS_UP, BRIGHTNESS_DOWN, BRIGHTNESS_SET, AMBIENCE_SET, TIMER,
-    SCENE_HOT, SCENE_COLD, SCENE_DEFOG,
+    SCENE_HOT, SCENE_COLD, SCENE_DEFOG, THEME_SET,
     SPY_MODE, STATUS, END_CONVERSATION,
 }
 
@@ -98,6 +98,11 @@ object VoiceCommands {
         add("i am hot" to Command(Action.SCENE_HOT))
         add("i am cold" to Command(Action.SCENE_COLD))
         add("defog" to Command(Action.SCENE_DEFOG))
+        add("dark mode" to Command(Action.THEME_SET, 2))
+        add("night mode" to Command(Action.THEME_SET, 2))
+        add("light mode" to Command(Action.THEME_SET, 1))
+        add("day mode" to Command(Action.THEME_SET, 1))
+        add("automatic mode" to Command(Action.THEME_SET, 0))
         for (p in listOf("thank you", "thanks", "that is all", "stop", "goodbye", "cancel")) add(p to Command(Action.END_CONVERSATION))
         add("spy mode" to Command(Action.SPY_MODE))
     }
