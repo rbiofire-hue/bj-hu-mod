@@ -239,8 +239,8 @@ class ClimateStrip private constructor(
         /** Opens the panel on its spy mode tab; false when no strip is on screen. Any thread. */
         fun openSpyMode(): Boolean {
             val strip = shownStrip?.get() ?: return false
-            // tab and setOpen are the page's own globals (assets/climate/strip.html).
-            val js = "tab=3;if(open){render();arm();}else{setOpen(true);}"
+            // openSpy is the only global the page offers (made by build-app.py; the rest lives in a closure).
+            val js = "window.openSpy&&openSpy()"
             strip.main.post {
                 if (Build.VERSION.SDK_INT >= 19) strip.evaluateJavascript(js, null) else strip.loadUrl("javascript:$js")
             }

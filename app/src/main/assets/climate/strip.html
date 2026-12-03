@@ -938,6 +938,7 @@ return {place,profile,_debug:()=>({phase,M,targets,sel,G,score,career,P,busy})};
 
 const renderSheet=()=>{renderSheet0();AEGIS.place(tab===3);};
 pull();setInterval(pull,1000);
+window.openSpy=()=>{tab=3;if(open){render();arm();}else setOpen(true);};
 }
 </script>
 </body>
