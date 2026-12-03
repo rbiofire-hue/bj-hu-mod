@@ -26,7 +26,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 /** Settings › Voice control: on/off, wake word, Gemini key and voice (with a preview), and the offline pack. */
 object VoiceSettingsDialog {
 
-    fun show(context: Context) {
+    fun show(context: Context, onSaved: () -> Unit = {}) {
         val prefs = VoicePrefs(context)
         val main = Handler(Looper.getMainLooper())
         val d = context.resources.displayMetrics.density
@@ -130,6 +130,7 @@ object VoiceSettingsDialog {
                     ActivityCompat.requestPermissions(context, arrayOf(Manifest.permission.RECORD_AUDIO), 7301)
                 }
                 if (prefs.enabled) VoiceAssistant.restart(context) else VoiceAssistant.stop()
+                onSaved()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
