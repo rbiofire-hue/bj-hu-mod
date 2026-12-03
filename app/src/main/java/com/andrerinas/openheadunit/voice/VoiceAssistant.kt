@@ -331,7 +331,7 @@ object VoiceAssistant {
         val cmd = offlineText?.let(VoiceCommands::parse)
         if (cmd == null) {
             Earcons.play(Earcons.Tone.ERROR)
-            say("Sorry, I did not catch that.")
+            say("Sorry, I did not catch that.", chime = false)
             return
         }
         val result = actions?.run(cmd) ?: return
@@ -340,7 +340,7 @@ object VoiceAssistant {
         say(result)
     }
 
-    private fun say(text: String) {
+    private fun say(text: String, chime: Boolean = true) {
         val context = app ?: return
         VoicePill.show(context, text)
         val t = tts
@@ -349,6 +349,8 @@ object VoiceAssistant {
             if (Build.VERSION.SDK_INT >= 21) t.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
             else @Suppress("DEPRECATION") t.speak(text, TextToSpeech.QUEUE_FLUSH, hashMapOf(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID to id))
         } else {
+            // This car has no text-to-speech engine: a chime and the pill text say it was done.
+            if (chime) Earcons.play(Earcons.Tone.LISTEN)
             ctl.postDelayed({ afterReply(conversation) }, 1_500)
         }
     }

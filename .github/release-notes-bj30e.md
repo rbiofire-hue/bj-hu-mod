@@ -2,7 +2,7 @@
 **Added**
 - **Voice control, "Hi BJ".** Say "Hi BJ" or "Hello BJ" (or press ★ on the steering wheel) and ask for the fan, A/C, climate power, temperature, air direction, defrost, recirculation, auto, seat heating and cooling, steering wheel heat or the volume. Talk normally in English or Lao: it uses Google's Gemini with your own free API key. The music is turned down while it listens and answers, a small pill at the top of the screen shows Listening / Thinking / Speaking, and you can ask a follow-up straight after without saying "Hi BJ" again.
 - **Choose the assistant's voice** from Gemini's 30 voices, with a Preview button.
-- **Works without internet too:** with the offline pack (a one-time 40 MB download in Settings), "Hi BJ" and a fixed list of English commands ("fan three", "temperature twenty two", "feet and screen", "A C off"...) work with no signal, and the car's own voice confirms.
+- **Works without internet too:** with the offline pack (a one-time 40 MB download in Settings), "Hi BJ" and a fixed list of English commands ("fan three", "temperature twenty two", "feet and screen", "A C off"...) work with no signal (a chime and the on-screen pill confirm).
 - **"Activate spy mode"** opens the A.E.G.I.S. panel (while parked).
 - Find it in **Settings › Voice control**. It's off until you switch it on.
 
@@ -69,7 +69,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 **Added**
 - **Voice control, "Hi BJ".** Say "Hi BJ" or "Hello BJ" (or press ★ on the steering wheel) and ask for the fan, A/C, climate power, temperature, air direction, defrost, recirculation, auto, seat heating and cooling, steering wheel heat or the volume. Talk normally in English or Lao: it uses Google's Gemini with your own free API key. The music is turned down while it listens and answers, a small pill at the top of the screen shows Listening / Thinking / Speaking, and you can ask a follow-up straight after without saying "Hi BJ" again.
 - **Choose the assistant's voice** from Gemini's 30 voices, with a Preview button.
-- **Works without internet too:** with the offline pack (a one-time 40 MB download in Settings), "Hi BJ" and a fixed list of English commands ("fan three", "temperature twenty two", "feet and screen", "A C off"...) work with no signal, and the car's own voice confirms.
+- **Works without internet too:** with the offline pack (a one-time 40 MB download in Settings), "Hi BJ" and a fixed list of English commands ("fan three", "temperature twenty two", "feet and screen", "A C off"...) work with no signal (a chime and the on-screen pill confirm).
 - **"Activate spy mode"** opens the A.E.G.I.S. panel (while parked).
 - Find it in **Settings › Voice control**. It's off until you switch it on.
 
