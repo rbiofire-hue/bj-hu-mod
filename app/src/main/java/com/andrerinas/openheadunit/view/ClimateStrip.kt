@@ -247,6 +247,15 @@ class ClimateStrip private constructor(
             return true
         }
 
+        /** Shows a new ambience colour on the strip on screen at once (others pick it up when they next load). Any thread. */
+        fun applyAmbient(index: Int) {
+            val strip = shownStrip?.get() ?: return
+            strip.main.post {
+                val js = "window.applyAmb&&applyAmb($index)"
+                if (Build.VERSION.SDK_INT >= 19) strip.evaluateJavascript(js, null) else strip.loadUrl("javascript:$js")
+            }
+        }
+
         /** The mock-up is drawn for a 1920 px wide screen; the strip takes 11.5% of it. */
         private const val DESIGN_WIDTH = 1920f
         private const val WIDTH_SHARE = 0.115f

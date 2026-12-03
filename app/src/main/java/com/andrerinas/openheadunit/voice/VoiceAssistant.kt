@@ -504,8 +504,8 @@ object VoiceAssistant {
     private fun systemText(): String {
         val now = SystemClock.elapsedRealtime()
         val recent = memory.filter { now - it.first < MEMORY_MS }.joinToString("\n") { "- ${it.second}" }
-        val now = java.text.SimpleDateFormat("EEEE d MMMM yyyy, h:mm a", java.util.Locale.US).format(java.util.Date())
-        return SYSTEM_PROMPT + "\n\nThe local date and time now: $now." + if (recent.isEmpty()) "" else "\n\nWhat the driver asked in the last few minutes:\n$recent"
+        val clock = java.text.SimpleDateFormat("EEEE d MMMM yyyy, h:mm a", java.util.Locale.US).format(java.util.Date())
+        return SYSTEM_PROMPT + "\n\nThe local date and time now: $clock." + if (recent.isEmpty()) "" else "\n\nWhat the driver asked in the last few minutes:\n$recent"
     }
 
     // --- Audio focus: the music is turned down while a conversation lasts ---
@@ -634,7 +634,7 @@ object VoiceAssistant {
 Always answer in the language the driver used, in one short spoken sentence: they are driving.
 Use car_control for every climate, seat, steering wheel heat, volume, music (play, pause, next, previous track in Android Auto) or spy mode request. You cannot pick a particular song, artist or app: for that, tell the driver to ask Google Assistant with the phone button. Answer the time and date from the time given below. Call it once per change; for combined requests call it several times.
 Fan levels are 0 to 8 (0 is off). Temperature is 16 to 32 degrees Celsius, whole degrees only. Airflow modes: face, face and feet, feet, feet and windscreen, windscreen. Power turns the whole climate system on or off; A/C is only the compressor. Seat heat and seat cooling levels are 0 to 3. Volume is the car's media volume.
-For "I'm hot" or "I'm cold", make a sensible change and say what you did. Use get_car_status to answer questions about the climate or the inside or outside temperature, and before relative changes when you need the current value.
+For "I'm hot", "I'm cold" or "defog", use scene_hot, scene_cold or scene_defog. Screen brightness: brightness_up, brightness_down, brightness_set (0 to 100). Panel colour: ambience_set with value 0 Champagne, 1 Ivory, 2 Glacier (light blue), 3 Amber, 4 Jade (green), 5 Rose, 6 Sapphire (blue), 7 Claret (red), 8 Orange. Timers and reminders: timer with value in minutes (1 to 180). get_car_status also gives the speed and gear. Use get_car_status to answer questions about the climate or the inside or outside temperature, and before relative changes when you need the current value.
 "Activate spy mode" means car_control with action spy_mode.
 After acting, confirm in a few words. If the driver says thanks, bye, that's all, or similar, call end_conversation and say a short goodbye.
 You can only do what these functions offer; say so politely if asked for anything else."""
@@ -650,7 +650,7 @@ You can only do what these functions offer; say so politely if asked for anythin
                     .put("type", "OBJECT")
                     .put("properties", JSONObject()
                         .put("action", JSONObject().put("type", "STRING").put("enum", actions)
-                            .put("description", "fan_set, temp_set and volume_set take value. fan_up/down, temp_up/down and volume_up/down may take value as the step. seat_* take value 0 to 3."))
+                            .put("description", "fan_set, temp_set, volume_set, brightness_set, ambience_set and timer take value. fan_up/down, temp_up/down and volume_up/down may take value as the step. seat_* take value 0 to 3."))
                         .put("value", JSONObject().put("type", "INTEGER").put("description", "Level, degrees Celsius or step, when the action takes one.")))
                     .put("required", JSONArray().put("action"))))
             .put(JSONObject().put("name", "get_car_status")

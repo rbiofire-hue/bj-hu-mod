@@ -2,6 +2,7 @@
 **Added**
 - **BJ is now your handler.** The assistant calls you "Agent R". The wake word stays "Hi BJ".
 - **Music and time by voice.** "Hi BJ, next song", "pause the music", "play music", "previous song", and "what time is it?" (also without internet). To pick a particular song or app, use Google Assistant with the phone button.
+- **More voice commands, all handled in the car:** screen brightness ("brighter", "dim the screen"), panel colour ("make the panel red", offline "color jade"), timers ("remind me in 10 minutes", offline "timer ten minutes"; it chimes and shows a note when time is up), speed and gear, and quick scenes: "I'm hot" (A/C, 18 degrees, fan 5, face), "I'm cold" (26 degrees, fan 3, feet) and "defog" (A/C, fresh air, fan 6, windscreen).
 
 **Changed**
 - Nothing in this release.
@@ -66,6 +67,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 **Added**
 - **BJ is now your handler.** The assistant calls you "Agent R". The wake word stays "Hi BJ".
 - **Music and time by voice.** "Hi BJ, next song", "pause the music", "play music", "previous song", and "what time is it?" (also without internet). To pick a particular song or app, use Google Assistant with the phone button.
+- **More voice commands, all handled in the car:** screen brightness ("brighter", "dim the screen"), panel colour ("make the panel red", offline "color jade"), timers ("remind me in 10 minutes", offline "timer ten minutes"; it chimes and shows a note when time is up), speed and gear, and quick scenes: "I'm hot" (A/C, 18 degrees, fan 5, face), "I'm cold" (26 degrees, fan 3, feet) and "defog" (A/C, fresh air, fan 6, windscreen).
 
 **Changed**
 - Nothing in this release.
