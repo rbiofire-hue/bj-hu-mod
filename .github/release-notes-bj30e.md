@@ -1,6 +1,7 @@
 ## What's new in v18 (3 Dec 2026)
 **Added**
 - Say "thanks", "that's all", "stop" or "goodbye" to end a conversation, also without internet.
+- **Welcome card.** Each time the car starts, a quiet 3-second card says "Good morning / afternoon / evening, Agent R" with the time and outside temperature, with a soft chime. It works offline and doesn't use Gemini.
 
 **Changed**
 - After a reply, BJ waits for a follow-up at most 3 times in a row, then goes back to sleep.
@@ -63,6 +64,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ### v18 (3 Dec 2026)
 **Added**
 - Say "thanks", "that's all", "stop" or "goodbye" to end a conversation, also without internet.
+- **Welcome card.** Each time the car starts, a quiet 3-second card says "Good morning / afternoon / evening, Agent R" with the time and outside temperature, with a soft chime. It works offline and doesn't use Gemini.
 
 **Changed**
 - After a reply, BJ waits for a follow-up at most 3 times in a row, then goes back to sleep.
