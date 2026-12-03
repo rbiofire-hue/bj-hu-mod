@@ -74,14 +74,16 @@ class GeminiLive(private val listener: Listener) {
         if (closed) return
         closed = true
         isReady = false
-        if (error != null) AppLog.w("GeminiLive: session ended: $error")
+        AppLog.w("GeminiLive: session ended: ${error ?: "normally"}")
         listener.onClosed(error)
     }
 
     private fun handle(text: String) {
         if (closed) return
         val msg = try { JSONObject(text) } catch (e: Exception) { return }
+        if (!isReady && !msg.has("setupComplete")) AppLog.i("GeminiLive: before setup got ${text.take(300)}")
         if (msg.has("setupComplete")) {
+            AppLog.i("GeminiLive: setup complete")
             isReady = true
             listener.onReady()
         }

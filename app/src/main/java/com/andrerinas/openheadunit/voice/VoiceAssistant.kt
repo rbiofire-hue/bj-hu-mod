@@ -316,7 +316,7 @@ object VoiceAssistant {
 
     private fun utteranceDone() {
         phase = Phase.REPLY
-        AppLog.i("VoiceAssistant: driver finished; offline heard \"${offlineText ?: ""}\"")
+        AppLog.i("VoiceAssistant: driver finished; offline heard \"${offlineText ?: ""}\", gemini ready=${gemini?.isReady}, offline pack=${cmdRec != null}")
         val g = gemini
         if (g == null) { runOffline(); return }
         VoicePill.show(app ?: return, "Thinking…")
@@ -589,6 +589,8 @@ object VoiceAssistant {
             override fun onInterrupted() = Unit
             override fun onClosed(error: String?) { player?.stop(); end(error?.let { "Gemini said: $it" }) }
         })
+        // Without this the Preview button stays greyed out forever when Gemini never answers.
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ if (player == null) end("No answer from Gemini after 15 s. Check the key and the model name.") }, 15_000)
         session.connect(p.apiKey, p.model, voice, "You are a voice preview. Only say what you are asked to say.", JSONArray())
     }
 
