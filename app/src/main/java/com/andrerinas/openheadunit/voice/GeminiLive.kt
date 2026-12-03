@@ -113,6 +113,11 @@ class GeminiLive(private val listener: Listener) {
         socket?.send("{\"realtimeInput\":{\"audio\":{\"data\":\"$data\",\"mimeType\":\"audio/pcm;rate=16000\"}}}")
     }
 
+    /** Tells the server the driver stopped talking, so it answers now instead of waiting for its own pause detection. */
+    fun endAudio() {
+        if (isReady) socket?.send("{\"realtimeInput\":{\"audioStreamEnd\":true}}")
+    }
+
     /** Asks the model to say [text] aloud, e.g. for a voice preview. */
     fun sendText(text: String) {
         socket?.send(JSONObject().put("realtimeInput", JSONObject().put("text", text)).toString())

@@ -41,7 +41,7 @@ object VoiceAssistant {
     private const val FOLLOW_UP_MS = 5_000L
     private const val MAX_UTTERANCE_MS = 12_000L
     private const val ENERGY_END_MS = 800L
-    private const val GEMINI_TIMEOUT_MS = 5_000L
+    private const val GEMINI_TIMEOUT_MS = 8_000L
     private const val CHIME_SKIP_MS = 400L
     private const val MEMORY_MS = 10 * 60_000L
 
@@ -338,6 +338,7 @@ object VoiceAssistant {
     private fun sendSilenceTail(g: GeminiLive) {
         val silence = ByteArray(1_600)
         repeat(16) { g.sendAudio(silence) }
+        g.endAudio()
     }
 
     private fun runOffline() {
@@ -417,7 +418,7 @@ object VoiceAssistant {
                 session.sendToolResponse(id, name, JSONObject().put("result", result))
             }
 
-            override fun onHeard(text: String) = current { heard = (heard ?: "") + text }
+            override fun onHeard(text: String) = current { heard = (heard ?: "") + text; AppLog.i("GeminiLive: heard \"$text\"") }
 
             override fun onTurnComplete() = current {
                 if (phase != Phase.REPLY) return@current
