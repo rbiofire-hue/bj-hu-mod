@@ -39,6 +39,7 @@ object VoiceAssistant {
     private const val SPEECH_PEAK = 2_500
     private const val FIRST_LISTEN_MS = 7_000L
     private const val FOLLOW_UP_MS = 5_000L
+    private const val MAX_FOLLOW_UPS = 3
     private const val MAX_UTTERANCE_MS = 12_000L
     private const val ENERGY_END_MS = 800L
     private const val GEMINI_TIMEOUT_MS = 8_000L
@@ -66,6 +67,7 @@ object VoiceAssistant {
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var followUp = false
+    private var followUps = 0
     private var listenStart = 0L
     private var ignoreUntil = 0L
     private var speechSeen = false
@@ -271,6 +273,8 @@ object VoiceAssistant {
     private fun beginConversation(isFollowUp: Boolean = false) {
         val context = app ?: return
         val p = prefs ?: return
+        // Never an endless loop of follow-ups, whatever the cabin noise does.
+        if (isFollowUp) { if (++followUps > MAX_FOLLOW_UPS) { endConversation(); return } } else followUps = 0
         phase = Phase.LISTEN
         followUp = isFollowUp
         listenStart = SystemClock.uptimeMillis()
@@ -305,16 +309,18 @@ object VoiceAssistant {
         if (lastUtterance.size() < RATE * 2 * 15) lastUtterance.write(chunk, 0, n)
         gemini?.let { g -> if (g.isReady) g.sendAudio(chunk) else if (pending.size < 150) pending.add(chunk) }
 
-        if (peak(chunk) > SPEECH_PEAK) { speechSeen = true; lastLoud = now }
+        // In a follow-up, loudness alone is not speech: music and road noise would keep it listening forever.
+        if (peak(chunk) > SPEECH_PEAK) { if (!followUp) speechSeen = true; lastLoud = now }
         var ended = false
         val r = cmdRec as? org.vosk.Recognizer
         if (r != null) {
             if (r.acceptWaveForm(chunk, n)) {
                 val text = json(r.result, "text")
                 AppLog.i("VoiceAssistant: offline result \"$text\"")
-                if (text.isNotBlank()) { speechSeen = true; if (text != "[unk]") offlineText = text }
+                val words = text.isNotBlank() && (!followUp || text.replace("[unk]", "").isNotBlank())
+                if (words) { speechSeen = true; if (text != "[unk]") offlineText = text }
                 if (speechSeen) ended = true
-            } else if (json(r.partialResult, "partial").isNotBlank()) speechSeen = true
+            } else json(r.partialResult, "partial").let { if (it.isNotBlank() && (!followUp || it.replace("[unk]", "").isNotBlank())) speechSeen = true }
         } else if (speechSeen && now - lastLoud > ENERGY_END_MS) ended = true
 
         if (!speechSeen && now - listenStart > if (followUp) FOLLOW_UP_MS else FIRST_LISTEN_MS) {
@@ -373,6 +379,7 @@ object VoiceAssistant {
     private fun runOffline() {
         closeGemini()
         val cmd = offlineText?.let(VoiceCommands::parse)
+        if (cmd?.action == Action.END_CONVERSATION) { endConversation(); return }
         if (cmd == null) {
             Earcons.play(Earcons.Tone.ERROR)
             say("Sorry, I did not catch that.", chime = false)
@@ -450,7 +457,11 @@ object VoiceAssistant {
                 session.sendToolResponse(id, name, JSONObject().put("result", result))
             }
 
-            override fun onHeard(text: String) = current { heard = (heard ?: "") + text; AppLog.i("GeminiLive: heard \"$text\"") }
+            override fun onHeard(text: String) = current {
+                heard = (heard ?: "") + text
+                AppLog.i("GeminiLive: heard \"$text\"")
+                if (phase == Phase.LISTEN) { speechSeen = true; lastLoud = SystemClock.uptimeMillis() }
+            }
 
             override fun onTurnComplete() = current {
                 if (phase != Phase.REPLY) return@current
@@ -634,14 +645,14 @@ object VoiceAssistant {
 Always answer in the language the driver used, in one short spoken sentence: they are driving.
 Use car_control for every climate, seat, steering wheel heat, volume, music (play, pause, next, previous track in Android Auto) or spy mode request. You cannot pick a particular song, artist or app: for that, tell the driver to ask Google Assistant with the phone button. Answer the time and date from the time given below. Call it once per change; for combined requests call it several times.
 Fan levels are 0 to 8 (0 is off). Temperature is 16 to 32 degrees Celsius, whole degrees only. Airflow modes: face, face and feet, feet, feet and windscreen, windscreen. Power turns the whole climate system on or off; A/C is only the compressor. Seat heat and seat cooling levels are 0 to 3. Volume is the car's media volume.
-For "I'm hot", "I'm cold" or "defog", use scene_hot, scene_cold or scene_defog. Screen brightness: brightness_up, brightness_down, brightness_set (0 to 100). Panel colour: ambience_set with value 0 Champagne, 1 Ivory, 2 Glacier (light blue), 3 Amber, 4 Jade (green), 5 Rose, 6 Sapphire (blue), 7 Claret (red), 8 Orange. Timers and reminders: timer with value in minutes (1 to 180). get_car_status also gives the speed and gear. Use get_car_status to answer questions about the climate or the inside or outside temperature, and before relative changes when you need the current value.
+For "I'm hot", "I'm cold" or "defog", use scene_hot, scene_cold or scene_defog. Screen brightness: brightness_up, brightness_down, brightness_set (0 to 100). Panel colour: ambience_set with value 0 Champagne, 1 Ivory, 2 Glacier (light blue), 3 Amber, 4 Jade (green), 5 Rose, 6 Sapphire (blue), 7 Claret (red), 8 Orange. Timers and reminders: timer with value in minutes (1 to 180). Dark or light mode (climate panel and Android Auto together): theme_set with value 0 automatic (follows the headlights), 1 light, 2 dark. get_car_status also gives the speed and gear. Use get_car_status to answer questions about the climate or the inside or outside temperature, and before relative changes when you need the current value.
 "Activate spy mode" means car_control with action spy_mode.
 After acting, confirm in a few words. If the driver says thanks, bye, that's all, or similar, call end_conversation and say a short goodbye.
 You can only do what these functions offer; say so politely if asked for anything else."""
 
     private val TOOLS: JSONArray by lazy {
         val actions = JSONArray()
-        Action.values().filter { it != Action.STATUS }.forEach { actions.put(it.name.lowercase(Locale.US)) }
+        Action.values().filter { it != Action.STATUS && it != Action.END_CONVERSATION }.forEach { actions.put(it.name.lowercase(Locale.US)) }
         JSONArray().put(JSONObject().put("functionDeclarations", JSONArray()
             .put(JSONObject()
                 .put("name", "car_control")
@@ -650,7 +661,7 @@ You can only do what these functions offer; say so politely if asked for anythin
                     .put("type", "OBJECT")
                     .put("properties", JSONObject()
                         .put("action", JSONObject().put("type", "STRING").put("enum", actions)
-                            .put("description", "fan_set, temp_set, volume_set, brightness_set, ambience_set and timer take value. fan_up/down, temp_up/down and volume_up/down may take value as the step. seat_* take value 0 to 3."))
+                            .put("description", "fan_set, temp_set, volume_set, brightness_set, ambience_set, theme_set and timer take value. fan_up/down, temp_up/down and volume_up/down may take value as the step. seat_* take value 0 to 3."))
                         .put("value", JSONObject().put("type", "INTEGER").put("description", "Level, degrees Celsius or step, when the action takes one.")))
                     .put("required", JSONArray().put("action"))))
             .put(JSONObject().put("name", "get_car_status")

@@ -1,15 +1,14 @@
-## What's new in v17 (3 Dec 2026)
+## What's new in v18 (3 Dec 2026)
 **Added**
-- **BJ is now your handler.** The assistant calls you "Agent R". The wake word stays "Hi BJ".
-- **Music and time by voice.** "Hi BJ, next song", "pause the music", "play music", "previous song", and "what time is it?" (also without internet). To pick a particular song or app, use Google Assistant with the phone button.
-- **More voice commands, all handled in the car:** screen brightness ("brighter", "dim the screen"), panel colour ("make the panel red", offline "color jade"), timers ("remind me in 10 minutes", offline "timer ten minutes"; it chimes and shows a note when time is up), speed and gear, and quick scenes: "I'm hot" (A/C, 18 degrees, fan 5, face), "I'm cold" (26 degrees, fan 3, feet) and "defog" (A/C, fresh air, fan 6, windscreen).
+- Say "thanks", "that's all", "stop" or "goodbye" to end a conversation, also without internet.
+- **"Dark mode" / "light mode" by voice** for the climate panel and Android Auto together (also offline). "Automatic mode" goes back to following the headlights.
+- **Welcome card.** Each time the car starts, a quiet 3-second card says "Good morning / afternoon / evening, Agent R" with the time and outside temperature, with a soft chime. It works offline and doesn't use Gemini.
 
 **Changed**
-- Nothing in this release.
+- After a reply, BJ waits for a follow-up at most 3 times in a row, then goes back to sleep.
 
 **Fixed**
-- **Replies were cut off before the end.** The app stopped the speaker while the car was still playing the last half second, and if BJ kept talking after changing a setting, the reopened mic made it interrupt itself.
-- **"Activate spy mode" didn't open the panel.** It now opens the climate panel on the A.E.G.I.S. tab.
+- **BJ kept listening after every reply.** Music or road noise counted as you talking. Follow-ups now need real words.
 
 
 ---
@@ -62,6 +61,18 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v18 (3 Dec 2026)
+**Added**
+- Say "thanks", "that's all", "stop" or "goodbye" to end a conversation, also without internet.
+- **"Dark mode" / "light mode" by voice** for the climate panel and Android Auto together (also offline). "Automatic mode" goes back to following the headlights.
+- **Welcome card.** Each time the car starts, a quiet 3-second card says "Good morning / afternoon / evening, Agent R" with the time and outside temperature, with a soft chime. It works offline and doesn't use Gemini.
+
+**Changed**
+- After a reply, BJ waits for a follow-up at most 3 times in a row, then goes back to sleep.
+
+**Fixed**
+- **BJ kept listening after every reply.** Music or road noise counted as you talking. Follow-ups now need real words.
 
 ### v17 (3 Dec 2026)
 **Added**

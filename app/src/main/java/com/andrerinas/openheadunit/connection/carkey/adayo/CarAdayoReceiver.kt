@@ -87,6 +87,7 @@ class CarAdayoReceiver : CarKeyReceiver {
             this.context = app
             AppLog.i("CarAdayoReceiver: binding to the Adayo car service for wheel keys")
             VoiceAssistant.start(app)
+            com.andrerinas.openheadunit.voice.WelcomeCard.showOncePerBoot(app)
         } else {
             runCatching { app.unbindService(connection) }
             AppLog.w("CarAdayoReceiver: Adayo car service not found")

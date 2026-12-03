@@ -34,6 +34,17 @@ class ClimateActions(private val context: Context) {
             Action.BRIGHTNESS_UP, Action.BRIGHTNESS_DOWN, Action.BRIGHTNESS_SET -> return brightness(cmd)
             Action.AMBIENCE_SET -> return ambience(cmd.value ?: 0)
             Action.TIMER -> return timer(cmd.value ?: 5)
+            Action.THEME_SET -> {
+                // The strip re-reads this every second (ClimateStrip.state "night"), so no page hook is needed.
+                val t = (cmd.value ?: 2).coerceIn(0, 2)
+                val settings = com.andrerinas.openheadunit.App.provide(context).settings
+                settings.adayoClimateTheme = t
+                // Android Auto too; automatic is the BJ30E default, Car Headlight Signal.
+                settings.nightMode = listOf(com.andrerinas.openheadunit.utils.Settings.NightMode.CAR_SIGNAL,
+                    com.andrerinas.openheadunit.utils.Settings.NightMode.DAY, com.andrerinas.openheadunit.utils.Settings.NightMode.NIGHT)[t]
+                context.sendBroadcast(android.content.Intent(CarSignal.ACTION_CHANGED).setPackage(context.packageName)) // NightModeManager re-checks now
+                return listOf("Automatic: dark when the headlights are on.", "Light mode.", "Dark mode.")[t]
+            }
             Action.SCENE_HOT -> return scene(listOf(Command(Action.POWER_ON), Command(Action.AC_ON), Command(Action.TEMP_SET, 18),
                 Command(Action.FAN_SET, 5), Command(Action.MODE_FACE)), "Cooling down: A/C on, 18 degrees, fan 5, air to the face.")
             Action.SCENE_COLD -> return scene(listOf(Command(Action.POWER_ON), Command(Action.AC_OFF), Command(Action.TEMP_SET, 26),
