@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioManager
 import android.os.IBinder
 import com.andrerinas.openheadunit.connection.carkey.adayo.AdayoHvac
+import com.andrerinas.openheadunit.input.AdayoKey
 import com.andrerinas.openheadunit.utils.CarSignal
 import com.andrerinas.openheadunit.view.ClimateStrip
 import org.json.JSONObject
@@ -26,6 +27,20 @@ class ClimateActions(private val context: Context) {
         when (cmd.action) {
             Action.VOLUME_SET, Action.VOLUME_UP, Action.VOLUME_DOWN -> return volume(cmd)
             Action.SPY_MODE -> return spyMode()
+            Action.MEDIA_PLAY -> return media(android.view.KeyEvent.KEYCODE_MEDIA_PLAY, "Playing.")
+            Action.MEDIA_PAUSE -> return media(android.view.KeyEvent.KEYCODE_MEDIA_PAUSE, "Paused.")
+            Action.MEDIA_NEXT -> return media(android.view.KeyEvent.KEYCODE_MEDIA_NEXT, "Next track.")
+            Action.MEDIA_PREVIOUS -> return media(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS, "Previous track.")
+            Action.BRIGHTNESS_UP, Action.BRIGHTNESS_DOWN, Action.BRIGHTNESS_SET -> return brightness(cmd)
+            Action.AMBIENCE_SET -> return ambience(cmd.value ?: 0)
+            Action.TIMER -> return timer(cmd.value ?: 5)
+            Action.SCENE_HOT -> return scene(listOf(Command(Action.POWER_ON), Command(Action.AC_ON), Command(Action.TEMP_SET, 18),
+                Command(Action.FAN_SET, 5), Command(Action.MODE_FACE)), "Cooling down: A/C on, 18 degrees, fan 5, air to the face.")
+            Action.SCENE_COLD -> return scene(listOf(Command(Action.POWER_ON), Command(Action.AC_OFF), Command(Action.TEMP_SET, 26),
+                Command(Action.FAN_SET, 3), Command(Action.MODE_FEET)), "Warming up: 26 degrees, fan 3, air to the feet.")
+            Action.SCENE_DEFOG -> return scene(listOf(Command(Action.POWER_ON), Command(Action.AC_ON), Command(Action.FRESH_AIR),
+                Command(Action.FAN_SET, 6), Command(Action.MODE_SCREEN)), "Defogging: A/C on, fresh air, fan 6, air to the windscreen.")
+            Action.TIME -> return "It's ${java.text.SimpleDateFormat("h:mm a", java.util.Locale.US).format(java.util.Date())}."
             else -> Unit
         }
         val h = hvac() ?: return "The car's climate service is not answering."
@@ -123,6 +138,78 @@ class ClimateActions(private val context: Context) {
     }
 
     /** The climate state now, for Gemini's "status" call and questions like "how hot is it outside". */
+    private fun scene(steps: List<Command>, done: String): String {
+        if (hvac() == null) return "The car's climate service is not answering."
+        steps.forEach { run(it) }
+        return done
+    }
+
+    // The car's backlight runs 0..100 (carmanager ICarService), the same service the strip's brightness slider uses.
+    private var car: IBinder? = null
+    private val carConnection = object : android.content.ServiceConnection {
+        override fun onServiceConnected(name: android.content.ComponentName?, service: IBinder?) { car = service }
+        override fun onServiceDisconnected(name: android.content.ComponentName?) { car = null }
+    }
+    init {
+        runCatching {
+            context.applicationContext.bindService(android.content.Intent(AdayoKey.SERVICE_ACTION).setPackage(AdayoKey.CARMANAGER_PACKAGE),
+                carConnection, Context.BIND_AUTO_CREATE)
+        }
+    }
+
+    private fun carCall(code: Int, arg: Int? = null): Int? {
+        val binder = car?.takeIf { it.isBinderAlive } ?: return null
+        val data = android.os.Parcel.obtain()
+        val reply = android.os.Parcel.obtain()
+        return try {
+            data.writeInterfaceToken(AdayoKey.SERVICE_DESCRIPTOR)
+            arg?.let(data::writeInt)
+            binder.transact(code, data, reply, 0)
+            reply.readException()
+            if (reply.dataAvail() >= 4) reply.readInt() else 0
+        } catch (e: Exception) { null } finally { reply.recycle(); data.recycle() }
+    }
+
+    private fun brightness(cmd: Command): String {
+        val now = carCall(AdayoKey.TX_GET_BACKLIGHT_LEVEL) ?: return "The car's screen brightness is not reachable."
+        val target = when (cmd.action) {
+            Action.BRIGHTNESS_UP -> now + (cmd.value ?: 20)
+            Action.BRIGHTNESS_DOWN -> now - (cmd.value ?: 20)
+            else -> cmd.value ?: 50
+        }.coerceIn(0, 100)
+        carCall(AdayoKey.TX_SET_BACKLIGHT_LEVEL, target) ?: return "The car's screen brightness is not reachable."
+        return "Screen brightness $target percent."
+    }
+
+    private fun ambience(i: Int): String {
+        val index = i.coerceIn(0, VoiceCommands.AMBIENCE.size - 1)
+        com.andrerinas.openheadunit.App.provide(context).settings.adayoClimateAmbient = index
+        ClimateStrip.applyAmbient(index)
+        return "Panel colour ${VoiceCommands.AMBIENCE[index]}."
+    }
+
+    private fun timer(minutes: Int): String {
+        val m = minutes.coerceIn(1, 180)
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        main.postDelayed({
+            Earcons.play(Earcons.Tone.LISTEN)
+            main.postDelayed({ Earcons.play(Earcons.Tone.LISTEN) }, 600)
+            VoicePill.show(context, "⏰ Your $m minute${if (m == 1) "" else "s"} are up")
+            main.postDelayed({ VoicePill.show(context, null) }, 10_000)
+        }, m * 60_000L)
+        return "Timer set for $m minute${if (m == 1) "" else "s"}."
+    }
+
+    /** Presses a media key in Android Auto, the same way the steering wheel buttons do. */
+    private fun media(key: Int, done: String): String {
+        val comm = com.andrerinas.openheadunit.App.provide(context).commManager
+        if (comm.connectionState.value !is com.andrerinas.openheadunit.connection.CommManager.ConnectionState.TransportStarted)
+            return "Android Auto is not connected, so I can't control the music."
+        comm.sendKey(key, true, null, "voice")
+        comm.sendKey(key, false, null, "voice")
+        return done
+    }
+
     fun status(h: IBinder? = hvac()): JSONObject = JSONObject().apply {
         if (h == null) { put("error", "climate service not answering"); return@apply }
         val power = get(h, AdayoHvac.ID_POWER) == 1
@@ -146,6 +233,9 @@ class ClimateActions(private val context: Context) {
         put("media_volume", audio.getStreamVolume(AudioManager.STREAM_MUSIC))
         put("media_volume_max", audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC))
         put("parked", CarSignal.gear == GEAR_PARK)
+        CarSignal.speedKmh?.let { put("speed_kmh", it) }
+        CarSignal.gear?.let { g -> put("gear", mapOf(8 to "R", 9 to "P", 10 to "N", 11 to "D")[g] ?: "unknown") }
+        put("screen_brightness_0_to_100", carCall(AdayoKey.TX_GET_BACKLIGHT_LEVEL) ?: -1)
     }
 
     private companion object {

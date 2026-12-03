@@ -13,6 +13,9 @@ enum class Action {
     SEAT_HEAT_DRIVER, SEAT_HEAT_PASSENGER, SEAT_COOL_DRIVER, SEAT_COOL_PASSENGER,
     WHEEL_HEAT_ON, WHEEL_HEAT_OFF,
     VOLUME_SET, VOLUME_UP, VOLUME_DOWN,
+    MEDIA_PLAY, MEDIA_PAUSE, MEDIA_NEXT, MEDIA_PREVIOUS, TIME,
+    BRIGHTNESS_UP, BRIGHTNESS_DOWN, BRIGHTNESS_SET, AMBIENCE_SET, TIMER,
+    SCENE_HOT, SCENE_COLD, SCENE_DEFOG,
     SPY_MODE, STATUS,
 }
 
@@ -36,6 +39,9 @@ object VoiceCommands {
     )
 
     private fun numberWord(n: Int) = NUMBERS[n]
+
+    /** The panel's ambience colours, in the order of the strip's AMB list (assets/climate/strip.html). */
+    val AMBIENCE = listOf("champagne", "ivory", "glacier", "amber", "jade", "rose", "sapphire", "claret", "orange")
 
     val PHRASES: List<Pair<String, Command>> = buildList {
         add("fan up" to Command(Action.FAN_UP))
@@ -78,6 +84,20 @@ object VoiceCommands {
         add("volume up" to Command(Action.VOLUME_UP))
         add("volume down" to Command(Action.VOLUME_DOWN))
         add("activate spy mode" to Command(Action.SPY_MODE))
+        add("play music" to Command(Action.MEDIA_PLAY))
+        add("pause music" to Command(Action.MEDIA_PAUSE))
+        add("stop music" to Command(Action.MEDIA_PAUSE))
+        add("next song" to Command(Action.MEDIA_NEXT))
+        add("previous song" to Command(Action.MEDIA_PREVIOUS))
+        add("what time is it" to Command(Action.TIME))
+        add("brighter" to Command(Action.BRIGHTNESS_UP))
+        add("dim the screen" to Command(Action.BRIGHTNESS_DOWN))
+        add("darker" to Command(Action.BRIGHTNESS_DOWN))
+        for ((i, name) in AMBIENCE.withIndex()) add("color $name" to Command(Action.AMBIENCE_SET, i))
+        for (n in listOf(1, 2, 3, 5, 10, 15, 20, 30)) add("timer ${numberWord(n)} minute${if (n == 1) "" else "s"}" to Command(Action.TIMER, n))
+        add("i am hot" to Command(Action.SCENE_HOT))
+        add("i am cold" to Command(Action.SCENE_COLD))
+        add("defog" to Command(Action.SCENE_DEFOG))
         add("spy mode" to Command(Action.SPY_MODE))
     }
 
