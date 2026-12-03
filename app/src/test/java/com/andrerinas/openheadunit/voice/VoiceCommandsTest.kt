@@ -32,6 +32,8 @@ class VoiceCommandsTest {
         assertTrue(VoiceCommands.isWake("hello bee jay"))
         assertTrue(VoiceCommands.isWake("[unk] hi bee jay"))
         assertFalse(VoiceCommands.isWake("bee jay"))
+        assertTrue(VoiceCommands.isWake("hey agent are"))
+        assertFalse(VoiceCommands.isWake("agent"))
     }
 
     @Test fun everyPhraseParsesToItself() {
