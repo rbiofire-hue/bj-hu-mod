@@ -615,7 +615,7 @@ object VoiceAssistant {
     }
 
     /** Plays a short sample of [voice], for the voice picker. [done] gets an error message, or null. */
-    fun preview(context: Context, voice: String, done: (String?) -> Unit) {
+    fun preview(context: Context, voice: String, line: String? = null, done: (String?) -> Unit) {
         val p = VoicePrefs(context)
         if (p.apiKey.isEmpty()) { done("Enter your Gemini API key first."); return }
         var player: Player? = null
@@ -628,7 +628,7 @@ object VoiceAssistant {
             done(error)
         }
         session = GeminiLive(object : GeminiLive.Listener {
-            override fun onReady() = session.sendText("Say exactly this, in a friendly tone: Hello Agent R, this is BJ, your handler, speaking with the $voice voice. Say Hi BJ when you need me.")
+            override fun onReady() = session.sendText("Say exactly this, in a friendly tone: " + (line ?: "Hello Agent R, this is BJ, your handler, speaking with the $voice voice. Say Hi BJ when you need me."))
             override fun onAudio(pcm24k: ByteArray) { (player ?: Player().also { player = it }).write(pcm24k) }
             override fun onToolCall(id: String, name: String, args: JSONObject) = Unit
             override fun onHeard(text: String) = Unit
