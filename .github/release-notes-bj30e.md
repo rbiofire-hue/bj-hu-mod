@@ -1,7 +1,7 @@
 ## What's new in v18 (3 Dec 2026)
 **Added**
 - Say "thanks", "that's all", "stop" or "goodbye" to end a conversation, also without internet.
-- **"Dark mode" / "light mode" by voice** for the climate panel (also offline). "Automatic mode" goes back to following the headlights.
+- **"Dark mode" / "light mode" by voice** for the climate panel and Android Auto together (also offline). "Automatic mode" goes back to following the headlights.
 - **Welcome card.** Each time the car starts, a quiet 3-second card says "Good morning / afternoon / evening, Agent R" with the time and outside temperature, with a soft chime. It works offline and doesn't use Gemini.
 
 **Changed**
@@ -65,7 +65,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ### v18 (3 Dec 2026)
 **Added**
 - Say "thanks", "that's all", "stop" or "goodbye" to end a conversation, also without internet.
-- **"Dark mode" / "light mode" by voice** for the climate panel (also offline). "Automatic mode" goes back to following the headlights.
+- **"Dark mode" / "light mode" by voice** for the climate panel and Android Auto together (also offline). "Automatic mode" goes back to following the headlights.
 - **Welcome card.** Each time the car starts, a quiet 3-second card says "Good morning / afternoon / evening, Agent R" with the time and outside temperature, with a soft chime. It works offline and doesn't use Gemini.
 
 **Changed**
