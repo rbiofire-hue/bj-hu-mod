@@ -113,9 +113,8 @@ class ClimateActions(private val context: Context) {
     private fun setTemp(h: IBinder, c: Int): String {
         val t = c.coerceIn(AdayoHvac.TEMP_MIN, AdayoHvac.TEMP_MAX)
         if (get(h, AdayoHvac.ID_POWER) != 1) AdayoHvac.send(h, AdayoHvac.REQ_POWER, 1)
-        // Both sides, as the strip does with sync on.
-        AdayoHvac.send(h, AdayoHvac.REQ_TEMP_DRIVER, t)
-        AdayoHvac.send(h, AdayoHvac.REQ_TEMP_PASSENGER, t)
+        // Both sides in one command, as the strip does with sync on.
+        AdayoHvac.send(h, AdayoHvac.REQ_TEMP_DRIVER, t or AdayoHvac.TEMP_BOTH_SIDES)
         val note = if (t != c) " That is the car's limit." else ""
         return "Temperature $t degrees.$note"
     }

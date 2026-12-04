@@ -65,7 +65,7 @@ object AdayoClimateTestDialog {
             override fun run() {
                 status.text = ROWS.joinToString("\n") { (name, id) -> String.format(Locale.ROOT, "%-17s %s", name, AdayoHvac.get(hvac, id) ?: "?") } +
                     // Raw body values; open one window at a time to see which number belongs to it.
-                    "\nWindows? " + AdayoHvac.CARSET_WINDOW_GUESS.joinToString(" ") { id -> "$id:${carset?.let { AdayoHvac.getCarset(it, id) } ?: "?"}" }
+                    "\n" + AdayoHvac.CARSET_STATUS.joinToString("\n") { (name, id) -> String.format(Locale.ROOT, "%-17s %s", name, carset?.let { AdayoHvac.getCarset(it, id) } ?: "?") }
                 main.postDelayed(this, 1000)
             }
         }
@@ -98,10 +98,18 @@ object AdayoClimateTestDialog {
         button("Pass. cool 1 B") { AdayoHvac.send(it, REQ_SEAT_FR_COMBINED, 0x100 or AdayoHvac.seatValue(1)) }
         button("Pass. cool off B") { AdayoHvac.send(it, REQ_SEAT_FR_COMBINED, 0x100 or AdayoHvac.seatValue(0)) }
 
+        // Body: the value each request wants is unknown, so a few likely ones (0 is "no request" in the car's frame).
+        fun carsetButton(label: String, req: Int, value: Int) = button(label) { carset?.let { c -> AdayoHvac.sendCarset(c, req, value) } }
+        for (v in listOf(1, 2, 50, 100)) carsetButton("Win FL $v", AdayoHvac.CARSET_WIN_FRONT_LEFT, v)
+        carsetButton("All win 1", AdayoHvac.CARSET_WIN_ALL, AdayoHvac.CARSET_WIN_ALL_FLAG or 1)
+        carsetButton("All win 2", AdayoHvac.CARSET_WIN_ALL, AdayoHvac.CARSET_WIN_ALL_FLAG or 2)
+        for (v in 1..3) carsetButton("Sunroof $v", AdayoHvac.CARSET_SUNROOF, v)
+        carsetButton("Trunk open", AdayoHvac.CARSET_TRUNK_OPEN, 1)
+
         refresh.run()
         MaterialAlertDialogBuilder(context, R.style.DarkAlertDialog)
             .setTitle(R.string.adayo_climate_test)
-            .setView(root)
+            .setView(android.widget.ScrollView(context).apply { addView(root) })
             .setPositiveButton(android.R.string.ok, null)
             .setOnDismissListener { main.removeCallbacks(refresh) }
             .show()

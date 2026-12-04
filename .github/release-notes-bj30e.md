@@ -1,9 +1,9 @@
 ## What's new in v25 (4 Dec 2026)
 **Added**
-- Nothing new.
+- **Body test buttons.** The Climate test now shows the window and sunroof positions and has buttons to try moving the windows, the sunroof and opening the trunk (park first), to find the car's codes.
 
 **Changed**
-- Nothing new.
+- With Sync on, both temperature sides are now set in a single command, the car's own way.
 
 **Fixed**
 - **Climate commands got lost.** When voice (or the panel with Sync on) changed several things at once, the commands went out 1 ms apart and the car dropped some, for example the second side's temperature or the air direction. They now go out 0.2 s apart.
@@ -62,10 +62,10 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 
 ### v25 (4 Dec 2026)
 **Added**
-- Nothing new.
+- **Body test buttons.** The Climate test now shows the window and sunroof positions and has buttons to try moving the windows, the sunroof and opening the trunk (park first), to find the car's codes.
 
 **Changed**
-- Nothing new.
+- With Sync on, both temperature sides are now set in a single command, the car's own way.
 
 **Fixed**
 - **Climate commands got lost.** When voice (or the panel with Sync on) changed several things at once, the commands went out 1 ms apart and the car dropped some, for example the second side's temperature or the air direction. They now go out 0.2 s apart.
