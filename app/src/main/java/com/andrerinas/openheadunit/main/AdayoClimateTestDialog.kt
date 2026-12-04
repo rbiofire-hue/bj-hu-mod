@@ -26,14 +26,16 @@ object AdayoClimateTestDialog {
         "A/C" to AdayoHvac.ID_AC,
         "AUTO" to AdayoHvac.ID_AUTO,
         "Fan" to AdayoHvac.ID_FAN,
-        "Temp left" to AdayoHvac.ID_TEMP_LEFT,
-        "Temp right" to AdayoHvac.ID_TEMP_RIGHT,
+        "Temp driver" to AdayoHvac.ID_TEMP_DRIVER,
+        "Temp passenger" to AdayoHvac.ID_TEMP_PASSENGER,
         "Recirc" to AdayoHvac.ID_RECIRC,
         "Air direction" to AdayoHvac.ID_DISTRIBUTION,
         "Sync" to AdayoHvac.ID_SYNC,
         "MAX" to AdayoHvac.ID_MAX,
         "Driver seat heat" to AdayoHvac.ID_SEAT_HEAT_LEFT,
         "Driver seat cool" to AdayoHvac.ID_SEAT_COOL_LEFT,
+        "Pass. seat heat" to AdayoHvac.ID_SEAT_HEAT_RIGHT,
+        "Pass. seat cool" to AdayoHvac.ID_SEAT_COOL_RIGHT,
         "Inside" to AdayoHvac.ID_INSIDE,
         "Outside" to AdayoHvac.ID_OUTSIDE,
     )
@@ -78,12 +80,23 @@ object AdayoClimateTestDialog {
         button("A/C off") { AdayoHvac.send(it, AdayoHvac.REQ_AC, AdayoHvac.switchValue(false)) }
         button("Fan −") { step(it, AdayoHvac.ID_FAN, AdayoHvac.REQ_FAN, up = false) }
         button("Fan +") { step(it, AdayoHvac.ID_FAN, AdayoHvac.REQ_FAN, up = true) }
-        button("Temp −") { step(it, AdayoHvac.ID_TEMP_LEFT, AdayoHvac.REQ_TEMP_LEFT, up = false) }
-        button("Temp +") { step(it, AdayoHvac.ID_TEMP_LEFT, AdayoHvac.REQ_TEMP_LEFT, up = true) }
+        button("Driver temp −") { step(it, AdayoHvac.ID_TEMP_DRIVER, AdayoHvac.REQ_TEMP_DRIVER, up = false) }
+        button("Driver temp +") { step(it, AdayoHvac.ID_TEMP_DRIVER, AdayoHvac.REQ_TEMP_DRIVER, up = true) }
+        button("Pass. temp −") { step(it, AdayoHvac.ID_TEMP_PASSENGER, AdayoHvac.REQ_TEMP_PASSENGER, up = false) }
+        button("Pass. temp +") { step(it, AdayoHvac.ID_TEMP_PASSENGER, AdayoHvac.REQ_TEMP_PASSENGER, up = true) }
+        button("Sync on") { AdayoHvac.send(it, AdayoHvac.REQ_SYNC, AdayoHvac.switchValue(true)) }
+        button("Sync off") { AdayoHvac.send(it, AdayoHvac.REQ_SYNC, AdayoHvac.switchValue(false)) }
+        // The car's panel sends 115 with 1..5; which value is which direction is what this checks.
+        for (v in 1..5) button("Air $v") { AdayoHvac.send(it, AdayoHvac.REQ_DISTRIBUTION, v) }
         button("Seat heat 1") { AdayoHvac.send(it, AdayoHvac.REQ_SEAT_HEAT_LEFT, AdayoHvac.seatValue(1)) }
         button("Seat heat off") { AdayoHvac.send(it, AdayoHvac.REQ_SEAT_HEAT_LEFT, AdayoHvac.seatValue(0)) }
         button("Seat cool 1") { AdayoHvac.send(it, AdayoHvac.REQ_SEAT_COOL_LEFT, AdayoHvac.seatValue(1)) }
         button("Seat cool off") { AdayoHvac.send(it, AdayoHvac.REQ_SEAT_COOL_LEFT, AdayoHvac.seatValue(0)) }
+        button("Pass. cool 1") { AdayoHvac.send(it, AdayoHvac.REQ_SEAT_COOL_RIGHT, AdayoHvac.seatValue(1)) }
+        button("Pass. cool off") { AdayoHvac.send(it, AdayoHvac.REQ_SEAT_COOL_RIGHT, AdayoHvac.seatValue(0)) }
+        // Second try for the passenger seat: the combined heat + cool request (136), cooling marked by bit 8 (from the car app, untested).
+        button("Pass. cool 1 B") { AdayoHvac.send(it, REQ_SEAT_FR_COMBINED, 0x100 or AdayoHvac.seatValue(1)) }
+        button("Pass. cool off B") { AdayoHvac.send(it, REQ_SEAT_FR_COMBINED, 0x100 or AdayoHvac.seatValue(0)) }
 
         refresh.run()
         MaterialAlertDialogBuilder(context, R.style.DarkAlertDialog)
@@ -93,6 +106,8 @@ object AdayoClimateTestDialog {
             .setOnDismissListener { main.removeCallbacks(refresh) }
             .show()
     }
+
+    private const val REQ_SEAT_FR_COMBINED = 136
 
     private fun step(hvac: IBinder, id: Int, req: Int, up: Boolean) {
         val raw = AdayoHvac.get(hvac, id) ?: return

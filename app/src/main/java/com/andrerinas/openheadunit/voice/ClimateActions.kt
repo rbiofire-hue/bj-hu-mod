@@ -76,9 +76,13 @@ class ClimateActions(private val context: Context) {
             Action.AUTO_ON -> switch(h, AdayoHvac.REQ_AUTO, true, "Auto on.")
             Action.AUTO_OFF -> switch(h, AdayoHvac.REQ_AUTO, false, "Auto off.")
             Action.TEMP_SET -> setTemp(h, v ?: 22)
+            Action.TEMP_DRIVER -> setSide(h, AdayoHvac.REQ_TEMP_DRIVER, v ?: 22, "Driver side")
+            Action.TEMP_PASSENGER -> setSide(h, AdayoHvac.REQ_TEMP_PASSENGER, v ?: 22, "Passenger side")
+            Action.SYNC_ON -> switch(h, AdayoHvac.REQ_SYNC, true, "Sync on: the passenger side follows the driver.")
+            Action.SYNC_OFF -> switch(h, AdayoHvac.REQ_SYNC, false, "Sync off: each side has its own temperature.")
             Action.TEMP_UP, Action.TEMP_DOWN -> {
                 val step = (v ?: 1).coerceIn(1, 10)
-                val now = get(h, AdayoHvac.ID_TEMP_LEFT).takeIf { it in AdayoHvac.TEMP_MIN..AdayoHvac.TEMP_MAX } ?: 22
+                val now = get(h, AdayoHvac.ID_TEMP_DRIVER).takeIf { it in AdayoHvac.TEMP_MIN..AdayoHvac.TEMP_MAX } ?: 22
                 setTemp(h, now + if (cmd.action == Action.TEMP_UP) step else -step)
             }
             Action.MODE_FACE -> mode(h, 0, "Air to the face.")
@@ -110,16 +114,25 @@ class ClimateActions(private val context: Context) {
         val t = c.coerceIn(AdayoHvac.TEMP_MIN, AdayoHvac.TEMP_MAX)
         if (get(h, AdayoHvac.ID_POWER) != 1) AdayoHvac.send(h, AdayoHvac.REQ_POWER, 1)
         // Both sides, as the strip does with sync on.
-        AdayoHvac.send(h, AdayoHvac.REQ_TEMP_LEFT, t)
-        AdayoHvac.send(h, REQ_TEMP_RIGHT, t)
+        AdayoHvac.send(h, AdayoHvac.REQ_TEMP_DRIVER, t)
+        AdayoHvac.send(h, AdayoHvac.REQ_TEMP_PASSENGER, t)
         val note = if (t != c) " That is the car's limit." else ""
         return "Temperature $t degrees.$note"
+    }
+
+    /** One side only; sync is turned off first, or the car would copy the driver's side to the passenger's. */
+    private fun setSide(h: IBinder, req: Int, c: Int, name: String): String {
+        val t = c.coerceIn(AdayoHvac.TEMP_MIN, AdayoHvac.TEMP_MAX)
+        if (get(h, AdayoHvac.ID_POWER) != 1) AdayoHvac.send(h, AdayoHvac.REQ_POWER, 1)
+        if (get(h, AdayoHvac.ID_SYNC) == 1) AdayoHvac.send(h, AdayoHvac.REQ_SYNC, AdayoHvac.switchValue(false))
+        AdayoHvac.send(h, req, t)
+        return "$name $t degrees." + if (t != c) " That is the car's limit." else ""
     }
 
     /** [index] is the climate strip's mode order: Face, Face + Feet, Feet, Feet + Screen, Screen. */
     private fun mode(h: IBinder, index: Int, said: String): String {
         if (get(h, AdayoHvac.ID_POWER) != 1) AdayoHvac.send(h, AdayoHvac.REQ_POWER, 1)
-        AdayoHvac.send(h, REQ_DISTRIBUTION, index + 1)
+        AdayoHvac.send(h, AdayoHvac.REQ_DISTRIBUTION, index + 1)
         return said
     }
 
@@ -228,7 +241,9 @@ class ClimateActions(private val context: Context) {
         put("ac_on", get(h, AdayoHvac.ID_AC) == 1)
         put("auto_on", get(h, AdayoHvac.ID_AUTO) == 1)
         put("fan_level_0_to_8", if (power) AdayoHvac.fanLevel(get(h, AdayoHvac.ID_FAN)) else 0)
-        put("set_temperature_c", get(h, AdayoHvac.ID_TEMP_LEFT))
+        put("driver_temperature_c", get(h, AdayoHvac.ID_TEMP_DRIVER))
+        put("passenger_temperature_c", get(h, AdayoHvac.ID_TEMP_PASSENGER))
+        put("sync_on", get(h, AdayoHvac.ID_SYNC) == 1)
         put("airflow", listOf("face", "face and feet", "feet", "feet and windscreen", "windscreen")
             .getOrElse(get(h, AdayoHvac.ID_DISTRIBUTION) - 1) { "unknown" })
         put("recirculating", get(h, AdayoHvac.ID_RECIRC) == 1)
@@ -251,8 +266,6 @@ class ClimateActions(private val context: Context) {
 
     private companion object {
         const val REQ_RECIRC = 104
-        const val REQ_TEMP_RIGHT = 112
-        const val REQ_DISTRIBUTION = 115
         const val REQ_WHEEL_HEAT = 140
         const val ID_WHEEL_HEAT = 82
         const val GEAR_PARK = 9

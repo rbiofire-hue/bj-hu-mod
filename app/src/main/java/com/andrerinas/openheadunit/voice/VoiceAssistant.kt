@@ -695,7 +695,7 @@ You can only do what these functions offer; say so politely if asked for anythin
                     .put("type", "OBJECT")
                     .put("properties", JSONObject()
                         .put("action", JSONObject().put("type", "STRING").put("enum", actions)
-                            .put("description", "fan_set, temp_set, volume_set, brightness_set, ambience_set, theme_set and timer take value. fan_up/down, temp_up/down and volume_up/down may take value as the step. seat_* take value 0 to 3."))
+                            .put("description", "fan_set, temp_set (both sides), temp_driver, temp_passenger (one side only), volume_set, brightness_set, ambience_set, theme_set and timer take value. fan_up/down, temp_up/down and volume_up/down may take value as the step. seat_* take value 0 to 3."))
                         .put("value", JSONObject().put("type", "INTEGER").put("description", "Level, degrees Celsius or step, when the action takes one.")))
                     .put("required", JSONArray().put("action"))))
             .put(JSONObject().put("name", "get_car_status")

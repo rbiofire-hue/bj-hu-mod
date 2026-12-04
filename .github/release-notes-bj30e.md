@@ -1,14 +1,14 @@
-## What's new in v23 (4 Dec 2026)
+## What's new in v24 (4 Dec 2026)
 **Added**
-- **Any language with internet.** BJ now understands and answers in whatever language you speak to it (Thai, Chinese, Vietnamese, French and more), not just English and Lao. Without internet it still only knows the English command list.
-- **Talk over BJ.** While BJ is speaking, say "Hi BJ" to cut it off and ask something new, or "stop" / "be quiet" to end it. Works with or without internet (needs the offline pack).
-- **Weather in the welcome (with internet).** The greeting adds a short line about today's forecast where the car is, for example rain on the way.
+- **Voice: one side only.** Ask for the driver's or the passenger's temperature on its own, for example "set the driver side to 20".
+- **Voice: Sync on / off.** Say "sync on" or "sync off" (also works offline).
+- **More Climate test buttons.** Sync on/off, air direction 1 to 5, the passenger's temperature and two ways to try the passenger seat cooling, for finding the car's codes.
 
 **Changed**
 - Nothing new.
 
 **Fixed**
-- Nothing new.
+- **Temperature went to the passenger side.** The driver's temperature (the panel's main knob and voice) now changes the driver's side. With Sync on, both sides are set.
 
 ---
 
@@ -60,6 +60,18 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v24 (4 Dec 2026)
+**Added**
+- **Voice: one side only.** Ask for the driver's or the passenger's temperature on its own, for example "set the driver side to 20".
+- **Voice: Sync on / off.** Say "sync on" or "sync off" (also works offline).
+- **More Climate test buttons.** Sync on/off, air direction 1 to 5, the passenger's temperature and two ways to try the passenger seat cooling, for finding the car's codes.
+
+**Changed**
+- Nothing new.
+
+**Fixed**
+- **Temperature went to the passenger side.** The driver's temperature (the panel's main knob and voice) now changes the driver's side. With Sync on, both sides are set.
 
 ### v23 (4 Dec 2026)
 **Added**
