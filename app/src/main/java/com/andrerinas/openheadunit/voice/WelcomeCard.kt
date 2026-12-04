@@ -19,28 +19,48 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * "Good evening, Agent R": a 3-second card with the time and outside temperature, once each time the car starts.
- * Spoken too: with internet, Gemini greets by the time of day in the chosen voice; without, Edward's recorded "Welcome back, Agent".
+ * "Good evening, Agent R": a 3-second card with the time and temperatures, once each time the car starts.
+ * Spoken too: with internet, Gemini makes up a short handler greeting in the chosen voice; without, Edward's recorded "Welcome back, Agent".
+ * A hot cabin gets "Shall I cool it down?" and BJ listens for a yes. A restart after a short stop stays quiet.
  * The name is the agent name saved in the climate panel's Agent profile (Ambience page).
  */
 object WelcomeCard {
     private const val SHOW_MS = 3_000L
 
+    private const val SHORT_STOP_MS = 15 * 60_000L
+    private const val HOT_C = 32.0
+    private var beating = false
+
     fun showOncePerBoot(context: Context) {
         val app = context.applicationContext
+        if (!VoicePrefs(app).welcome) return
         val prefs = app.getSharedPreferences("voice_control", Context.MODE_PRIVATE)
+        val main = Handler(Looper.getMainLooper())
+        // How long the car was off: the app notes the time every minute while it runs.
+        val lastAlive = prefs.getLong("alive-at", 0)
+        if (!beating) {
+            beating = true
+            main.post(object : Runnable {
+                override fun run() { prefs.edit().putLong("alive-at", System.currentTimeMillis()).apply(); main.postDelayed(this, 60_000) }
+            })
+        }
         // Boot time to the nearest 10 s: the same boot gives the same value, so an app restart shows nothing.
         val boot = (System.currentTimeMillis() - SystemClock.elapsedRealtime()) / 10_000
         if (prefs.getLong("welcome-boot", -1) == boot) return
         prefs.edit().putLong("welcome-boot", boot).apply()
+        if (System.currentTimeMillis() - lastAlive in 0 until SHORT_STOP_MS) { AppLog.i("WelcomeCard: short stop, no greeting"); return }
         Thread {
-            val outside = runCatching { AdayoHvac.connect()?.let { AdayoHvac.get(it, AdayoHvac.ID_OUTSIDE) } }.getOrNull()
-                ?.takeIf { it in 1..254 }?.let { it * 0.5 - 40 }
-            Handler(Looper.getMainLooper()).post { show(app, outside) }
+            val h = runCatching { AdayoHvac.connect() }.getOrNull()
+            fun temp(id: Int) = h?.let { runCatching { AdayoHvac.get(it, id) }.getOrNull() }?.takeIf { it in 1..254 }?.let { it * 0.5 - 40 }
+            val outside = temp(AdayoHvac.ID_OUTSIDE)
+            val inside = temp(AdayoHvac.ID_INSIDE)
+            val cooling = h != null && runCatching { AdayoHvac.get(h, AdayoHvac.ID_POWER) == 1 && AdayoHvac.get(h, AdayoHvac.ID_AC) == 1 }.getOrDefault(false)
+            val hot = inside != null && inside > HOT_C && !cooling && VoicePrefs(app).enabled
+            main.post { show(app, outside, inside, hot) }
         }.start()
     }
 
-    private fun show(app: Context, outsideC: Double?) {
+    private fun show(app: Context, outsideC: Double?, insideC: Double?, hot: Boolean) {
         if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(app)) return
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val greeting = when { hour < 12 -> "Good morning"; hour < 18 -> "Good afternoon"; else -> "Good evening" }
@@ -54,9 +74,15 @@ object WelcomeCard {
             background = GradientDrawable().apply { cornerRadius = 28 * d; setColor(0xF21F2125.toInt()) }
             addView(TextView(app).apply { text = "$greeting, Agent $name"; textSize = 30f; setTextColor(0xFFF2EEE8.toInt()) })
             addView(TextView(app).apply {
-                text = time + (outsideC?.let { " · Outside ${Math.round(it)}°" } ?: "")
+                text = time + (outsideC?.let { " · Outside ${Math.round(it)}°" } ?: "") + (insideC?.let { " · Cabin ${Math.round(it)}°" } ?: "")
                 textSize = 18f
                 setTextColor(0xFFA9A49C.toInt())
+                setPadding(0, (8 * d).toInt(), 0, 0)
+            })
+            if (hot) addView(TextView(app).apply {
+                text = "Say \"yes\" to cool it down"
+                textSize = 18f
+                setTextColor(0xFFF2EEE8.toInt())
                 setPadding(0, (8 * d).toInt(), 0, 0)
             })
             alpha = 0f
@@ -70,25 +96,34 @@ object WelcomeCard {
         ).apply { gravity = Gravity.CENTER }
         val wm = app.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         try { wm.addView(card, lp) } catch (e: Exception) { AppLog.w("WelcomeCard: ${e.message}"); return }
-        speak(app, "$greeting, Agent $name. Welcome back.")
+        val facts = listOfNotNull("it is $time", outsideC?.let { "${Math.round(it)} degrees outside" }, insideC?.let { "${Math.round(it)} degrees in the cabin" })
+        val prompt = "You are BJ, a calm spy handler. The driver, Agent $name, has just started the car. Greet them in one or two short sentences, " +
+            "starting with \"$greeting, Agent $name\". Weave in some of these facts naturally: ${facts.joinToString(", ")}. " +
+            (if (hot) "End by asking exactly: \"Shall I cool it down?\"" else "End with \"Welcome back.\"") +
+            " Vary the wording each time. Say only the greeting."
+        speak(app, prompt) { if (hot) VoiceAssistant.offerCooling() }
         card.animate().alpha(1f).setDuration(400).start()
         card.postDelayed({
             card.animate().alpha(0f).setDuration(500).withEndAction { runCatching { wm.removeView(card) } }.start()
         }, SHOW_MS)
     }
 
-    private fun speak(app: Context, line: String) {
+    /** Speaks the greeting, then runs [then] (on the main thread). */
+    private fun speak(app: Context, prompt: String, then: () -> Unit) {
         val p = VoicePrefs(app)
+        val main = Handler(Looper.getMainLooper())
         val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
         @Suppress("DEPRECATION")
         val online = cm?.activeNetworkInfo?.isConnected == true
         if (p.enabled && p.apiKey.isNotEmpty() && online) {
-            VoiceAssistant.preview(app, p.voice, line) { error -> if (error != null) { AppLog.w("WelcomeCard: $error"); playRecorded(app) } }
-        } else playRecorded(app)
+            VoiceAssistant.preview(app, p.voice, prompt) { error ->
+                main.post { if (error != null) { AppLog.w("WelcomeCard: $error"); playRecorded(app, then) } else then() }
+            }
+        } else playRecorded(app, then)
     }
 
     /** Edward's "Welcome back, Agent", cut from the spy mode greeting (assets/climate/sounds/voice/v01.mp3). */
-    private fun playRecorded(app: Context) {
+    private fun playRecorded(app: Context, then: () -> Unit) {
         try {
             val fd = app.assets.openFd("climate/sounds/voice/welcome-back.mp3")
             android.media.MediaPlayer().apply {
@@ -97,13 +132,14 @@ object WelcomeCard {
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
                 setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
                 fd.close()
-                setOnCompletionListener { it.release() }
+                setOnCompletionListener { it.release(); then() }
                 prepare()
                 start()
             }
         } catch (e: Exception) {
             AppLog.w("WelcomeCard: recorded greeting failed: ${e.message}")
             Earcons.play(Earcons.Tone.DONE)
+            then()
         }
     }
 }

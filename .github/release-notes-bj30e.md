@@ -1,12 +1,14 @@
-## What's new in v19 (3 Dec 2026)
+## What's new in v20 (4 Dec 2026)
 **Added**
-- **Spoken welcome.** When the car starts, BJ greets you out loud. With internet: "Good morning / afternoon / evening, Agent R. Welcome back." in your chosen Gemini voice. Without internet: Edward's recorded "Welcome back, Agent".
+- **Welcome greeting on/off.** Settings › Voice control › "Welcome greeting when the car starts". Untick it to turn off the welcome card and the spoken greeting.
+- **Cooling offer.** If the cabin is over 32° and the A/C is off when you start the car, BJ asks "Shall I cool it down?". Say "yes" (or "cool it down") and it sets max cooling. Works without internet too.
 
 **Changed**
-- The welcome card and greeting use the agent name saved in the climate panel's Agent profile, instead of always "R".
+- **A fresh greeting each time (with internet).** BJ makes up a short handler greeting using the time, outside and cabin temperature, instead of one fixed line. The card also shows the cabin temperature.
+- **No greeting after a short stop.** If the car was off for less than 15 minutes, the welcome stays quiet.
 
 **Fixed**
-- Nothing new.
+- **"What time is it" with internet.** Gemini sometimes said it couldn't tell the time. It now reads the time from the car's clock every time.
 
 ---
 
@@ -58,6 +60,18 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v20 (4 Dec 2026)
+**Added**
+- **Welcome greeting on/off.** Settings › Voice control › "Welcome greeting when the car starts". Untick it to turn off the welcome card and the spoken greeting.
+- **Cooling offer.** If the cabin is over 32° and the A/C is off when you start the car, BJ asks "Shall I cool it down?". Say "yes" (or "cool it down") and it sets max cooling. Works without internet too.
+
+**Changed**
+- **A fresh greeting each time (with internet).** BJ makes up a short handler greeting using the time, outside and cabin temperature, instead of one fixed line. The card also shows the cabin temperature.
+- **No greeting after a short stop.** If the car was off for less than 15 minutes, the welcome stays quiet.
+
+**Fixed**
+- **"What time is it" with internet.** Gemini sometimes said it couldn't tell the time. It now reads the time from the car's clock every time.
 
 ### v19 (3 Dec 2026)
 **Added**

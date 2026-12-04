@@ -17,6 +17,8 @@ enum class Action {
     BRIGHTNESS_UP, BRIGHTNESS_DOWN, BRIGHTNESS_SET, AMBIENCE_SET, TIMER,
     SCENE_HOT, SCENE_COLD, SCENE_DEFOG, THEME_SET,
     SPY_MODE, STATUS, END_CONVERSATION,
+    /** "Yes" to the welcome's cooling offer; means nothing otherwise. */
+    YES,
 }
 
 data class Command(val action: Action, val value: Int? = null)
@@ -98,6 +100,8 @@ object VoiceCommands {
         add("i am hot" to Command(Action.SCENE_HOT))
         add("i am cold" to Command(Action.SCENE_COLD))
         add("defog" to Command(Action.SCENE_DEFOG))
+        add("cool it down" to Command(Action.SCENE_HOT))
+        for (p in listOf("yes", "yes please")) add(p to Command(Action.YES))
         add("dark mode" to Command(Action.THEME_SET, 2))
         add("night mode" to Command(Action.THEME_SET, 2))
         add("light mode" to Command(Action.THEME_SET, 1))
