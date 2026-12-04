@@ -23,8 +23,16 @@ object AdayoHvac {
     private const val CARSET_DESCRIPTOR = "com.adayo.project.aidl.ICarset"
     private const val MODE_CARSET = 502
 
-    /** Carset getInt ids that likely hold the window positions (read from the car app; unconfirmed on the car). */
-    val CARSET_WINDOW_GUESS = 300..308
+    /** Carset status (getInt) ids, from CarsetBAIC_B50X: front left/right, rear left/right window, sunshade, sunroof position. */
+    val CARSET_STATUS = listOf("Win FL" to 302, "Win FR" to 303, "Win RL" to 304, "Win RR" to 305, "Sunshade" to 306, "Sunroof" to 307)
+
+    // Carset requests (CarsetBAIC_B50X.handleCmd). Value scales are not known yet; the Climate test tries a few.
+    const val CARSET_WIN_FRONT_LEFT = 604
+    /** All windows: value = position | 0xF00 (WinPosition.ALL). */
+    const val CARSET_WIN_ALL = 608
+    const val CARSET_WIN_ALL_FLAG = 0xF00
+    /** Sunshade (rr wants only the shade, not the glass roof, 2026-12-04); 4-bit position. */
+    const val CARSET_SUNSHADE = 610
 
     // getInt ids (status) and sendCmd requests (commands).
     const val ID_FAN = 1
@@ -59,6 +67,8 @@ object AdayoHvac {
     const val REQ_FAN = 111
     const val REQ_TEMP_DRIVER = 112
     const val REQ_TEMP_PASSENGER = 113
+    /** Or'd into a temperature request, it sets both sides in one CAN frame (HvacBAIC_B50X.HumAcRiTSet). */
+    const val TEMP_BOTH_SIDES = 0x300
     const val REQ_SYNC = 107
     const val REQ_DISTRIBUTION = 115
     const val REQ_SEAT_HEAT_RIGHT = 131
@@ -95,6 +105,11 @@ object AdayoHvac {
     /** The ICarset binder, or null when this unit has no CanbusService. */
     fun connectCarset(): IBinder? = connect(MODE_CARSET)
 
+    fun sendCarset(carset: IBinder, req: Int, value: Int): Boolean = synchronized(sendLock) {
+        AppLog.i("AdayoHvac: carset sendCmd $req = $value")
+        transact(carset, CARSET_DESCRIPTOR, TX_SEND_CMD, { writeInt(req); writeInt(value) }) { true } ?: false
+    }
+
     fun getCarset(carset: IBinder, id: Int): Int? = transact(carset, CARSET_DESCRIPTOR, TX_GET_INT, { writeInt(id) }) { readInt() }
 
     private fun connect(mode: Int): IBinder? = try {
@@ -110,10 +125,21 @@ object AdayoHvac {
 
     fun get(hvac: IBinder, id: Int): Int? = transact(hvac, HVAC_DESCRIPTOR, TX_GET_INT, { writeInt(id) }) { readInt() }
 
-    fun send(hvac: IBinder, req: Int, value: Int): Boolean {
+    private val sendLock = Object()
+    private var lastSend = 0L
+
+    /** Commands go out at least [SEND_GAP_MS] apart: the car dropped the second of two sent 1 ms apart (rr's log 2026-12-04). */
+    fun send(hvac: IBinder, req: Int, value: Int): Boolean = synchronized(sendLock) {
+        val wait = lastSend + SEND_GAP_MS - android.os.SystemClock.elapsedRealtime()
+        if (wait > 0) Thread.sleep(wait)
         AppLog.i("AdayoHvac: sendCmd $req = $value")
-        return transact(hvac, HVAC_DESCRIPTOR, TX_SEND_CMD, { writeInt(req); writeInt(value) }) { true } ?: false
+        val ok = transact(hvac, HVAC_DESCRIPTOR, TX_SEND_CMD, { writeInt(req); writeInt(value) }) { true } ?: false
+        lastSend = android.os.SystemClock.elapsedRealtime()
+        ok
     }
+
+    // shortcut: 200 ms guessed (the car's own panel never sends faster than about 2 a second); shorten if voice scenes feel slow.
+    private const val SEND_GAP_MS = 200L
 
     private fun <T> transact(binder: IBinder, descriptor: String, code: Int, args: Parcel.() -> Unit, read: Parcel.() -> T): T? {
         val data = Parcel.obtain()
