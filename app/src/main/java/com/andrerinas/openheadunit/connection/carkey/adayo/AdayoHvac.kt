@@ -38,15 +38,15 @@ object AdayoHvac {
     const val ID_FAN = 1
     const val ID_AC = 2
     const val ID_POWER = 3
-    // The service calls 4/112 "right" and 6/113 "left", but on rr's left-hand-drive BJ30E 113 moved the passenger side (2026-12-04).
-    const val ID_TEMP_DRIVER = 4
+    // The service calls 4/112 "right" and 6/113 "left"; on rr's left-hand-drive BJ30E the Climate test confirmed 113/6 = driver (2026-12-04).
+    const val ID_TEMP_PASSENGER = 4
     const val ID_AUTO = 5
-    const val ID_TEMP_PASSENGER = 6
+    const val ID_TEMP_DRIVER = 6
     const val ID_ION = 10
     const val ID_DEFROST = 12
     const val ID_RECIRC = 13
     const val ID_SYNC = 7
-    /** Air distribution, 3 bits; 1..5 taken as Face, Face + Feet, Feet, Feet + Screen, Screen (unconfirmed on the car). */
+    /** Air distribution, 3 bits; 1..5 = Face, Face + Feet, Feet, Feet + Screen, Screen (1-4 confirmed by rr's Climate test 2026-12-04). */
     const val ID_DISTRIBUTION = 14
     const val ID_QUICK_COOL = 31
     const val ID_QUICK_HEAT = 32
@@ -65,8 +65,8 @@ object AdayoHvac {
     const val REQ_MAX = 108
     const val REQ_ION = 109
     const val REQ_FAN = 111
-    const val REQ_TEMP_DRIVER = 112
-    const val REQ_TEMP_PASSENGER = 113
+    const val REQ_TEMP_DRIVER = 113
+    const val REQ_TEMP_PASSENGER = 112
     /** Or'd into a temperature request, it sets both sides in one CAN frame (HvacBAIC_B50X.HumAcRiTSet). */
     const val TEMP_BOTH_SIDES = 0x300
     const val REQ_SYNC = 107
