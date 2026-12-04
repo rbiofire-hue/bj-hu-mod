@@ -7,6 +7,7 @@
 
 **Fixed**
 - **Climate commands got lost.** When voice (or the panel with Sync on) changed several things at once, the commands went out 1 ms apart and the car dropped some, for example the second side's temperature or the air direction. They now go out 0.2 s apart.
+- **BJ said the wrong time.** BJ now always reads the time from the car's clock and repeats it exactly.
 
 ---
 
@@ -68,6 +69,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 
 **Fixed**
 - **Climate commands got lost.** When voice (or the panel with Sync on) changed several things at once, the commands went out 1 ms apart and the car dropped some, for example the second side's temperature or the air direction. They now go out 0.2 s apart.
+- **BJ said the wrong time.** BJ now always reads the time from the car's clock and repeats it exactly.
 
 ### v24 (4 Dec 2026)
 **Added**
