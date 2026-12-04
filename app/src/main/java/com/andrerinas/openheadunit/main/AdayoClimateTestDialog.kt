@@ -79,7 +79,8 @@ object AdayoClimateTestDialog {
         for (v in listOf(1, 2, 50, 100)) carsetButton("Win FL $v", AdayoHvac.CARSET_WIN_FRONT_LEFT, v)
         carsetButton("All win 1", AdayoHvac.CARSET_WIN_ALL, AdayoHvac.CARSET_WIN_ALL_FLAG or 1)
         carsetButton("All win 2", AdayoHvac.CARSET_WIN_ALL, AdayoHvac.CARSET_WIN_ALL_FLAG or 2)
-        for (v in 1..3) carsetButton("Sunshade $v", AdayoHvac.CARSET_SUNSHADE, v)
+        // rr 2026-12-04: 1 closed it, 2 and 3 opened it a little; is the 4-bit value a position (15 = fully open?)
+        for (v in listOf(1, 2, 3, 5, 8, 10, 12, 15)) carsetButton("Sunshade $v", AdayoHvac.CARSET_SUNSHADE, v)
 
         button("Power on") { AdayoHvac.send(it, AdayoHvac.REQ_POWER, AdayoHvac.switchValue(true)) }
         button("Power off") { AdayoHvac.send(it, AdayoHvac.REQ_POWER, AdayoHvac.switchValue(false)) }
