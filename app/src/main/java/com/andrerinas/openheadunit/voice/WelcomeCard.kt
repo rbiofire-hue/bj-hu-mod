@@ -96,11 +96,11 @@ object WelcomeCard {
         ).apply { gravity = Gravity.CENTER }
         val wm = app.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         try { wm.addView(card, lp) } catch (e: Exception) { AppLog.w("WelcomeCard: ${e.message}"); return }
-        val facts = listOfNotNull("it is $time", outsideC?.let { "${Math.round(it)} degrees outside" }, insideC?.let { "${Math.round(it)} degrees in the cabin" })
+        val facts = listOfNotNull("it is $time", outsideC?.let { "${Math.round(it)} °C outside" }, insideC?.let { "${Math.round(it)} °C in the cabin" })
         val prompt = "You are BJ, a calm spy handler. The driver, Agent $name, has just started the car. Greet them in one or two short sentences, " +
             "starting with \"$greeting, Agent $name\". Weave in some of these facts naturally: ${facts.joinToString(", ")}. " +
             (if (hot) "End by asking exactly: \"Shall I cool it down?\"" else "End with \"Welcome back.\"") +
-            " Vary the wording each time. Say only the greeting."
+            " All temperatures are Celsius, in tropical Laos: under 20 is cool, 25 is pleasant, 30 and above is hot. Never call 25 or more cold or chilly. Say temperatures as \"degrees\", never Fahrenheit. You cannot change anything in the car, so never say you set or changed something. Vary the wording each time. Say only the greeting."
         speak(app, prompt) { if (hot) VoiceAssistant.offerCooling() }
         card.animate().alpha(1f).setDuration(400).start()
         card.postDelayed({
