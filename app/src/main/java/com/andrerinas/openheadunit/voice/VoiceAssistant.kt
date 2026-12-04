@@ -126,7 +126,20 @@ object VoiceAssistant {
         ctl.postDelayed({ start(context) }, 500)
     }
 
+    /** The welcome found a hot cabin and asked "Shall I cool it down?": listen for the answer. */
+    fun offerCooling() {
+        if (!running) return
+        ctl.post {
+            if (phase != Phase.WAKE) return@post
+            coolOffer = true
+            beginConversation()
+            app?.let { VoicePill.show(it, "Cabin is hot. Say \"yes\" to cool it down.") }
+        }
+    }
+
     /** The ★ wheel button: start a conversation, or end the one going on. */
+    @Volatile private var coolOffer = false
+
     fun trigger() {
         if (!running) return
         ctl.post { if (phase == Phase.WAKE) beginConversation() else endConversation() }
@@ -378,7 +391,7 @@ object VoiceAssistant {
 
     private fun runOffline() {
         closeGemini()
-        val cmd = offlineText?.let(VoiceCommands::parse)
+        val cmd = offlineText?.let(VoiceCommands::parse).let { if (it?.action == Action.YES) Command(Action.SCENE_HOT).takeIf { coolOffer } else it }
         if (cmd?.action == Action.END_CONVERSATION) { endConversation(); return }
         if (cmd == null) {
             Earcons.play(Earcons.Tone.ERROR)
@@ -416,6 +429,7 @@ object VoiceAssistant {
     private fun endConversation(quiet: Boolean = false) {
         val wasActive = phase != Phase.WAKE
         phase = Phase.WAKE
+        coolOffer = false
         conversation++
         closeGemini()
         pending.clear()
@@ -516,7 +530,9 @@ object VoiceAssistant {
         val now = SystemClock.elapsedRealtime()
         val recent = memory.filter { now - it.first < MEMORY_MS }.joinToString("\n") { "- ${it.second}" }
         val clock = java.text.SimpleDateFormat("EEEE d MMMM yyyy, h:mm a", java.util.Locale.US).format(java.util.Date())
-        return SYSTEM_PROMPT + "\n\nThe local date and time now: $clock." + if (recent.isEmpty()) "" else "\n\nWhat the driver asked in the last few minutes:\n$recent"
+        return SYSTEM_PROMPT + "\n\nThe local date and time now: $clock." +
+            (if (coolOffer) "\n\nYou have just asked the driver whether to cool down the hot cabin. If they agree, call scene_hot." else "") +
+            if (recent.isEmpty()) "" else "\n\nWhat the driver asked in the last few minutes:\n$recent"
     }
 
     // --- Audio focus: the music is turned down while a conversation lasts ---
@@ -615,7 +631,7 @@ object VoiceAssistant {
     }
 
     /** Plays a short sample of [voice], for the voice picker. [done] gets an error message, or null. */
-    fun preview(context: Context, voice: String, line: String? = null, done: (String?) -> Unit) {
+    fun preview(context: Context, voice: String, prompt: String? = null, done: (String?) -> Unit) {
         val p = VoicePrefs(context)
         if (p.apiKey.isEmpty()) { done("Enter your Gemini API key first."); return }
         var player: Player? = null
@@ -628,7 +644,7 @@ object VoiceAssistant {
             done(error)
         }
         session = GeminiLive(object : GeminiLive.Listener {
-            override fun onReady() = session.sendText("Say exactly this, in a friendly tone: " + (line ?: "Hello Agent R, this is BJ, your handler, speaking with the $voice voice. Say Hi BJ when you need me."))
+            override fun onReady() = session.sendText(prompt ?: "Say exactly this, in a friendly tone: Hello Agent R, this is BJ, your handler, speaking with the $voice voice. Say Hi BJ when you need me.")
             override fun onAudio(pcm24k: ByteArray) { (player ?: Player().also { player = it }).write(pcm24k) }
             override fun onToolCall(id: String, name: String, args: JSONObject) = Unit
             override fun onHeard(text: String) = Unit
@@ -652,7 +668,7 @@ You can only do what these functions offer; say so politely if asked for anythin
 
     private val TOOLS: JSONArray by lazy {
         val actions = JSONArray()
-        Action.values().filter { it != Action.STATUS && it != Action.END_CONVERSATION }.forEach { actions.put(it.name.lowercase(Locale.US)) }
+        Action.values().filter { it != Action.STATUS && it != Action.END_CONVERSATION && it != Action.YES }.forEach { actions.put(it.name.lowercase(Locale.US)) }
         JSONArray().put(JSONObject().put("functionDeclarations", JSONArray()
             .put(JSONObject()
                 .put("name", "car_control")

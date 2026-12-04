@@ -1,9 +1,11 @@
 ## What's new in v20 (4 Dec 2026)
 **Added**
 - **Welcome greeting on/off.** Settings › Voice control › "Welcome greeting when the car starts". Untick it to turn off the welcome card and the spoken greeting.
+- **Cooling offer.** If the cabin is over 32° and the A/C is off when you start the car, BJ asks "Shall I cool it down?". Say "yes" (or "cool it down") and it sets max cooling. Works without internet too.
 
 **Changed**
-- Nothing new.
+- **A fresh greeting each time (with internet).** BJ makes up a short handler greeting using the time, outside and cabin temperature, instead of one fixed line. The card also shows the cabin temperature.
+- **No greeting after a short stop.** If the car was off for less than 15 minutes, the welcome stays quiet.
 
 **Fixed**
 - Nothing new.
@@ -62,9 +64,11 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ### v20 (4 Dec 2026)
 **Added**
 - **Welcome greeting on/off.** Settings › Voice control › "Welcome greeting when the car starts". Untick it to turn off the welcome card and the spoken greeting.
+- **Cooling offer.** If the cabin is over 32° and the A/C is off when you start the car, BJ asks "Shall I cool it down?". Say "yes" (or "cool it down") and it sets max cooling. Works without internet too.
 
 **Changed**
-- Nothing new.
+- **A fresh greeting each time (with internet).** BJ makes up a short handler greeting using the time, outside and cabin temperature, instead of one fixed line. The card also shows the cabin temperature.
+- **No greeting after a short stop.** If the car was off for less than 15 minutes, the welcome stays quiet.
 
 **Fixed**
 - Nothing new.
