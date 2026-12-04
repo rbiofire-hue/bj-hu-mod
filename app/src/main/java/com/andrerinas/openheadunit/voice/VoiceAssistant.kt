@@ -536,7 +536,7 @@ object VoiceAssistant {
         val now = SystemClock.elapsedRealtime()
         val recent = memory.filter { now - it.first < MEMORY_MS }.joinToString("\n") { "- ${it.second}" }
         val clock = java.text.SimpleDateFormat("EEEE d MMMM yyyy, h:mm a", java.util.Locale.US).format(java.util.Date())
-        return SYSTEM_PROMPT + "\n\nThe local date and time now: $clock." +
+        return SYSTEM_PROMPT.replace("\"Agent R\"", "\"${prefs?.driverName ?: "Agent R"}\"") + "\n\nThe local date and time now: $clock." +
             (if (coolOffer) "\n\nYou have just asked the driver whether to cool down the hot cabin. If they agree, call scene_hot." else "") +
             if (recent.isEmpty()) "" else "\n\nWhat the driver asked in the last few minutes:\n$recent"
     }
@@ -650,7 +650,7 @@ object VoiceAssistant {
             done(error)
         }
         session = GeminiLive(object : GeminiLive.Listener {
-            override fun onReady() = session.sendText(prompt ?: "Say exactly this, in a friendly tone: Hello Agent R, this is BJ, your handler, speaking with the $voice voice. Say Hi BJ when you need me.")
+            override fun onReady() = session.sendText(prompt ?: "Say exactly this, in a friendly tone: Hello ${p.driverName}, this is BJ, your handler, speaking with the $voice voice. Say Hi BJ when you need me.")
             override fun onAudio(pcm24k: ByteArray) { (player ?: Player().also { player = it }).write(pcm24k) }
             override fun onToolCall(id: String, name: String, args: JSONObject) = Unit
             override fun onHeard(text: String) = Unit

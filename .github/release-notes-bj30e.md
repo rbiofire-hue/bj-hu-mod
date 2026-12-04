@@ -1,6 +1,6 @@
 ## What's new in v22 (4 Dec 2026)
 **Added**
-- Nothing new.
+- **Choose what BJ calls you.** Settings › Voice control › "What BJ calls you". Type anything, for example "R", "Boss" or your name. Left empty, it uses Agent + your agent name. Used in the welcome card, the spoken greeting and every Gemini reply. Edward's recording without internet still says "Welcome back, Agent".
 
 **Changed**
 - Nothing new.
@@ -61,7 +61,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 
 ### v22 (4 Dec 2026)
 **Added**
-- Nothing new.
+- **Choose what BJ calls you.** Settings › Voice control › "What BJ calls you". Type anything, for example "R", "Boss" or your name. Left empty, it uses Agent + your agent name. Used in the welcome card, the spoken greeting and every Gemini reply. Edward's recording without internet still says "Welcome back, Agent".
 
 **Changed**
 - Nothing new.

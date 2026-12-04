@@ -36,6 +36,11 @@ object VoiceSettingsDialog {
         val enabled = CheckBox(context).apply { text = "Voice control on (★ button and \"Hi BJ\")"; isChecked = prefs.enabled }
         val wake = CheckBox(context).apply { text = "Listen for \"Hi BJ\" / \"Hello BJ\""; isChecked = prefs.wakeWord }
         val welcome = CheckBox(context).apply { text = "Welcome greeting when the car starts"; isChecked = prefs.welcome }
+        val callName = EditText(context).apply {
+            hint = prefs.driverName
+            setSingleLine()
+            setText(prefs.callName)
+        }
         val key = EditText(context).apply {
             hint = "Paste your Gemini API key here"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
@@ -98,6 +103,8 @@ object VoiceSettingsDialog {
             addView(enabled)
             addView(wake)
             addView(welcome)
+            addView(label("What BJ calls you (empty = Agent + your agent name)"))
+            addView(callName)
             addView(label("Gemini API key (free from aistudio.google.com/apikey)"))
             addView(key)
             addView(label("Assistant voice"))
@@ -126,6 +133,7 @@ object VoiceSettingsDialog {
                 prefs.enabled = enabled.isChecked
                 prefs.wakeWord = wake.isChecked
                 prefs.welcome = welcome.isChecked
+                prefs.callName = callName.text.toString()
                 prefs.apiKey = key.text.toString()
                 prefs.voice = voices[voice.selectedItemPosition].first
                 prefs.model = model.text.toString()
