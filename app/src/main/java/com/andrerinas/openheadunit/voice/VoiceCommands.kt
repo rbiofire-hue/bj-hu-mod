@@ -125,8 +125,6 @@ object VoiceCommands {
             .maxByOrNull { it.first.length }?.second
     }
 
-    fun isWake(heard: String): Boolean {
-        val text = " " + heard.trim().replace(Regex("\\s+"), " ") + " "
-        return WAKE_PHRASES.any { text.contains(" $it ") }
-    }
+    /** The whole of [heard] is a wake phrase, not just part of it. */
+    fun isWakeExact(heard: String): Boolean = heard.trim().replace(Regex("\\s+"), " ") in WAKE_PHRASES
 }

@@ -43,6 +43,7 @@ object VoiceAssistant {
     private const val MAX_UTTERANCE_MS = 12_000L
     private const val ENERGY_END_MS = 800L
     private const val GEMINI_TIMEOUT_MS = 8_000L
+    private const val GUIDANCE_HOLD_MS = 2_000L
     private const val CHIME_SKIP_MS = 400L
     private const val MEMORY_MS = 10 * 60_000L
 
@@ -139,6 +140,9 @@ object VoiceAssistant {
 
     /** The ★ wheel button: start a conversation, or end the one going on. */
     @Volatile private var coolOffer = false
+
+    /** When Android Auto last played directions or Assistant speech (uptime ms); set by AapAudio. */
+    @Volatile var guidanceAt = 0L
 
     fun trigger() {
         if (!running) return
@@ -270,9 +274,11 @@ object VoiceAssistant {
     private fun onAudio(buf: ByteArray, n: Int) {
         when (phase) {
             Phase.WAKE -> (wakeRec as? org.vosk.Recognizer)?.let { r ->
-                val final = r.acceptWaveForm(buf, n)
-                val text = if (final) json(r.result, "text") else json(r.partialResult, "partial")
-                if (VoiceCommands.isWake(text)) {
+                // Android Auto's voice (directions, Assistant) is playing, or just was: don't listen to the speakers.
+                if (SystemClock.uptimeMillis() - guidanceAt < GUIDANCE_HOLD_MS) { r.reset(); return }
+                // Only a finished utterance that is nothing but the wake phrase: partial results guess wildly.
+                val text = if (r.acceptWaveForm(buf, n)) json(r.result, "text") else ""
+                if (VoiceCommands.isWakeExact(text)) {
                     AppLog.i("VoiceAssistant: wake word heard (\"$text\")")
                     r.reset()
                     beginConversation()
