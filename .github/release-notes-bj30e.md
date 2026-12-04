@@ -1,12 +1,12 @@
-## What's new in v22 (4 Dec 2026)
+## What's new in v23 (4 Dec 2026)
 **Added**
-- **Choose what BJ calls you.** Settings › Voice control › "What BJ calls you". Type anything, for example "R", "Boss" or your name. Left empty, it uses Agent + your agent name. Used in the welcome card, the spoken greeting and every Gemini reply. Edward's recording without internet still says "Welcome back, Agent".
+- **Any language with internet.** BJ now understands and answers in whatever language you speak to it (Thai, Chinese, Vietnamese, French and more), not just English and Lao. Without internet it still only knows the English command list.
 
 **Changed**
 - Nothing new.
 
 **Fixed**
-- **BJ kept waking up by itself.** Directions, the Assistant and music were misheard as "Hi BJ". BJ now ignores the car speakers while Android Auto's directions or Assistant are talking, and only wakes when it hears a clear "Hi BJ" on its own.
+- Nothing new.
 
 ---
 
@@ -58,6 +58,16 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v23 (4 Dec 2026)
+**Added**
+- **Any language with internet.** BJ now understands and answers in whatever language you speak to it (Thai, Chinese, Vietnamese, French and more), not just English and Lao. Without internet it still only knows the English command list.
+
+**Changed**
+- Nothing new.
+
+**Fixed**
+- Nothing new.
 
 ### v22 (4 Dec 2026)
 **Added**
