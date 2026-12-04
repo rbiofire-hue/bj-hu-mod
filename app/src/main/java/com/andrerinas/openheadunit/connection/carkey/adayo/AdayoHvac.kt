@@ -110,10 +110,21 @@ object AdayoHvac {
 
     fun get(hvac: IBinder, id: Int): Int? = transact(hvac, HVAC_DESCRIPTOR, TX_GET_INT, { writeInt(id) }) { readInt() }
 
-    fun send(hvac: IBinder, req: Int, value: Int): Boolean {
+    private val sendLock = Object()
+    private var lastSend = 0L
+
+    /** Commands go out at least [SEND_GAP_MS] apart: the car dropped the second of two sent 1 ms apart (rr's log 2026-12-04). */
+    fun send(hvac: IBinder, req: Int, value: Int): Boolean = synchronized(sendLock) {
+        val wait = lastSend + SEND_GAP_MS - android.os.SystemClock.elapsedRealtime()
+        if (wait > 0) Thread.sleep(wait)
         AppLog.i("AdayoHvac: sendCmd $req = $value")
-        return transact(hvac, HVAC_DESCRIPTOR, TX_SEND_CMD, { writeInt(req); writeInt(value) }) { true } ?: false
+        val ok = transact(hvac, HVAC_DESCRIPTOR, TX_SEND_CMD, { writeInt(req); writeInt(value) }) { true } ?: false
+        lastSend = android.os.SystemClock.elapsedRealtime()
+        ok
     }
+
+    // shortcut: 200 ms guessed (the car's own panel never sends faster than about 2 a second); shorten if voice scenes feel slow.
+    private const val SEND_GAP_MS = 200L
 
     private fun <T> transact(binder: IBinder, descriptor: String, code: Int, args: Parcel.() -> Unit, read: Parcel.() -> T): T? {
         val data = Parcel.obtain()

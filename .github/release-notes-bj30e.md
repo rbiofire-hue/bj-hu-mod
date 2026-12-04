@@ -1,14 +1,12 @@
-## What's new in v24 (4 Dec 2026)
+## What's new in v25 (4 Dec 2026)
 **Added**
-- **Voice: one side only.** Ask for the driver's or the passenger's temperature on its own, for example "set the driver side to 20".
-- **Voice: Sync on / off.** Say "sync on" or "sync off" (also works offline).
-- **More Climate test buttons.** Sync on/off, air direction 1 to 5, the passenger's temperature and two ways to try the passenger seat cooling, for finding the car's codes.
+- Nothing new.
 
 **Changed**
 - Nothing new.
 
 **Fixed**
-- **Temperature went to the passenger side.** The driver's temperature (the panel's main knob and voice) now changes the driver's side. With Sync on, both sides are set.
+- **Climate commands got lost.** When voice (or the panel with Sync on) changed several things at once, the commands went out 1 ms apart and the car dropped some, for example the second side's temperature or the air direction. They now go out 0.2 s apart.
 
 ---
 
@@ -60,6 +58,16 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v25 (4 Dec 2026)
+**Added**
+- Nothing new.
+
+**Changed**
+- Nothing new.
+
+**Fixed**
+- **Climate commands got lost.** When voice (or the panel with Sync on) changed several things at once, the commands went out 1 ms apart and the car dropped some, for example the second side's temperature or the air direction. They now go out 0.2 s apart.
 
 ### v24 (4 Dec 2026)
 **Added**
