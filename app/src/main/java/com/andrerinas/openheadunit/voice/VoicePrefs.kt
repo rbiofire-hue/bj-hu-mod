@@ -25,6 +25,11 @@ class VoicePrefs(context: Context) {
         get() = prefs.getBoolean("wake-word", true)
         set(v) = prefs.edit().putBoolean("wake-word", v).apply()
 
+    /** The welcome card and spoken greeting when the car starts. */
+    var welcome: Boolean
+        get() = prefs.getBoolean("welcome", true)
+        set(v) = prefs.edit().putBoolean("welcome", v).apply()
+
     var apiKey: String
         get() = prefs.getString("gemini-key", "") ?: ""
         set(v) = prefs.edit().putString("gemini-key", v.trim()).apply()

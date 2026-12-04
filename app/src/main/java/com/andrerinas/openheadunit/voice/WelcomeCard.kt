@@ -28,6 +28,7 @@ object WelcomeCard {
 
     fun showOncePerBoot(context: Context) {
         val app = context.applicationContext
+        if (!VoicePrefs(app).welcome) return
         val prefs = app.getSharedPreferences("voice_control", Context.MODE_PRIVATE)
         // Boot time to the nearest 10 s: the same boot gives the same value, so an app restart shows nothing.
         val boot = (System.currentTimeMillis() - SystemClock.elapsedRealtime()) / 10_000

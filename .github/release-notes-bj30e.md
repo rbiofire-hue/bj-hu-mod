@@ -1,9 +1,9 @@
-## What's new in v19 (3 Dec 2026)
+## What's new in v20 (4 Dec 2026)
 **Added**
-- **Spoken welcome.** When the car starts, BJ greets you out loud. With internet: "Good morning / afternoon / evening, Agent R. Welcome back." in your chosen Gemini voice. Without internet: Edward's recorded "Welcome back, Agent".
+- **Welcome greeting on/off.** Settings › Voice control › "Welcome greeting when the car starts". Untick it to turn off the welcome card and the spoken greeting.
 
 **Changed**
-- The welcome card and greeting use the agent name saved in the climate panel's Agent profile, instead of always "R".
+- Nothing new.
 
 **Fixed**
 - Nothing new.
@@ -58,6 +58,16 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v20 (4 Dec 2026)
+**Added**
+- **Welcome greeting on/off.** Settings › Voice control › "Welcome greeting when the car starts". Untick it to turn off the welcome card and the spoken greeting.
+
+**Changed**
+- Nothing new.
+
+**Fixed**
+- Nothing new.
 
 ### v19 (3 Dec 2026)
 **Added**
