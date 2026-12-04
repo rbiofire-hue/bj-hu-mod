@@ -141,8 +141,6 @@ object VoiceAssistant {
     /** The ★ wheel button: start a conversation, or end the one going on. */
     @Volatile private var coolOffer = false
 
-    /** When Android Auto last played directions or Assistant speech (uptime ms); set by AapAudio. */
-    @Volatile var guidanceAt = 0L
 
     fun trigger() {
         if (!running) return
@@ -275,7 +273,7 @@ object VoiceAssistant {
         when (phase) {
             Phase.WAKE -> (wakeRec as? org.vosk.Recognizer)?.let { r ->
                 // Android Auto's voice (directions, Assistant) is playing, or just was: don't listen to the speakers.
-                if (SystemClock.uptimeMillis() - guidanceAt < GUIDANCE_HOLD_MS) { r.reset(); return }
+                if (SystemClock.elapsedRealtime() - com.andrerinas.openheadunit.aap.AapAudio.guidanceAt < GUIDANCE_HOLD_MS) { r.reset(); return }
                 // Only a finished utterance that is nothing but the wake phrase: partial results guess wildly.
                 val text = if (r.acceptWaveForm(buf, n)) json(r.result, "text") else ""
                 if (VoiceCommands.isWakeExact(text)) {
