@@ -100,12 +100,20 @@ object WelcomeCard {
         val prompt = "You are BJ, a calm spy handler. The driver, $name, has just started the car. Greet them in one or two short sentences, " +
             "starting with \"$greeting, $name\". Weave in some of these facts naturally: ${facts.joinToString(", ")}. " +
             (if (hot) "End by asking exactly: \"Shall I cool it down?\"" else "End with \"Welcome back.\"") +
+            weatherAsk(app) +
             " All temperatures are Celsius, in tropical Laos: under 20 is cool, 25 is pleasant, 30 and above is hot. Never call 25 or more cold or chilly. Say temperatures as \"degrees\", never Fahrenheit. You cannot change anything in the car, so never say you set or changed something. Vary the wording each time. Say only the greeting."
         speak(app, prompt) { if (hot) VoiceAssistant.offerCooling() }
         card.animate().alpha(1f).setDuration(400).start()
         card.postDelayed({
             card.animate().alpha(0f).setDuration(500).withEndAction { runCatching { wm.removeView(card) } }.start()
         }, SHOW_MS)
+    }
+
+    /** Asks Gemini to look up today's weather for where the car is (Google Search), or for Vientiane without a location fix. */
+    private fun weatherAsk(app: Context): String {
+        val fix = com.andrerinas.openheadunit.location.LocationHolder.bestEffortDeviceFix(app)
+        val place = fix?.let { String.format(Locale.US, "the place at latitude %.3f, longitude %.3f (Laos)", it.latitude, it.longitude) } ?: "Vientiane, Laos"
+        return " Search for today's weather forecast for $place and add one short phrase about it, such as rain on the way, without naming the coordinates."
     }
 
     /** Speaks the greeting, then runs [then] (on the main thread). */
@@ -116,7 +124,7 @@ object WelcomeCard {
         @Suppress("DEPRECATION")
         val online = cm?.activeNetworkInfo?.isConnected == true
         if (p.enabled && p.apiKey.isNotEmpty() && online) {
-            VoiceAssistant.preview(app, p.voice, prompt) { error ->
+            VoiceAssistant.preview(app, p.voice, prompt, search = true) { error ->
                 main.post { if (error != null) { AppLog.w("WelcomeCard: $error"); playRecorded(app, then) } else then() }
             }
         } else playRecorded(app, then)

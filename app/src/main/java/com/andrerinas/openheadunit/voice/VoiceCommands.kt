@@ -114,7 +114,10 @@ object VoiceCommands {
     /** What the offline recogniser may hear while waiting for a command; anything else comes out as [unk]. */
     val commandGrammar: List<String> get() = PHRASES.map { it.first } + "[unk]"
 
-    val wakeGrammar: List<String> get() = WAKE_PHRASES + "[unk]"
+    val wakeGrammar: List<String> get() = WAKE_PHRASES + STOP_PHRASES + "[unk]"
+
+    /** Said while BJ is talking: stop the reply (the wake phrase instead stops it and listens again). */
+    val STOP_PHRASES = listOf("stop", "stop it", "be quiet", "quiet")
 
     /** The command [heard] names, or null; [heard] is the recogniser's text (lower case, words split by spaces). */
     fun parse(heard: String): Command? {
@@ -127,4 +130,6 @@ object VoiceCommands {
 
     /** The whole of [heard] is a wake phrase, not just part of it. */
     fun isWakeExact(heard: String): Boolean = heard.trim().replace(Regex("\\s+"), " ") in WAKE_PHRASES
+
+    fun isStopExact(heard: String): Boolean = heard.trim().replace(Regex("\\s+"), " ") in STOP_PHRASES
 }

@@ -283,7 +283,20 @@ object VoiceAssistant {
                 }
             }
             Phase.LISTEN -> listen(buf, n)
-            Phase.REPLY -> Unit // Blocked: the car's speakers would be heard as the driver.
+            // The speakers would be heard as the driver, so only a whole "Hi BJ" or "stop" gets through: talking over BJ.
+            Phase.REPLY -> (wakeRec as? org.vosk.Recognizer)?.let { r ->
+                val text = if (r.acceptWaveForm(buf, n)) json(r.result, "text") else ""
+                if (VoiceCommands.isStopExact(text)) {
+                    AppLog.i("VoiceAssistant: interrupted with \"$text\"")
+                    r.reset()
+                    endConversation()
+                } else if (VoiceCommands.isWakeExact(text)) {
+                    AppLog.i("VoiceAssistant: interrupted with the wake word")
+                    r.reset()
+                    endConversation(quiet = true)
+                    beginConversation()
+                }
+            }
         }
     }
 
@@ -635,7 +648,7 @@ object VoiceAssistant {
     }
 
     /** Plays a short sample of [voice], for the voice picker. [done] gets an error message, or null. */
-    fun preview(context: Context, voice: String, prompt: String? = null, done: (String?) -> Unit) {
+    fun preview(context: Context, voice: String, prompt: String? = null, search: Boolean = false, done: (String?) -> Unit) {
         val p = VoicePrefs(context)
         if (p.apiKey.isEmpty()) { done("Enter your Gemini API key first."); return }
         var player: Player? = null
@@ -658,10 +671,11 @@ object VoiceAssistant {
         })
         // Without this the Preview button stays greyed out forever when Gemini never answers.
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ if (player == null) end("No answer from Gemini after 15 s. Check the key and the model name.") }, 15_000)
-        session.connect(p.apiKey, p.model, voice, "You are a voice preview. Only say what you are asked to say.", JSONArray())
+        session.connect(p.apiKey, p.model, voice, "You are a voice preview. Only say what you are asked to say.",
+            if (search) JSONArray().put(JSONObject().put("googleSearch", JSONObject())) else JSONArray())
     }
 
-    private const val SYSTEM_PROMPT = """You are BJ, the voice assistant built into a BAIC BJ30E car in Laos, playing the driver's spy handler. Call the driver "Agent R". All temperatures are degrees Celsius (never Fahrenheit); the car is in tropical Laos, where 30 °C is hot and under 20 °C is cool. The car is left-hand drive: the driver sits on the left, the passenger on the right. The driver speaks English with any accent, or Lao.
+    private const val SYSTEM_PROMPT = """You are BJ, the voice assistant built into a BAIC BJ30E car in Laos, playing the driver's spy handler. Call the driver "Agent R". All temperatures are degrees Celsius (never Fahrenheit); the car is in tropical Laos, where 30 °C is hot and under 20 °C is cool. The car is left-hand drive: the driver sits on the left, the passenger on the right. The driver may speak any language (English with any accent, Lao, Thai, Chinese, Vietnamese, French and so on) and may switch between them.
 Always answer in the language the driver used, in one short spoken sentence: they are driving.
 Use car_control for every climate, seat, steering wheel heat, volume, music (play, pause, next, previous track in Android Auto) or spy mode request. You cannot pick a particular song, artist or app: for that, tell the driver to ask Google Assistant with the phone button. You do know the time: for any question about the time or date, call car_control with action time and say its answer (never say you cannot tell the time). Call it once per change; for combined requests call it several times.
 Fan levels are 0 to 8 (0 is off). Temperature is 16 to 32 degrees Celsius, whole degrees only. Airflow modes: face, face and feet, feet, feet and windscreen, windscreen. Power turns the whole climate system on or off; A/C is only the compressor. Seat heat and seat cooling levels are 0 to 3. Volume is the car's media volume.
