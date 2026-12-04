@@ -104,7 +104,6 @@ object AdayoClimateTestDialog {
         carsetButton("All win 1", AdayoHvac.CARSET_WIN_ALL, AdayoHvac.CARSET_WIN_ALL_FLAG or 1)
         carsetButton("All win 2", AdayoHvac.CARSET_WIN_ALL, AdayoHvac.CARSET_WIN_ALL_FLAG or 2)
         for (v in 1..3) carsetButton("Sunshade $v", AdayoHvac.CARSET_SUNSHADE, v)
-        carsetButton("Trunk open", AdayoHvac.CARSET_TRUNK_OPEN, 1)
 
         refresh.run()
         MaterialAlertDialogBuilder(context, R.style.DarkAlertDialog)

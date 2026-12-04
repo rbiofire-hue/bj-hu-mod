@@ -27,7 +27,6 @@ object AdayoHvac {
     val CARSET_STATUS = listOf("Win FL" to 302, "Win FR" to 303, "Win RL" to 304, "Win RR" to 305, "Sunshade" to 306, "Sunroof" to 307)
 
     // Carset requests (CarsetBAIC_B50X.handleCmd). Value scales are not known yet; the Climate test tries a few.
-    const val CARSET_TRUNK_OPEN = 371
     const val CARSET_WIN_FRONT_LEFT = 604
     /** All windows: value = position | 0xF00 (WinPosition.ALL). */
     const val CARSET_WIN_ALL = 608
