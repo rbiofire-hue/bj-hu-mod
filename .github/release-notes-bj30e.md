@@ -1,14 +1,13 @@
-## What's new in v20 (4 Dec 2026)
+## What's new in v21 (4 Dec 2026)
 **Added**
-- **Welcome greeting on/off.** Settings › Voice control › "Welcome greeting when the car starts". Untick it to turn off the welcome card and the spoken greeting.
-- **Cooling offer.** If the cabin is over 32° and the A/C is off when you start the car, BJ asks "Shall I cool it down?". Say "yes" (or "cool it down") and it sets max cooling. Works without internet too.
+- Nothing new.
 
 **Changed**
-- **A fresh greeting each time (with internet).** BJ makes up a short handler greeting using the time, outside and cabin temperature, instead of one fixed line. The card also shows the cabin temperature.
-- **No greeting after a short stop.** If the car was off for less than 15 minutes, the welcome stays quiet.
+- Nothing new.
 
 **Fixed**
-- **"What time is it" with internet.** Gemini sometimes said it couldn't tell the time. It now reads the time from the car's clock every time.
+- **Temperatures read wrong.** BJ called 30° outside "chilly", as if it were Fahrenheit. It now knows every temperature is Celsius in Laos, where 30° is hot.
+- **The welcome claimed to change things.** The greeting can't touch the car, so it no longer says it set the cabin temperature. When the cabin is hot it still asks "Shall I cool it down?".
 
 ---
 
@@ -60,6 +59,17 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v21 (4 Dec 2026)
+**Added**
+- Nothing new.
+
+**Changed**
+- Nothing new.
+
+**Fixed**
+- **Temperatures read wrong.** BJ called 30° outside "chilly", as if it were Fahrenheit. It now knows every temperature is Celsius in Laos, where 30° is hot.
+- **The welcome claimed to change things.** The greeting can't touch the car, so it no longer says it set the cabin temperature. When the cabin is hot it still asks "Shall I cool it down?".
 
 ### v20 (4 Dec 2026)
 **Added**
