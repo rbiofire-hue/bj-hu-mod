@@ -32,8 +32,8 @@ object AdayoHvac {
     /** All windows: value = position | 0xF00 (WinPosition.ALL). */
     const val CARSET_WIN_ALL = 608
     const val CARSET_WIN_ALL_FLAG = 0xF00
-    /** 4-bit position. */
-    const val CARSET_SUNROOF = 609
+    /** Sunshade (rr wants only the shade, not the glass roof, 2026-12-04); 4-bit position. */
+    const val CARSET_SUNSHADE = 610
 
     // getInt ids (status) and sendCmd requests (commands).
     const val ID_FAN = 1

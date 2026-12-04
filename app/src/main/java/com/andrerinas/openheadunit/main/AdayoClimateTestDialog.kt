@@ -103,7 +103,7 @@ object AdayoClimateTestDialog {
         for (v in listOf(1, 2, 50, 100)) carsetButton("Win FL $v", AdayoHvac.CARSET_WIN_FRONT_LEFT, v)
         carsetButton("All win 1", AdayoHvac.CARSET_WIN_ALL, AdayoHvac.CARSET_WIN_ALL_FLAG or 1)
         carsetButton("All win 2", AdayoHvac.CARSET_WIN_ALL, AdayoHvac.CARSET_WIN_ALL_FLAG or 2)
-        for (v in 1..3) carsetButton("Sunroof $v", AdayoHvac.CARSET_SUNROOF, v)
+        for (v in 1..3) carsetButton("Sunshade $v", AdayoHvac.CARSET_SUNSHADE, v)
         carsetButton("Trunk open", AdayoHvac.CARSET_TRUNK_OPEN, 1)
 
         refresh.run()

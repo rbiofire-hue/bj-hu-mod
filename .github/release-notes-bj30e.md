@@ -1,6 +1,6 @@
 ## What's new in v25 (4 Dec 2026)
 **Added**
-- **Body test buttons.** The Climate test now shows the window and sunroof positions and has buttons to try moving the windows, the sunroof and opening the trunk (park first), to find the car's codes.
+- **Body test buttons.** The Climate test now shows the window and sunroof positions and has buttons to try moving the windows and the sunshade and opening the trunk (park first), to find the car's codes.
 
 **Changed**
 - With Sync on, both temperature sides are now set in a single command, the car's own way.
@@ -62,7 +62,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 
 ### v25 (4 Dec 2026)
 **Added**
-- **Body test buttons.** The Climate test now shows the window and sunroof positions and has buttons to try moving the windows, the sunroof and opening the trunk (park first), to find the car's codes.
+- **Body test buttons.** The Climate test now shows the window and sunroof positions and has buttons to try moving the windows and the sunshade and opening the trunk (park first), to find the car's codes.
 
 **Changed**
 - With Sync on, both temperature sides are now set in a single command, the car's own way.
