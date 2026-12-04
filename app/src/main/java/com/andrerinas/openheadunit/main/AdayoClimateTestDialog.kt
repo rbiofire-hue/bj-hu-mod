@@ -74,6 +74,15 @@ object AdayoClimateTestDialog {
             isAllCaps = false
             setOnClickListener { action(hvac); main.postDelayed({ refresh.run() }, 300) }
         })
+        // Body buttons first, so they are easy to find. Body: the value each request wants is unknown, so a few likely ones (0 is "no request" in the car's frame).
+        fun carsetButton(label: String, req: Int, value: Int) = button(label) { carset?.let { c -> AdayoHvac.sendCarset(c, req, value) } }
+        // rr 2026-12-04: 50 opened the window about 10-20%, 100 about 50%: a target position, maybe 200 = fully open
+        for (v in listOf(1, 50, 100, 150, 200)) carsetButton("Win FL $v", AdayoHvac.CARSET_WIN_FRONT_LEFT, v)
+        carsetButton("All win 1", AdayoHvac.CARSET_WIN_ALL, AdayoHvac.CARSET_WIN_ALL_FLAG or 1)
+        carsetButton("All win 2", AdayoHvac.CARSET_WIN_ALL, AdayoHvac.CARSET_WIN_ALL_FLAG or 2)
+        // rr 2026-12-04: 1 closed it, 2 and 3 opened it a little; is the 4-bit value a position (15 = fully open?)
+        for (v in listOf(1, 2, 3, 5, 8, 10, 12, 15)) carsetButton("Sunshade $v", AdayoHvac.CARSET_SUNSHADE, v)
+
         button("Power on") { AdayoHvac.send(it, AdayoHvac.REQ_POWER, AdayoHvac.switchValue(true)) }
         button("Power off") { AdayoHvac.send(it, AdayoHvac.REQ_POWER, AdayoHvac.switchValue(false)) }
         button("A/C on") { AdayoHvac.send(it, AdayoHvac.REQ_AC, AdayoHvac.switchValue(true)) }
@@ -97,13 +106,6 @@ object AdayoClimateTestDialog {
         // Second try for the passenger seat: the combined heat + cool request (136), cooling marked by bit 8 (from the car app, untested).
         button("Pass. cool 1 B") { AdayoHvac.send(it, REQ_SEAT_FR_COMBINED, 0x100 or AdayoHvac.seatValue(1)) }
         button("Pass. cool off B") { AdayoHvac.send(it, REQ_SEAT_FR_COMBINED, 0x100 or AdayoHvac.seatValue(0)) }
-
-        // Body: the value each request wants is unknown, so a few likely ones (0 is "no request" in the car's frame).
-        fun carsetButton(label: String, req: Int, value: Int) = button(label) { carset?.let { c -> AdayoHvac.sendCarset(c, req, value) } }
-        for (v in listOf(1, 2, 50, 100)) carsetButton("Win FL $v", AdayoHvac.CARSET_WIN_FRONT_LEFT, v)
-        carsetButton("All win 1", AdayoHvac.CARSET_WIN_ALL, AdayoHvac.CARSET_WIN_ALL_FLAG or 1)
-        carsetButton("All win 2", AdayoHvac.CARSET_WIN_ALL, AdayoHvac.CARSET_WIN_ALL_FLAG or 2)
-        for (v in 1..3) carsetButton("Sunshade $v", AdayoHvac.CARSET_SUNSHADE, v)
 
         refresh.run()
         MaterialAlertDialogBuilder(context, R.style.DarkAlertDialog)
