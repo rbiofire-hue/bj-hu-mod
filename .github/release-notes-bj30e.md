@@ -1,6 +1,8 @@
 ## What's new in v23 (4 Dec 2026)
 **Added**
 - **Any language with internet.** BJ now understands and answers in whatever language you speak to it (Thai, Chinese, Vietnamese, French and more), not just English and Lao. Without internet it still only knows the English command list.
+- **Talk over BJ.** While BJ is speaking, say "Hi BJ" to cut it off and ask something new, or "stop" / "be quiet" to end it. Works with or without internet (needs the offline pack).
+- **Weather in the welcome (with internet).** The greeting adds a short line about today's forecast where the car is, for example rain on the way.
 
 **Changed**
 - Nothing new.
@@ -62,6 +64,8 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ### v23 (4 Dec 2026)
 **Added**
 - **Any language with internet.** BJ now understands and answers in whatever language you speak to it (Thai, Chinese, Vietnamese, French and more), not just English and Lao. Without internet it still only knows the English command list.
+- **Talk over BJ.** While BJ is speaking, say "Hi BJ" to cut it off and ask something new, or "stop" / "be quiet" to end it. Works with or without internet (needs the offline pack).
+- **Weather in the welcome (with internet).** The greeting adds a short line about today's forecast where the car is, for example rain on the way.
 
 **Changed**
 - Nothing new.
