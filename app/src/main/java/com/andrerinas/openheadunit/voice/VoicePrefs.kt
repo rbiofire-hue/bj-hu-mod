@@ -14,7 +14,16 @@ import java.util.zip.ZipInputStream
  * ends up in a settings backup.
  */
 class VoicePrefs(context: Context) {
-    private val prefs: SharedPreferences = context.applicationContext.getSharedPreferences("voice_control", Context.MODE_PRIVATE)
+    private val app = context.applicationContext
+    private val prefs: SharedPreferences = app.getSharedPreferences("voice_control", Context.MODE_PRIVATE)
+
+    /** What BJ calls the driver, as typed in Settings; empty means "Agent" + the climate panel's agent name. */
+    var callName: String
+        get() = prefs.getString("call-name", "")?.trim().orEmpty()
+        set(v) = prefs.edit().putString("call-name", v.trim()).apply()
+
+    val driverName: String
+        get() = callName.ifEmpty { "Agent " + (app.getSharedPreferences("aegis", Context.MODE_PRIVATE).getString("aegis-name", "")?.trim().orEmpty().ifEmpty { "R" }) }
 
     var enabled: Boolean
         get() = prefs.getBoolean("enabled", false)

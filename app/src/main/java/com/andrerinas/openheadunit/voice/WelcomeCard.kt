@@ -22,7 +22,7 @@ import java.util.Locale
  * "Good evening, Agent R": a 3-second card with the time and temperatures, once each time the car starts.
  * Spoken too: with internet, Gemini makes up a short handler greeting in the chosen voice; without, Edward's recorded "Welcome back, Agent".
  * A hot cabin gets "Shall I cool it down?" and BJ listens for a yes. A restart after a short stop stays quiet.
- * The name is the agent name saved in the climate panel's Agent profile (Ambience page).
+ * The name is Settings › Voice control › "What BJ calls you", or Agent + the climate panel's agent name.
  */
 object WelcomeCard {
     private const val SHOW_MS = 3_000L
@@ -65,14 +65,14 @@ object WelcomeCard {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val greeting = when { hour < 12 -> "Good morning"; hour < 18 -> "Good afternoon"; else -> "Good evening" }
         val time = SimpleDateFormat("h:mm a", Locale.US).format(Date())
-        val name = app.getSharedPreferences("aegis", Context.MODE_PRIVATE).getString("aegis-name", "")?.trim().orEmpty().ifEmpty { "R" }
+        val name = VoicePrefs(app).driverName
         val d = app.resources.displayMetrics.density
         val card = LinearLayout(app).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding((40 * d).toInt(), (24 * d).toInt(), (40 * d).toInt(), (24 * d).toInt())
             background = GradientDrawable().apply { cornerRadius = 28 * d; setColor(0xF21F2125.toInt()) }
-            addView(TextView(app).apply { text = "$greeting, Agent $name"; textSize = 30f; setTextColor(0xFFF2EEE8.toInt()) })
+            addView(TextView(app).apply { text = "$greeting, $name"; textSize = 30f; setTextColor(0xFFF2EEE8.toInt()) })
             addView(TextView(app).apply {
                 text = time + (outsideC?.let { " · Outside ${Math.round(it)}°" } ?: "") + (insideC?.let { " · Cabin ${Math.round(it)}°" } ?: "")
                 textSize = 18f
@@ -97,8 +97,8 @@ object WelcomeCard {
         val wm = app.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         try { wm.addView(card, lp) } catch (e: Exception) { AppLog.w("WelcomeCard: ${e.message}"); return }
         val facts = listOfNotNull("it is $time", outsideC?.let { "${Math.round(it)} °C outside" }, insideC?.let { "${Math.round(it)} °C in the cabin" })
-        val prompt = "You are BJ, a calm spy handler. The driver, Agent $name, has just started the car. Greet them in one or two short sentences, " +
-            "starting with \"$greeting, Agent $name\". Weave in some of these facts naturally: ${facts.joinToString(", ")}. " +
+        val prompt = "You are BJ, a calm spy handler. The driver, $name, has just started the car. Greet them in one or two short sentences, " +
+            "starting with \"$greeting, $name\". Weave in some of these facts naturally: ${facts.joinToString(", ")}. " +
             (if (hot) "End by asking exactly: \"Shall I cool it down?\"" else "End with \"Welcome back.\"") +
             " All temperatures are Celsius, in tropical Laos: under 20 is cool, 25 is pleasant, 30 and above is hot. Never call 25 or more cold or chilly. Say temperatures as \"degrees\", never Fahrenheit. You cannot change anything in the car, so never say you set or changed something. Vary the wording each time. Say only the greeting."
         speak(app, prompt) { if (hot) VoiceAssistant.offerCooling() }

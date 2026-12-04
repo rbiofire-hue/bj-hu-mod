@@ -1,13 +1,12 @@
-## What's new in v21 (4 Dec 2026)
+## What's new in v22 (4 Dec 2026)
 **Added**
-- Nothing new.
+- **Choose what BJ calls you.** Settings › Voice control › "What BJ calls you". Type anything, for example "R", "Boss" or your name. Left empty, it uses Agent + your agent name. Used in the welcome card, the spoken greeting and every Gemini reply. Edward's recording without internet still says "Welcome back, Agent".
 
 **Changed**
 - Nothing new.
 
 **Fixed**
-- **Temperatures read wrong.** BJ called 30° outside "chilly", as if it were Fahrenheit. It now knows every temperature is Celsius in Laos, where 30° is hot.
-- **The welcome claimed to change things.** The greeting can't touch the car, so it no longer says it set the cabin temperature. When the cabin is hot it still asks "Shall I cool it down?".
+- **BJ kept waking up by itself.** Directions, the Assistant and music were misheard as "Hi BJ". BJ now ignores the car speakers while Android Auto's directions or Assistant are talking, and only wakes when it hears a clear "Hi BJ" on its own.
 
 ---
 
@@ -59,6 +58,16 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v22 (4 Dec 2026)
+**Added**
+- **Choose what BJ calls you.** Settings › Voice control › "What BJ calls you". Type anything, for example "R", "Boss" or your name. Left empty, it uses Agent + your agent name. Used in the welcome card, the spoken greeting and every Gemini reply. Edward's recording without internet still says "Welcome back, Agent".
+
+**Changed**
+- Nothing new.
+
+**Fixed**
+- **BJ kept waking up by itself.** Directions, the Assistant and music were misheard as "Hi BJ". BJ now ignores the car speakers while Android Auto's directions or Assistant are talking, and only wakes when it hears a clear "Hi BJ" on its own.
 
 ### v21 (4 Dec 2026)
 **Added**

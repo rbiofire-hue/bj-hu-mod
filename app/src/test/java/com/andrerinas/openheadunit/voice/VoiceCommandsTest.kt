@@ -29,9 +29,9 @@ class VoiceCommandsTest {
     }
 
     @Test fun wake() {
-        assertTrue(VoiceCommands.isWake("hello bee jay"))
-        assertTrue(VoiceCommands.isWake("[unk] hi bee jay"))
-        assertFalse(VoiceCommands.isWake("bee jay"))
+        assertTrue(VoiceCommands.isWakeExact("hello bee jay"))
+        assertFalse(VoiceCommands.isWakeExact("[unk] hi bee jay")) // part of longer speech: not a wake-up
+        assertFalse(VoiceCommands.isWakeExact("bee jay"))
     }
 
     @Test fun everyPhraseParsesToItself() {

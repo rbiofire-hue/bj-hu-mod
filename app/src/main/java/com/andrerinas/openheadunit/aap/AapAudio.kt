@@ -675,6 +675,8 @@ internal class AapAudio(
             length = AUDIO_BUFS_SIZE
         }
 
+        // Directions and the Assistant speak on this channel: the wake word must not hear them as "Hi BJ".
+        if (channel == Channel.ID_AU1) guidanceAt = SystemClock.elapsedRealtime()
         val track = audioDecoder.getTrack(channel, decoderSession)
         if (track == null) {
             startAudioTrack(channel)
@@ -735,6 +737,9 @@ internal class AapAudio(
     }
 
     companion object {
+        /** When directions or Assistant speech last arrived (elapsedRealtime ms); voice control reads it. */
+        @Volatile var guidanceAt = 0L
+
         private const val AUDIO_BUFS_SIZE = 65536 * 4  // Up to 256 Kbytes
     }
 }
