@@ -7,7 +7,7 @@ package com.andrerinas.openheadunit.voice
 enum class Action {
     FAN_SET, FAN_UP, FAN_DOWN,
     AC_ON, AC_OFF, POWER_ON, POWER_OFF, AUTO_ON, AUTO_OFF,
-    TEMP_SET, TEMP_UP, TEMP_DOWN,
+    TEMP_SET, TEMP_UP, TEMP_DOWN, TEMP_DRIVER, TEMP_PASSENGER, SYNC_ON, SYNC_OFF,
     MODE_FACE, MODE_FACE_FEET, MODE_FEET, MODE_FEET_SCREEN, MODE_SCREEN,
     DEFROST_ON, DEFROST_OFF, RECIRCULATE, FRESH_AIR,
     SEAT_HEAT_DRIVER, SEAT_HEAT_PASSENGER, SEAT_COOL_DRIVER, SEAT_COOL_PASSENGER,
@@ -62,6 +62,8 @@ object VoiceCommands {
         add("temperature down" to Command(Action.TEMP_DOWN))
         add("warmer" to Command(Action.TEMP_UP))
         add("cooler" to Command(Action.TEMP_DOWN))
+        add("sync on" to Command(Action.SYNC_ON))
+        add("sync off" to Command(Action.SYNC_OFF))
         for (n in 16..32) add("temperature ${numberWord(n)}" to Command(Action.TEMP_SET, n))
         add("face" to Command(Action.MODE_FACE))
         add("feet" to Command(Action.MODE_FEET))

@@ -498,7 +498,8 @@ const SEATREQ={seatL:132,coolL:134,seatR:131,coolR:133};
 let busy=0; // a finger is on a ring or the fan bars: hold the car's readings until it lifts
 let seen,touchT=0;document.addEventListener('pointerdown',()=>{touchT=Date.now();},true);document.addEventListener('pointerup',()=>{touchT=Date.now();},true);
 const pull=()=>{fitZ();if(busy||Date.now()-touchT<600)return;let s='';try{s=CAR.state();Object.assign(st,JSON.parse(s));}catch(e){}$('screen').classList.toggle('light',st.night===false);skin();if(s!==seen){seen=s;render();}};
-const sendTemp=key=>{if(key==='tempR'&&!st.sync)CAR.send(112,st.tempR);else CAR.send(113,st.temp);};
+// BJ30E: 112 is the driver's side, 113 the passenger's (rr's car, 2026-12-04); with sync on both are sent, so the passenger side follows even if the car's own sync is off
+const sendTemp=key=>{if(key==='tempR'&&!st.sync)CAR.send(113,st.tempR);else{CAR.send(112,st.temp);if(st.sync)CAR.send(113,st.temp);}};
 const sendFan=()=>CAR.send(111,st.fan+1); // car level n = raw n+1, raw 1 = off
 const later=()=>setTimeout(pull,350);
 const render=()=>{

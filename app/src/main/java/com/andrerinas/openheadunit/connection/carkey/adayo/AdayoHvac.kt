@@ -30,9 +30,10 @@ object AdayoHvac {
     const val ID_FAN = 1
     const val ID_AC = 2
     const val ID_POWER = 3
-    const val ID_TEMP_RIGHT = 4
+    // The service calls 4/112 "right" and 6/113 "left", but on rr's left-hand-drive BJ30E 113 moved the passenger side (2026-12-04).
+    const val ID_TEMP_DRIVER = 4
     const val ID_AUTO = 5
-    const val ID_TEMP_LEFT = 6
+    const val ID_TEMP_PASSENGER = 6
     const val ID_ION = 10
     const val ID_DEFROST = 12
     const val ID_RECIRC = 13
@@ -56,7 +57,10 @@ object AdayoHvac {
     const val REQ_MAX = 108
     const val REQ_ION = 109
     const val REQ_FAN = 111
-    const val REQ_TEMP_LEFT = 113
+    const val REQ_TEMP_DRIVER = 112
+    const val REQ_TEMP_PASSENGER = 113
+    const val REQ_SYNC = 107
+    const val REQ_DISTRIBUTION = 115
     const val REQ_SEAT_HEAT_RIGHT = 131
     const val REQ_SEAT_HEAT_LEFT = 132
     const val REQ_SEAT_COOL_RIGHT = 133
