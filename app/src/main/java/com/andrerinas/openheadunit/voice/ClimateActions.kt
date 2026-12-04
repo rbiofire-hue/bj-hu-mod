@@ -51,7 +51,7 @@ class ClimateActions(private val context: Context) {
                 Command(Action.FAN_SET, 3), Command(Action.MODE_FEET)), "Warming up: 26 degrees, fan 3, air to the feet.")
             Action.SCENE_DEFOG -> return scene(listOf(Command(Action.POWER_ON), Command(Action.AC_ON), Command(Action.FRESH_AIR),
                 Command(Action.FAN_SET, 6), Command(Action.MODE_SCREEN)), "Defogging: A/C on, fresh air, fan 6, air to the windscreen.")
-            Action.TIME -> return "It's ${java.text.SimpleDateFormat("h:mm a", java.util.Locale.US).format(java.util.Date())}."
+            Action.TIME -> return "It's ${java.text.SimpleDateFormat("h:mm a, EEEE d MMMM", java.util.Locale.US).format(java.util.Date())}."
             else -> Unit
         }
         val h = hvac() ?: return "The car's climate service is not answering."

@@ -8,7 +8,7 @@
 - **No greeting after a short stop.** If the car was off for less than 15 minutes, the welcome stays quiet.
 
 **Fixed**
-- Nothing new.
+- **"What time is it" with internet.** Gemini sometimes said it couldn't tell the time. It now reads the time from the car's clock every time.
 
 ---
 
@@ -71,7 +71,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 - **No greeting after a short stop.** If the car was off for less than 15 minutes, the welcome stays quiet.
 
 **Fixed**
-- Nothing new.
+- **"What time is it" with internet.** Gemini sometimes said it couldn't tell the time. It now reads the time from the car's clock every time.
 
 ### v19 (3 Dec 2026)
 **Added**
