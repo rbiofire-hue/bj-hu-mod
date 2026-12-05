@@ -143,7 +143,7 @@ function FX(v){return 40+(v-1)/7*480;}
  ft.addEventListener('pointerup',end);ft.addEventListener('pointercancel',end);})();
 
 function paint(){
- var light=st.night===false;bar.classList.toggle('light',light);
+ var light=false; // rr: bar always darkbar.classList.toggle('light',light);
  ['temp','tempR'].forEach(function(k){var t=st[k],f=(t-TMIN)/(TMAX-TMIN),c=[Math.round(61+(255-61)*f),Math.round(139+(90-139)*f),Math.round(255+(60-255)*f)];
    TP[k].querySelector('.n').innerHTML=t+'<small>&deg;</small>';
    TP[k].style.boxShadow='inset 0 0 0 2px '+rgba(c,1)+',0 0 14px '+rgba(c,.35);});   // blue at 16, red at 32

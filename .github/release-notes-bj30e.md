@@ -4,6 +4,7 @@
 
 **Changed**
 - **Bottom climate bar steps aside for Android's buttons.** When you swipe up from the bottom, the bar goes plain black for a few seconds so Android's own buttons are easy to see, then comes back.
+- **Bottom climate bar is always dark** (white icons on black), day and night.
 
 **Fixed**
 - Nothing new.
@@ -65,6 +66,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 
 **Changed**
 - **Bottom climate bar steps aside for Android's buttons.** When you swipe up from the bottom, the bar goes plain black for a few seconds so Android's own buttons are easy to see, then comes back.
+- **Bottom climate bar is always dark** (white icons on black), day and night.
 
 **Fixed**
 - Nothing new.
