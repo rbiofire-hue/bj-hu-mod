@@ -3,7 +3,8 @@ name: Build Release APK (BJ30e)
 # Builds the small, signed APK for the BJ30e head unit, on top of the latest upstream
 # andreknieriem/open-headunit code. Runs on the 1st and 16th of each month, or from the Actions tab.
 # Needs two repository secrets: BJ30E_KEYSTORE (the release key file, base64) and BJ30E_KEY_PASSWORD.
-# Fill in "Release tag" (for example bj30e-v1) to also publish the APK on the Releases page.
+# Fill in "Release tag" (for example bj30e-v1) to also publish the APK on the Releases page;
+# a tag ending in -alpha or -beta publishes a pre-release (test build).
 on:
   workflow_dispatch:
     inputs:
@@ -109,5 +110,8 @@ jobs:
         run: |
           # One APK; named after the release so downloads are easy to tell apart, e.g. BJ30E-OHU_v14.apk.
           mv apk/*.apk "apk/BJ30E-OHU_${TAG#bj30e-}.apk"
-          gh release create "$TAG" apk/*.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          # Test builds (tag ends in -alpha or -beta, e.g. bj30e-v29-alpha) are pre-releases, not "Latest" (rr 2026-12-05).
+          PRE=""
+          case "$TAG" in *-alpha*|*-beta*) PRE="--prerelease" ;; esac
+          gh release create "$TAG" apk/*.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" $PRE \
             --title "Open Headunit for BAIC BJ30E ($TAG)" --notes-file .github/release-notes-bj30e.md

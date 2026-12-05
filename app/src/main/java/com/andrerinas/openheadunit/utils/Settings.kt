@@ -3053,6 +3053,10 @@ class Settings(private val context: Context) {
     val effectiveInsetRight: Int
         get() = insetRight + if (adayoClimateStrip && !adayoClimateBar) com.andrerinas.openheadunit.view.ClimateStrip.width() else 0
 
+    /** The bottom inset, made at least the climate bar's height while the bar is on, so nothing is left blank when it is off (rr 2026-12-05). */
+    val effectiveInsetBottom: Int
+        get() = if (adayoClimateBar) maxOf(insetBottom, com.andrerinas.openheadunit.view.ClimateStrip.barHeight()) else insetBottom
+
     var adayoRememberBrightness: Boolean
         get() = prefs.getBoolean("adayo-remember-brightness", true)
         set(value) = prefs.edit().putBoolean("adayo-remember-brightness", value).apply()

@@ -265,7 +265,7 @@ object HeadUnitScreenConfig {
         var left = settings.insetLeft
         var top = settings.insetTop
         var right = settings.effectiveInsetRight
-        var bottom = settings.insetBottom
+        var bottom = settings.effectiveInsetBottom
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val metrics = context.getSystemService(android.view.WindowManager::class.java).currentWindowMetrics
@@ -902,7 +902,7 @@ object HeadUnitScreenConfig {
         insetLeft = settings.insetLeft,
         insetTop = settings.insetTop,
         insetRight = settings.effectiveInsetRight,
-        insetBottom = settings.insetBottom,
+        insetBottom = settings.effectiveInsetBottom,
         viewMode = settings.viewMode.ordinal,
         screenOrientation = settings.screenOrientation.ordinal,
         fullscreenMode = settings.fullscreenMode.value,
