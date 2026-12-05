@@ -74,9 +74,16 @@ object Earcons {
 object VoicePill {
     private val main = Handler(Looper.getMainLooper())
     private var view: TextView? = null
+    /** The words on show now (null = none), for the top strip. */
+    @Volatile var text: String? = null
+        private set
+    /** Set while the top strip is on screen: it shows the words beside its mic instead of this pill (rr 2026-12-05). */
+    @Volatile var listener: ((String?) -> Unit)? = null
 
     fun show(context: Context, text: String?) = main.post {
         val app = context.applicationContext
+        this.text = text
+        listener?.let { remove(app); it(text); return@post }
         if (text == null) { remove(app); return@post }
         if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(app)) return@post
         val v = view ?: try { add(app) } catch (e: Exception) { AppLog.w("VoicePill: ${e.message}"); return@post }

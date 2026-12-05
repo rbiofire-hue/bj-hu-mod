@@ -16,6 +16,12 @@ enum class Action {
     MEDIA_PLAY, MEDIA_PAUSE, MEDIA_NEXT, MEDIA_PREVIOUS, TIME,
     BRIGHTNESS_UP, BRIGHTNESS_DOWN, BRIGHTNESS_SET, AMBIENCE_SET, TIMER,
     SCENE_HOT, SCENE_COLD, SCENE_DEFOG, THEME_SET,
+    /** value = percent open (default 100). Only the driver's window opens by voice (rr 2026-12-04). */
+    WINDOW_DRIVER_OPEN,
+    /** value = which: 0 all (default), 1 driver, 2 passenger, 3 rear left, 4 rear right. */
+    WINDOW_CLOSE,
+    /** value = percent open, 0 closes (default 100). */
+    SUNSHADE_SET,
     SPY_MODE, STATUS, END_CONVERSATION,
     /** "Yes" to the welcome's cooling offer; means nothing otherwise. */
     YES,
@@ -111,6 +117,30 @@ object VoiceCommands {
         add("automatic mode" to Command(Action.THEME_SET, 0))
         for (p in listOf("thank you", "thanks", "that is all", "stop", "goodbye", "cancel")) add(p to Command(Action.END_CONVERSATION))
         add("spy mode" to Command(Action.SPY_MODE))
+        add("open my window" to Command(Action.WINDOW_DRIVER_OPEN, 100))
+        add("open the window" to Command(Action.WINDOW_DRIVER_OPEN, 100))
+        add("open window" to Command(Action.WINDOW_DRIVER_OPEN, 100))
+        add("open window half" to Command(Action.WINDOW_DRIVER_OPEN, 50))
+        add("open window a little" to Command(Action.WINDOW_DRIVER_OPEN, 20))
+        // Percent steps, "open window thirty percent" (rr 2026-12-05: windows go to any percentage).
+        val tens = listOf("ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+        for ((i, w) in tens.withIndex()) {
+            add("open window $w percent" to Command(Action.WINDOW_DRIVER_OPEN, (i + 1) * 10))
+            add("open sun shade $w percent" to Command(Action.SUNSHADE_SET, (i + 1) * 10))
+        }
+        add("close my window" to Command(Action.WINDOW_CLOSE, 1))
+        add("close window" to Command(Action.WINDOW_CLOSE, 1))
+        add("close the window" to Command(Action.WINDOW_CLOSE, 1))
+        add("close all windows" to Command(Action.WINDOW_CLOSE, 0))
+        add("close the windows" to Command(Action.WINDOW_CLOSE, 0))
+        add("close windows" to Command(Action.WINDOW_CLOSE, 0))
+        add("close passenger window" to Command(Action.WINDOW_CLOSE, 2))
+        add("open sun shade" to Command(Action.SUNSHADE_SET, 100))
+        add("open the sun shade" to Command(Action.SUNSHADE_SET, 100))
+        add("open sun shade half" to Command(Action.SUNSHADE_SET, 50))
+        add("open the sun shade half" to Command(Action.SUNSHADE_SET, 50))
+        add("close sun shade" to Command(Action.SUNSHADE_SET, 0))
+        add("close the sun shade" to Command(Action.SUNSHADE_SET, 0))
     }
 
     /** What the offline recogniser may hear while waiting for a command; anything else comes out as [unk]. */

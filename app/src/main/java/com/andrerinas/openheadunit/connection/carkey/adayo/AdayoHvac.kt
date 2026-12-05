@@ -28,11 +28,20 @@ object AdayoHvac {
 
     // Carset requests (CarsetBAIC_B50X.handleCmd). Value scales are not known yet; the Climate test tries a few.
     const val CARSET_WIN_FRONT_LEFT = 604
+    const val CARSET_WIN_FRONT_RIGHT = 605
+    const val CARSET_WIN_REAR_LEFT = 606
+    const val CARSET_WIN_REAR_RIGHT = 607
+    /** Window target position: 1 = closed, 200 = fully open (rr's test 2026-12-05); 0 = no request. */
+    const val WIN_CLOSED = 1
+    const val WIN_FULL = 200
     /** All windows: value = position | 0xF00 (WinPosition.ALL). */
     const val CARSET_WIN_ALL = 608
     const val CARSET_WIN_ALL_FLAG = 0xF00
     /** Sunshade (rr wants only the shade, not the glass roof, 2026-12-04); 4-bit position. */
     const val CARSET_SUNSHADE = 610
+    /** Sunshade position: 1 = closed; rr 2026-12-05: 10 is not quite open and 12 / 15 do nothing, so 11 is taken as fully open. */
+    const val SHADE_CLOSED = 1
+    const val SHADE_FULL = 11
 
     // getInt ids (status) and sendCmd requests (commands).
     const val ID_FAN = 1
@@ -46,7 +55,7 @@ object AdayoHvac {
     const val ID_DEFROST = 12
     const val ID_RECIRC = 13
     const val ID_SYNC = 7
-    /** Air distribution, 3 bits; 1..5 = Face, Face + Feet, Feet, Feet + Screen, Screen (1-4 confirmed by rr's Climate test 2026-12-04). */
+    /** Air distribution status, 3 bits: one higher than the command, 2..6 = Face .. Screen (rr's Climate test 2026-12-05: Air 1 reads 2). */
     const val ID_DISTRIBUTION = 14
     const val ID_QUICK_COOL = 31
     const val ID_QUICK_HEAT = 32
@@ -79,6 +88,9 @@ object AdayoHvac {
     const val REQ_REAR_DEFROST = 122
 
     /** Switches take (and report) 1 for on, 2 for off. */
+    /** Strip mode index 0..4 (Face, Face + Feet, Feet, Feet + Screen, Screen) from the [ID_DISTRIBUTION] status. */
+    fun modeIndex(status: Int) = (status - 2).coerceIn(0, 4)
+
     fun switchValue(on: Boolean) = if (on) 1 else 2
 
     /** Seat heat and cooling report 0 for off; the command takes 4 for off and 1..3 for a level. */

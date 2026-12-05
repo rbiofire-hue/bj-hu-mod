@@ -48,7 +48,7 @@
     "inset-left": 0,
     "inset-top": 40,
     "inset-right": 0,
-    "inset-bottom": 60,
+    "inset-bottom": 0,
     "fullscreen-mode": 1,
     "force-software-decoding": false,
     "software-video-decoder": 1,

@@ -1,12 +1,17 @@
-## What's new in v26 (4 Dec 2026)
+## What's new in v29 (5 Dec 2026)
 **Added**
-- Nothing new.
+- **Window and sunshade by percent, offline too:** say "open window thirty percent" or "open sun shade seventy percent" (10 to 90). Online, any percentage works.
+- **Top status strip** in the empty space above Android Auto, shown together with the bottom climate bar. Left: Bluetooth device and Wi-Fi network (grey when not connected), then the BJ mic (cyan ring online, grey ring offline, moving dots while listening or talking) with BJ's words beside it (no more floating voice pill). Middle: open windows as DW / PW / RLW / RRW with percent and the sunshade, only while something is open. Right: outside and inside temperature and the date. It goes black with the bar when Android shows its bars.
 
 **Changed**
-- Nothing new.
+- **The bottom climate bar makes its own space.** While the bar is on, Android Auto always leaves room for it at the bottom. New installs start with a bottom inset of 0.
+- **No cyan line along the top of the bottom climate bar.**
+- **The bar also goes black when you swipe down from the top**, since that shows Android's bottom buttons too.
 
 **Fixed**
-- **Driver and passenger temperature were swapped** (since v24). The panel's main knob and voice now change the driver's side again; the Climate test confirmed which code is which.
+- **Air direction on the bar follows the car.** It showed Face + Feet when the car was on Face (the car reports the mode one number higher than it is set). Voice status reads it right too.
+- **No empty strip at the bottom with the bar off.** Set Settings › Screen › Insets bottom to 0 once: Android Auto then fills the whole height when the bar is off, and still leaves room for the bar when it is on.
+- **Voice "open the sun shade" opens it fully** (it now sends the car's real fully-open position). The Climate test has a Sunshade 11 button to check it.
 
 ---
 
@@ -58,6 +63,44 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v29 (5 Dec 2026)
+**Added**
+- **Window and sunshade by percent, offline too:** say "open window thirty percent" or "open sun shade seventy percent" (10 to 90). Online, any percentage works.
+- **Top status strip** in the empty space above Android Auto, shown together with the bottom climate bar. Left: Bluetooth device and Wi-Fi network (grey when not connected), then the BJ mic (cyan ring online, grey ring offline, moving dots while listening or talking) with BJ's words beside it (no more floating voice pill). Middle: open windows as DW / PW / RLW / RRW with percent and the sunshade, only while something is open. Right: outside and inside temperature and the date. It goes black with the bar when Android shows its bars.
+
+**Changed**
+- **The bottom climate bar makes its own space.** While the bar is on, Android Auto always leaves room for it at the bottom. New installs start with a bottom inset of 0.
+- **No cyan line along the top of the bottom climate bar.**
+- **The bar also goes black when you swipe down from the top**, since that shows Android's bottom buttons too.
+
+**Fixed**
+- **Air direction on the bar follows the car.** It showed Face + Feet when the car was on Face (the car reports the mode one number higher than it is set). Voice status reads it right too.
+- **No empty strip at the bottom with the bar off.** Set the bottom inset to 0 once: Android Auto then fills the whole height when the bar is off, and still leaves room for the bar when it is on.
+- **Voice "open the sun shade" opens it fully** (it now sends the car's real fully-open position). The Climate test has a Sunshade 11 button to check it.
+
+### v28 (5 Dec 2026)
+**Added**
+- **Voice control for windows and the sunshade.** Say "open my window" (or "open window half", "open window a little"), "close my window", "close all windows", "open the sun shade", "open the sun shade half" or "close the sun shade". Online (Gemini) understands other wordings and languages too. For safety, voice opens only the driver's window; it can close any window.
+- **New buttons on the bottom climate bar:** seat cooling at both ends (tap for Off, Low, Mid, High), Auto, Sync, front defrost and rear defrost.
+
+**Changed**
+- **Bottom climate bar redesigned:** cyan highlights, narrower temperature pills, and the fan icons spin faster as the fan speeds up. The Power button is gone (the fan or A/C buttons switch the climate on). No seat heat on the bar.
+- **Bottom climate bar steps aside for Android's buttons.** When you swipe up from the bottom, the bar goes plain black for a few seconds so Android's own buttons are easy to see, then comes back.
+- **Bottom climate bar is always dark** (white icons on black), day and night.
+
+**Fixed**
+- **Air direction button on the bar** now steps through all five modes (before, it only switched between Face and Face + Feet).
+
+### v27 (5 Dec 2026)
+**Added**
+- **Climate bar below Android Auto.** A thin bar in the empty space at the bottom of the screen with driver and passenger temperature, air direction, fan (Off, 1 to 8, Max) and A/C. Turn it on in Settings: "Climate bar below Android Auto (BJ30E)". Tap the left half of a temperature for cooler, the right half for warmer, hold to repeat, or slide along it.
+
+**Changed**
+- The side strip and the bottom bar can't be on together: turning one on turns the other off. With the bar on, Android Auto uses the full width of the screen.
+
+**Fixed**
+- Nothing new.
 
 ### v26 (4 Dec 2026)
 **Added**

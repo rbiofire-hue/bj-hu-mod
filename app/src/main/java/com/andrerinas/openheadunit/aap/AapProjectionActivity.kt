@@ -1150,9 +1150,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         registerAudioModeListener()
 
         setContentView(R.layout.activity_headunit)
-        if (settings.adayoClimateStrip) {
-            com.andrerinas.openheadunit.view.ClimateStrip.attach(findViewById(android.R.id.content))
-        }
+        com.andrerinas.openheadunit.view.ClimateStrip.attach(findViewById(android.R.id.content))
 
         if (settings.showPerformanceOverlay) {
             attachPerformanceOverlay()
@@ -1479,7 +1477,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         super.onResume()
         isForeground = true
         userLeftDeliberately = false
-        com.andrerinas.openheadunit.view.ClimateStrip.sync(findViewById(android.R.id.content), settings.adayoClimateStrip)
+        com.andrerinas.openheadunit.view.ClimateStrip.sync(findViewById(android.R.id.content))
         // Again here: the setting may have changed in the settings screen.
         applyShowOverLockScreen()
         refreshLockedInput("resume")

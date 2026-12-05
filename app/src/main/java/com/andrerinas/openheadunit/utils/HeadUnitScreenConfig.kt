@@ -263,9 +263,9 @@ object HeadUnitScreenConfig {
         val usableW: Int
         val usableH: Int
         var left = settings.insetLeft
-        var top = settings.insetTop
+        var top = settings.effectiveInsetTop
         var right = settings.effectiveInsetRight
-        var bottom = settings.insetBottom
+        var bottom = settings.effectiveInsetBottom
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val metrics = context.getSystemService(android.view.WindowManager::class.java).currentWindowMetrics
@@ -900,9 +900,9 @@ object HeadUnitScreenConfig {
         dpiPixelDensity = settings.dpiPixelDensity,
         pixelAspectRatioE4 = settings.pixelAspectRatioE4,
         insetLeft = settings.insetLeft,
-        insetTop = settings.insetTop,
+        insetTop = settings.effectiveInsetTop,
         insetRight = settings.effectiveInsetRight,
-        insetBottom = settings.insetBottom,
+        insetBottom = settings.effectiveInsetBottom,
         viewMode = settings.viewMode.ordinal,
         screenOrientation = settings.screenOrientation.ordinal,
         fullscreenMode = settings.fullscreenMode.value,

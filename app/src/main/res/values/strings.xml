@@ -1741,6 +1741,7 @@
     <string name="oem_app_management">OEM App Conflict Management (ADB)</string>
     <string name="adayo_remember_brightness">Remember screen brightness</string>
     <string name="adayo_climate_strip">Climate strip beside Android Auto (BJ30E)</string>
+    <string name="adayo_climate_bar">Climate bar below Android Auto (BJ30E)</string>
     <string name="adayo_climate_test">Climate test (BJ30E)</string>
     <string name="voice_control">Voice control (Gemini, "Hi BJ")</string>
     <string name="adayo_remember_brightness_summary">Keeps your day and headlights-on brightness after the car restarts</string>

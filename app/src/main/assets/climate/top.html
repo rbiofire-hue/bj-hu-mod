@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- BJ30E top strip (rr's mock-up v3): Bluetooth, Wi-Fi, BJ mic with its words, open windows/sunshade, temperatures, date.
+     No CSS gap: the head unit's WebView is old, so spacing is done with margins. -->
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+#top{position:absolute;left:0;top:0;width:1920px;height:40px;-webkit-transform-origin:0 0;transform-origin:0 0;background:#000;color:#f4f5f7;font-size:23px;font-weight:300;letter-spacing:.01em}
+#top.sys>*{visibility:hidden}
+.grp{position:absolute;top:0;height:40px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;white-space:nowrap}
+.grp>*+*{margin-left:30px}
+.it{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.it>*+*{margin-left:9px}
+.it svg{width:24px;height:24px;-webkit-flex:none;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.it.off{color:#6b7078}
+.it b{font-weight:300;color:#9aa0a8}
+.it.off b{color:#6b7078}
+#mid{left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%)}
+#mid .it{color:#22d3ee}
+#right{right:40px}
+#mic{width:35px;height:35px;border-radius:50%;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;-webkit-flex:none;flex:none;transition:background .25s,box-shadow .25s}
+#mic svg{width:21px;height:21px;fill:currentColor;stroke:none}
+#mic.on{background:transparent;color:#22d3ee;box-shadow:inset 0 0 0 1.8px #22d3ee,0 0 10px rgba(34,211,238,.35)}
+#mic.off{background:transparent;color:#c9ccd1;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
+#mic.listen,#mic.talk{background:#2c3036;box-shadow:inset 0 0 0 1.8px #22d3ee,0 0 10px rgba(34,211,238,.35)}
+#mic i{width:5px;height:5px;border-radius:2.5px;background:#22d3ee}
+#mic i+i{margin-left:3px}
+#mic.listen i{-webkit-animation:wave 1.6s ease-in-out infinite;animation:wave 1.6s ease-in-out infinite}
+#mic.listen i:nth-child(2){-webkit-animation-delay:.2s;animation-delay:.2s}#mic.listen i:nth-child(3){-webkit-animation-delay:.4s;animation-delay:.4s}#mic.listen i:nth-child(4){-webkit-animation-delay:.6s;animation-delay:.6s}
+@-webkit-keyframes wave{0%,100%{-webkit-transform:translateY(6px)}50%{-webkit-transform:translateY(-6px)}}
+@keyframes wave{0%,100%{transform:translateY(6px)}50%{transform:translateY(-6px)}}
+#mic.talk i{-webkit-animation:talk .5s ease-in-out infinite alternate;animation:talk .5s ease-in-out infinite alternate}
+#mic.talk i:nth-child(2){-webkit-animation-duration:.37s;animation-duration:.37s}#mic.talk i:nth-child(3){-webkit-animation-duration:.43s;animation-duration:.43s}#mic.talk i:nth-child(4){-webkit-animation-duration:.31s;animation-duration:.31s}
+@-webkit-keyframes talk{from{height:5px}to{height:17px}}
+@keyframes talk{from{height:5px}to{height:17px}}
+#say{max-width:760px;overflow:hidden;text-overflow:ellipsis;color:#f4f5f7}
+#say.dim{color:#9aa0a8}
+.dot{width:4px;height:4px;border-radius:50%;background:#3a3e44}
+</style></head><body>
+<div id="top">
+ <div class="grp" id="left" style="left:110px"></div>
+ <div class="grp" id="mid"></div>
+ <div class="grp" id="right"></div>
+</div>
+<script>
+var I={
+ bt:'<svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>',
+ wifi:'<svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.3" r=".9" fill="currentColor"/></svg>',
+ win:'<svg viewBox="0 0 24 24"><path d="M4 18V9l6-4h10v13z"/><path d="M4 13h16"/></svg>',
+ shade:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M3 14h9"/></svg>',
+ temp:'<svg viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/></svg>'
+};
+var MIC='<svg viewBox="0 0 24 24"><rect x="8.5" y="3" width="7" height="12" rx="3.5"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0h-1.8a4.7 4.7 0 0 1-9.4 0zM11.1 18.5h1.8V21h-1.8z"/></svg>';
+var S={say:'',mic:'off',bt:null,wifi:null,dw:0,pw:0,rlw:0,rrw:0,shade:0,out:null,inn:null};
+var last='';
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function it(ic,txt,label,off){return '<div class="it'+(off?' off':'')+'">'+I[ic]+(label?'<b>'+label+'</b>':'')+'<span>'+txt+'</span></div>';}
+function micState(){
+ // Voice words come as the old pill's text: "Listening…" / "Thinking…" while the driver speaks, anything else while BJ talks.
+ if(!S.say)return S.online?'on':'off';
+ return /^(Listening|Thinking)/.test(S.say)?'listen':'talk';}
+function paint(){
+ var m=micState(),inner=m==='listen'||m==='talk'?'<i></i><i></i><i></i><i></i>':MIC;
+ var left=it('bt',S.bt?esc(S.bt):'Not connected','',!S.bt)+
+  it('wifi',S.wifi===''?'Connected':(S.wifi?esc(S.wifi):'Not connected'),'',S.wifi==null)+
+  '<div class="it"><div id="mic" class="'+m+'">'+inner+'</div>'+(S.say?'<span id="say" class="'+(m==='listen'?'dim':'')+'">'+esc(S.say)+'</span>':'')+'</div>';
+ var mid=[];if(!S.say){
+  var w=[['DW',S.dw],['PW',S.pw],['RLW',S.rlw],['RRW',S.rrw]].filter(function(x){return x[1]>0;}).map(function(x){return x[0]+' '+x[1]+'%';});
+  if(w.length)mid.push(it('win',w.join('&nbsp;&nbsp;')));
+  if(S.shade>0)mid.push(it('shade','Shade '+S.shade+'%'));}
+ var d=new Date(),days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ var right=(S.out!=null?it('temp',Math.round(S.out)+'°','Outside'):'')+(S.inn!=null?it('temp',Math.round(S.inn)+'°','Inside'):'')+
+  (S.out!=null||S.inn!=null?'<span class="dot"></span>':'')+'<div class="it"><span>'+days[d.getDay()]+' '+d.getDate()+' '+mon[d.getMonth()]+'</span></div>';
+ var html=left+'|'+mid.join('<span class="dot"></span>')+'|'+right;
+ if(html===last)return;   // repaint only on change, so the mic animation keeps running smoothly
+ last=html;
+ document.getElementById('left').innerHTML=left;
+ document.getElementById('mid').innerHTML=mid.join('<span class="dot"></span>');
+ document.getElementById('right').innerHTML=right;
+}
+function pull(){try{var o=JSON.parse(Car.top());for(var k in o)S[k]=o[k];}catch(e){}paint();}
+var strip=document.getElementById('top'),sysT;
+// Android shows its bars over this strip: go plain black for a moment so the system icons can be read (rr 2026-12-05).
+function sys(){strip.className='sys';clearTimeout(sysT);sysT=setTimeout(function(){strip.className='';},3500);}
+window.sysShow=sys;
+window.setVoice=function(t){S.say=t||'';paint();};
+function fit(){strip.style.webkitTransform=strip.style.transform='scale('+(innerWidth/1920)+')';}
+addEventListener('resize',fit);fit();pull();setInterval(pull,1000);
+</script></body></html>

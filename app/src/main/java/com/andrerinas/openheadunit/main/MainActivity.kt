@@ -182,7 +182,7 @@ class MainActivity : BaseActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         // The home screen keeps the same right inset free for the strip, so show it here too.
-        if (mainSettings.adayoClimateStrip) com.andrerinas.openheadunit.view.ClimateStrip.attach(findViewById(android.R.id.content))
+        com.andrerinas.openheadunit.view.ClimateStrip.attach(findViewById(android.R.id.content))
         if (Build.VERSION.SDK_INT >= 26) {
             lifecycleScope.launch {
                 repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -1316,7 +1316,7 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         SettingsActivity.onMainScreenResumed()
-        com.andrerinas.openheadunit.view.ClimateStrip.sync(findViewById(android.R.id.content), Settings(this).adayoClimateStrip)
+        com.andrerinas.openheadunit.view.ClimateStrip.sync(findViewById(android.R.id.content))
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
         window.peekDecorView()?.let { v ->
             imm?.hideSoftInputFromWindow(v.windowToken, 0)

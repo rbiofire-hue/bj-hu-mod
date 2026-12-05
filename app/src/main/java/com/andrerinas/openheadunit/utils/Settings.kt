@@ -3034,6 +3034,11 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("adayo-climate-strip", false)
         set(value) = prefs.edit().putBoolean("adayo-climate-strip", value).apply()
 
+    /** Bottom climate bar in the gap under Android Auto, instead of the strip at the right (only one is shown). */
+    var adayoClimateBar: Boolean
+        get() = prefs.getBoolean("adayo-climate-bar", false)
+        set(value) = prefs.edit().putBoolean("adayo-climate-bar", value).apply()
+
     /** Ambience colour of the climate strip: an index into the strip page's colour list (0 = Champagne). */
     var adayoClimateAmbient: Int
         get() = prefs.getInt("adayo-climate-ambient", 0)
@@ -3046,7 +3051,15 @@ class Settings(private val context: Context) {
 
     /** The right inset plus the climate strip's width when the strip is on. */
     val effectiveInsetRight: Int
-        get() = insetRight + if (adayoClimateStrip) com.andrerinas.openheadunit.view.ClimateStrip.width() else 0
+        get() = insetRight + if (adayoClimateStrip && !adayoClimateBar) com.andrerinas.openheadunit.view.ClimateStrip.width() else 0
+
+    /** The bottom inset, made at least the climate bar's height while the bar is on, so nothing is left blank when it is off (rr 2026-12-05). */
+    val effectiveInsetBottom: Int
+        get() = if (adayoClimateBar) maxOf(insetBottom, com.andrerinas.openheadunit.view.ClimateStrip.barHeight()) else insetBottom
+
+    /** The top inset, made at least the top strip's height while it shows (it comes with the climate bar). */
+    val effectiveInsetTop: Int
+        get() = if (adayoClimateBar) maxOf(insetTop, com.andrerinas.openheadunit.view.ClimateStrip.topHeight()) else insetTop
 
     var adayoRememberBrightness: Boolean
         get() = prefs.getBoolean("adayo-remember-brightness", true)
