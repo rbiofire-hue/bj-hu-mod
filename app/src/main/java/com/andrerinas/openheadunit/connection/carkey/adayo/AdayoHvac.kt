@@ -28,11 +28,20 @@ object AdayoHvac {
 
     // Carset requests (CarsetBAIC_B50X.handleCmd). Value scales are not known yet; the Climate test tries a few.
     const val CARSET_WIN_FRONT_LEFT = 604
+    const val CARSET_WIN_FRONT_RIGHT = 605
+    const val CARSET_WIN_REAR_LEFT = 606
+    const val CARSET_WIN_REAR_RIGHT = 607
+    /** Window target position: 1 = closed; rr's test 50 ~ 10-20 % open, 100 ~ 50 %, so 200 is taken as fully open (0 = no request). */
+    const val WIN_CLOSED = 1
+    const val WIN_FULL = 200
     /** All windows: value = position | 0xF00 (WinPosition.ALL). */
     const val CARSET_WIN_ALL = 608
     const val CARSET_WIN_ALL_FLAG = 0xF00
     /** Sunshade (rr wants only the shade, not the glass roof, 2026-12-04); 4-bit position. */
     const val CARSET_SUNSHADE = 610
+    /** Sunshade position: 1 = closed (rr's test); 15, the top of the 4 bits, is taken as fully open. */
+    const val SHADE_CLOSED = 1
+    const val SHADE_FULL = 15
 
     // getInt ids (status) and sendCmd requests (commands).
     const val ID_FAN = 1

@@ -1,13 +1,15 @@
 ## What's new in v28 (5 Dec 2026)
 **Added**
-- Nothing new.
+- **Voice control for windows and the sunshade.** Say "open my window" (or "open window half", "open window a little"), "close my window", "close all windows", "open the sun shade", "open the sun shade half" or "close the sun shade". Online (Gemini) understands other wordings and languages too. For safety, voice opens only the driver's window; it can close any window.
+- **New buttons on the bottom climate bar:** seat cooling at both ends (tap for Off, Low, Mid, High), Auto, Sync, front defrost and rear defrost.
 
 **Changed**
+- **Bottom climate bar redesigned:** cyan highlights, narrower temperature pills, and the fan icons spin faster as the fan speeds up. The Power button is gone (the fan or A/C buttons switch the climate on). No seat heat on the bar.
 - **Bottom climate bar steps aside for Android's buttons.** When you swipe up from the bottom, the bar goes plain black for a few seconds so Android's own buttons are easy to see, then comes back.
 - **Bottom climate bar is always dark** (white icons on black), day and night.
 
 **Fixed**
-- Nothing new.
+- **Air direction button on the bar** now steps through all five modes (before, it only switched between Face and Face + Feet).
 
 ---
 
@@ -62,14 +64,16 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 
 ### v28 (5 Dec 2026)
 **Added**
-- Nothing new.
+- **Voice control for windows and the sunshade.** Say "open my window" (or "open window half", "open window a little"), "close my window", "close all windows", "open the sun shade", "open the sun shade half" or "close the sun shade". Online (Gemini) understands other wordings and languages too. For safety, voice opens only the driver's window; it can close any window.
+- **New buttons on the bottom climate bar:** seat cooling at both ends (tap for Off, Low, Mid, High), Auto, Sync, front defrost and rear defrost.
 
 **Changed**
+- **Bottom climate bar redesigned:** cyan highlights, narrower temperature pills, and the fan icons spin faster as the fan speeds up. The Power button is gone (the fan or A/C buttons switch the climate on). No seat heat on the bar.
 - **Bottom climate bar steps aside for Android's buttons.** When you swipe up from the bottom, the bar goes plain black for a few seconds so Android's own buttons are easy to see, then comes back.
 - **Bottom climate bar is always dark** (white icons on black), day and night.
 
 **Fixed**
-- Nothing new.
+- **Air direction button on the bar** now steps through all five modes (before, it only switched between Face and Face + Feet).
 
 ### v27 (5 Dec 2026)
 **Added**

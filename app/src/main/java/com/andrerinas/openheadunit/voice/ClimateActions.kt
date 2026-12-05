@@ -51,6 +51,7 @@ class ClimateActions(private val context: Context) {
                 Command(Action.FAN_SET, 3), Command(Action.MODE_FEET)), "Warming up: 26 degrees, fan 3, air to the feet.")
             Action.SCENE_DEFOG -> return scene(listOf(Command(Action.POWER_ON), Command(Action.AC_ON), Command(Action.FRESH_AIR),
                 Command(Action.FAN_SET, 6), Command(Action.MODE_SCREEN)), "Defogging: A/C on, fresh air, fan 6, air to the windscreen.")
+            Action.WINDOW_DRIVER_OPEN, Action.WINDOW_CLOSE, Action.SUNSHADE_SET -> return body(cmd)
             Action.TIME -> return "It's ${java.text.SimpleDateFormat("h:mm a, EEEE d MMMM", java.util.Locale.US).format(java.util.Date())}."
             else -> Unit
         }
@@ -139,6 +140,36 @@ class ClimateActions(private val context: Context) {
         val l = (level ?: 3).coerceIn(0, 3)
         AdayoHvac.send(h, req, AdayoHvac.seatValue(l))
         return if (l == 0) "$name off." else "$name level $l."
+    }
+
+    private var carset: IBinder? = null
+
+    /** Windows and sunshade (CarsetBAIC_B50X); rr allows them parked or driving. Voice opens only the driver's window. */
+    private fun body(cmd: Command): String {
+        val c = carset?.takeIf { it.isBinderAlive } ?: AdayoHvac.connectCarset().also { carset = it }
+            ?: return "The car's window service is not answering."
+        return when (cmd.action) {
+            Action.WINDOW_DRIVER_OPEN -> {
+                val pct = (cmd.value ?: 100).coerceIn(1, 100)
+                AdayoHvac.sendCarset(c, AdayoHvac.CARSET_WIN_FRONT_LEFT, (pct * AdayoHvac.WIN_FULL / 100).coerceAtLeast(2))
+                if (pct >= 100) "Opening your window." else "Opening your window $pct percent."
+            }
+            Action.WINDOW_CLOSE -> {
+                val which = (cmd.value ?: 0).coerceIn(0, 4)
+                if (which == 0) AdayoHvac.sendCarset(c, AdayoHvac.CARSET_WIN_ALL, AdayoHvac.CARSET_WIN_ALL_FLAG or AdayoHvac.WIN_CLOSED)
+                else AdayoHvac.sendCarset(c, listOf(AdayoHvac.CARSET_WIN_FRONT_LEFT, AdayoHvac.CARSET_WIN_FRONT_RIGHT,
+                    AdayoHvac.CARSET_WIN_REAR_LEFT, AdayoHvac.CARSET_WIN_REAR_RIGHT)[which - 1], AdayoHvac.WIN_CLOSED)
+                listOf("Closing all windows.", "Closing your window.", "Closing the passenger window.",
+                    "Closing the rear left window.", "Closing the rear right window.")[which]
+            }
+            else -> {
+                val pct = (cmd.value ?: 100).coerceIn(0, 100)
+                val pos = if (pct == 0) AdayoHvac.SHADE_CLOSED
+                    else (AdayoHvac.SHADE_CLOSED + (pct * (AdayoHvac.SHADE_FULL - AdayoHvac.SHADE_CLOSED) + 50) / 100).coerceAtLeast(2)
+                AdayoHvac.sendCarset(c, AdayoHvac.CARSET_SUNSHADE, pos)
+                when { pct == 0 -> "Closing the sunshade."; pct >= 100 -> "Opening the sunshade."; else -> "Opening the sunshade $pct percent." }
+            }
+        }
     }
 
     private fun volume(cmd: Command): String {

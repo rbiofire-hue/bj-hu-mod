@@ -23,6 +23,14 @@ class VoiceCommandsTest {
         assertEquals(Action.SPY_MODE, VoiceCommands.parse("activate spy mode")?.action)
     }
 
+    @Test fun windowsAndSunshade() {
+        assertEquals(Command(Action.WINDOW_CLOSE, 0), VoiceCommands.parse("please close all windows"))
+        assertEquals(Command(Action.WINDOW_DRIVER_OPEN, 50), VoiceCommands.parse("open window half"))
+        assertEquals(Command(Action.SUNSHADE_SET, 0), VoiceCommands.parse("close the sun shade"))
+        // Voice never opens a passenger or rear window (rr 2026-12-04).
+        assertTrue(VoiceCommands.PHRASES.none { it.second.action == Action.WINDOW_DRIVER_OPEN && "passenger" in it.first })
+    }
+
     @Test fun nothingUseful() {
         assertNull(VoiceCommands.parse("[unk]"))
         assertNull(VoiceCommands.parse(""))
