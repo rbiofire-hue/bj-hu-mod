@@ -39,9 +39,9 @@ object AdayoHvac {
     const val CARSET_WIN_ALL_FLAG = 0xF00
     /** Sunshade (rr wants only the shade, not the glass roof, 2026-12-04); 4-bit position. */
     const val CARSET_SUNSHADE = 610
-    /** Sunshade position: 1 = closed (rr's test); 15, the top of the 4 bits, is taken as fully open. */
+    /** Sunshade position: 1 = closed; rr 2026-12-05: 10 is not quite open and 12 / 15 do nothing, so 11 is taken as fully open. */
     const val SHADE_CLOSED = 1
-    const val SHADE_FULL = 15
+    const val SHADE_FULL = 11
 
     // getInt ids (status) and sendCmd requests (commands).
     const val ID_FAN = 1
