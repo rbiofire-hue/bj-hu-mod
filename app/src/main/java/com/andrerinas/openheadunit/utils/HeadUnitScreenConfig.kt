@@ -263,7 +263,7 @@ object HeadUnitScreenConfig {
         val usableW: Int
         val usableH: Int
         var left = settings.insetLeft
-        var top = settings.insetTop
+        var top = settings.effectiveInsetTop
         var right = settings.effectiveInsetRight
         var bottom = settings.effectiveInsetBottom
 
@@ -900,7 +900,7 @@ object HeadUnitScreenConfig {
         dpiPixelDensity = settings.dpiPixelDensity,
         pixelAspectRatioE4 = settings.pixelAspectRatioE4,
         insetLeft = settings.insetLeft,
-        insetTop = settings.insetTop,
+        insetTop = settings.effectiveInsetTop,
         insetRight = settings.effectiveInsetRight,
         insetBottom = settings.effectiveInsetBottom,
         viewMode = settings.viewMode.ordinal,

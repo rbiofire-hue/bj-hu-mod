@@ -1,6 +1,7 @@
 ## What's new in v29 (5 Dec 2026)
 **Added**
 - **Window and sunshade by percent, offline too:** say "open window thirty percent" or "open sun shade seventy percent" (10 to 90). Online, any percentage works.
+- **Top status strip** in the empty space above Android Auto, shown together with the bottom climate bar. Left: Bluetooth device and Wi-Fi network (grey when not connected), then the BJ mic (cyan ring online, grey ring offline, moving dots while listening or talking) with BJ's words beside it (no more floating voice pill). Middle: open windows as DW / PW / RLW / RRW with percent and the sunshade, only while something is open. Right: outside and inside temperature and the date. It goes black with the bar when Android shows its bars.
 
 **Changed**
 - **The bottom climate bar makes its own space.** While the bar is on, Android Auto always leaves room for it at the bottom. New installs start with a bottom inset of 0.
@@ -66,6 +67,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ### v29 (5 Dec 2026)
 **Added**
 - **Window and sunshade by percent, offline too:** say "open window thirty percent" or "open sun shade seventy percent" (10 to 90). Online, any percentage works.
+- **Top status strip** in the empty space above Android Auto, shown together with the bottom climate bar. Left: Bluetooth device and Wi-Fi network (grey when not connected), then the BJ mic (cyan ring online, grey ring offline, moving dots while listening or talking) with BJ's words beside it (no more floating voice pill). Middle: open windows as DW / PW / RLW / RRW with percent and the sunshade, only while something is open. Right: outside and inside temperature and the date. It goes black with the bar when Android shows its bars.
 
 **Changed**
 - **The bottom climate bar makes its own space.** While the bar is on, Android Auto always leaves room for it at the bottom. New installs start with a bottom inset of 0.
