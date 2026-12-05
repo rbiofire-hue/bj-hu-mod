@@ -8,6 +8,9 @@ body{font-family:sans-serif;-webkit-user-select:none;user-select:none;-webkit-ta
 #bar{position:absolute;left:0;top:0;width:1920px;height:60px;transform-origin:0 0;color:#f4f5f7;
  background:#000;box-shadow:inset 0 1px 0 var(--accT)}
 #bar.light{color:#000;background:#fff}
+/* Android's own buttons appear over the bar on a swipe up and have no background: give them a plain black one */
+#bar.sys{background:#000}
+#bar.sys>*{visibility:hidden}
 .abs{position:absolute}
 .ic{width:24px;height:24px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .tp{position:absolute;top:6px;width:400px;height:48px;border-radius:24px;overflow:hidden;background:rgba(255,255,255,.05);touch-action:none}
@@ -88,6 +91,11 @@ function pull(){if(Date.now()-touchT<600||busy)return;var s='';try{s=CAR.state()
  if(s!==seen){seen=s;paint();}}
 document.addEventListener('pointerdown',function(){touchT=Date.now();},true);
 document.addEventListener('pointerup',function(){touchT=Date.now();},true);
+var sy0=0,sx0=0,sysT=0;
+function sys(){bar.classList.add('sys');clearTimeout(sysT);sysT=setTimeout(function(){bar.classList.remove('sys');},3500);}
+document.addEventListener('pointerdown',function(e){sy0=e.clientY;sx0=e.clientX;},true);
+document.addEventListener('pointermove',function(e){var up=sy0-e.clientY;if(up>8&&up>Math.abs(e.clientX-sx0))sys();},true);
+document.addEventListener('pointercancel',sys,true);
 var busy=0;
 
 // ---- input helpers ----
