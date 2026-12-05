@@ -7,6 +7,7 @@
 - **No cyan line along the top of the bottom climate bar.**
 
 **Fixed**
+- **Air direction on the bar follows the car.** It showed Face + Feet when the car was on Face (the car reports the mode one number higher than it is set). Voice status reads it right too.
 - **No empty strip at the bottom with the bar off.** Set Settings › Screen › Insets bottom to 0 once: Android Auto then fills the whole height when the bar is off, and still leaves room for the bar when it is on.
 - **Voice "open the sun shade" opens it fully** (it now sends the car's real fully-open position). The Climate test has a Sunshade 11 button to check it.
 
@@ -70,6 +71,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 - **No cyan line along the top of the bottom climate bar.**
 
 **Fixed**
+- **Air direction on the bar follows the car.** It showed Face + Feet when the car was on Face (the car reports the mode one number higher than it is set). Voice status reads it right too.
 - **No empty strip at the bottom with the bar off.** Set the bottom inset to 0 once: Android Auto then fills the whole height when the bar is off, and still leaves room for the bar when it is on.
 - **Voice "open the sun shade" opens it fully** (it now sends the car's real fully-open position). The Climate test has a Sunshade 11 button to check it.
 

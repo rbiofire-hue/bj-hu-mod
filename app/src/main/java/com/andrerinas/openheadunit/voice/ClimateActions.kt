@@ -275,7 +275,7 @@ class ClimateActions(private val context: Context) {
         put("passenger_temperature_c", get(h, AdayoHvac.ID_TEMP_PASSENGER))
         put("sync_on", get(h, AdayoHvac.ID_SYNC) == 1)
         put("airflow", listOf("face", "face and feet", "feet", "feet and windscreen", "windscreen")
-            .getOrElse(get(h, AdayoHvac.ID_DISTRIBUTION) - 1) { "unknown" })
+            [AdayoHvac.modeIndex(get(h, AdayoHvac.ID_DISTRIBUTION))])
         put("recirculating", get(h, AdayoHvac.ID_RECIRC) == 1)
         put("defrost_on", get(h, AdayoHvac.ID_DEFROST) == 1)
         // Raw x * 0.5 - 40 °C (matches the car's panel so far); 255 / 65535 mean no reading.

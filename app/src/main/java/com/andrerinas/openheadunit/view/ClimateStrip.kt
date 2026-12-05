@@ -95,7 +95,7 @@ class ClimateStrip private constructor(
             put("fan", if (power) AdayoHvac.fanLevel(get(AdayoHvac.ID_FAN)) else 0)
             put("temp", get(AdayoHvac.ID_TEMP_DRIVER))
             put("tempR", get(AdayoHvac.ID_TEMP_PASSENGER))
-            put("mode", (get(AdayoHvac.ID_DISTRIBUTION) - 1).coerceIn(0, 4))
+            put("mode", AdayoHvac.modeIndex(get(AdayoHvac.ID_DISTRIBUTION)))
             put("hmax", on(AdayoHvac.ID_QUICK_HEAT))
             put("cmax", on(AdayoHvac.ID_QUICK_COOL))
             put("defrost", on(AdayoHvac.ID_DEFROST))

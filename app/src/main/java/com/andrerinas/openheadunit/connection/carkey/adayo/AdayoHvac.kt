@@ -55,7 +55,7 @@ object AdayoHvac {
     const val ID_DEFROST = 12
     const val ID_RECIRC = 13
     const val ID_SYNC = 7
-    /** Air distribution, 3 bits; 1..5 = Face, Face + Feet, Feet, Feet + Screen, Screen (1-4 confirmed by rr's Climate test 2026-12-04). */
+    /** Air distribution status, 3 bits: one higher than the command, 2..6 = Face .. Screen (rr's Climate test 2026-12-05: Air 1 reads 2). */
     const val ID_DISTRIBUTION = 14
     const val ID_QUICK_COOL = 31
     const val ID_QUICK_HEAT = 32
@@ -88,6 +88,9 @@ object AdayoHvac {
     const val REQ_REAR_DEFROST = 122
 
     /** Switches take (and report) 1 for on, 2 for off. */
+    /** Strip mode index 0..4 (Face, Face + Feet, Feet, Feet + Screen, Screen) from the [ID_DISTRIBUTION] status. */
+    fun modeIndex(status: Int) = (status - 2).coerceIn(0, 4)
+
     fun switchValue(on: Boolean) = if (on) 1 else 2
 
     /** Seat heat and cooling report 0 for off; the command takes 4 for off and 1..3 for a level. */
