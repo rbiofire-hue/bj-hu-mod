@@ -74,7 +74,17 @@ class ClimateStrip private constructor(
             runCatching { context.applicationContext.unbindService(carConnection) }
         // One design pixel = screen width / 1920 (exactly one pixel on rr's 1920 × 1080, density 1 screen).
         val zoom = screenWidth() / DESIGN_WIDTH / resources.displayMetrics.density
-        if (isBar) loadUrl("file:///android_asset/climate/bar.html")   // the bar scales itself to the view width
+        if (isBar) {
+            loadUrl("file:///android_asset/climate/bar.html")   // the bar scales itself to the view width
+            // A swipe from the top shows Android's bottom buttons too, without touching the bar: black it out then as well (rr 2026-12-05).
+            @Suppress("DEPRECATION")
+            setOnSystemUiVisibilityChangeListener { vis ->
+                if (vis and android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION == 0) {
+                    val js = "window.sysShow&&sysShow()"
+                    if (Build.VERSION.SDK_INT >= 19) evaluateJavascript(js, null) else loadUrl("javascript:$js")
+                }
+            }
+        }
         else loadUrl("file:///android_asset/climate/strip.html?zoom=$zoom")
     }
 

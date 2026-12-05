@@ -5,6 +5,7 @@
 **Changed**
 - **The bottom climate bar makes its own space.** While the bar is on, Android Auto always leaves room for it at the bottom. New installs start with a bottom inset of 0.
 - **No cyan line along the top of the bottom climate bar.**
+- **The bar also goes black when you swipe down from the top**, since that shows Android's bottom buttons too.
 
 **Fixed**
 - **Air direction on the bar follows the car.** It showed Face + Feet when the car was on Face (the car reports the mode one number higher than it is set). Voice status reads it right too.
@@ -69,6 +70,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 **Changed**
 - **The bottom climate bar makes its own space.** While the bar is on, Android Auto always leaves room for it at the bottom. New installs start with a bottom inset of 0.
 - **No cyan line along the top of the bottom climate bar.**
+- **The bar also goes black when you swipe down from the top**, since that shows Android's bottom buttons too.
 
 **Fixed**
 - **Air direction on the bar follows the car.** It showed Face + Feet when the car was on Face (the car reports the mode one number higher than it is set). Voice status reads it right too.

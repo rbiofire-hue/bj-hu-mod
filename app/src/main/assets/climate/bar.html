@@ -176,7 +176,7 @@ defB.classList.toggle('on',st.defrost);rdefB.classList.toggle('on',st.rdef);
 }
 function setAmb(i){var c=rgb('#22d3ee');  // rr: the bar always uses a cyan accent
 bar.style.setProperty('--acc',rgba(c,1));bar.style.setProperty('--accT',rgba(c,.45));bar.style.setProperty('--pressT',rgba(c,.18));}
-window.applyAmb=setAmb;
+window.applyAmb=setAmb;window.sysShow=sys;
 function fit(){var s=window.innerWidth/1920;bar.style.transform='scale('+s+')';bar.style.top=Math.max(0,(window.innerHeight-60*s)/2)+'px';}
 window.addEventListener('resize',fit);fit();
 setAmb(CAR.ambient());pull();paint();setInterval(pull,1000);
