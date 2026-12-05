@@ -39,6 +39,8 @@ class ClimateStrip private constructor(
     context: Context,
     private val hvac: IBinder,
     private val settings: Settings,
+    /** True for the bottom bar (assets/climate/bar.html) in the bottom inset, false for the strip at the right edge. */
+    private val isBar: Boolean = false,
 ) : WebView(context) {
 
     private val main = Handler(Looper.getMainLooper())
@@ -72,7 +74,8 @@ class ClimateStrip private constructor(
             runCatching { context.applicationContext.unbindService(carConnection) }
         // One design pixel = screen width / 1920 (exactly one pixel on rr's 1920 × 1080, density 1 screen).
         val zoom = screenWidth() / DESIGN_WIDTH / resources.displayMetrics.density
-        loadUrl("file:///android_asset/climate/strip.html?zoom=$zoom")
+        if (isBar) loadUrl("file:///android_asset/climate/bar.html")   // the bar scales itself to the view width
+        else loadUrl("file:///android_asset/climate/strip.html?zoom=$zoom")
     }
 
     private fun get(id: Int): Int = AdayoHvac.get(hvac, id) ?: 0
@@ -127,12 +130,13 @@ class ClimateStrip private constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        shownStrip = java.lang.ref.WeakReference(this)
+        if (isBar) shownBar = java.lang.ref.WeakReference(this) else shownStrip = java.lang.ref.WeakReference(this)
     }
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         if (shownStrip?.get() === this) shownStrip = null
+        if (shownBar?.get() === this) shownBar = null
         tts?.shutdown()
         tts = null
         ttsReady = false
@@ -174,6 +178,7 @@ class ClimateStrip private constructor(
 
         /** The whole screen while the panel is open, so a tap beside it closes it; only the strip otherwise, so Android Auto keeps its touches. */
         @JavascriptInterface fun open(open: Boolean) {
+            if (isBar) return   // the bar never opens a panel
             main.post { layoutParams = layoutParams.apply { width = if (open) FrameLayout.LayoutParams.MATCH_PARENT else width() } }
         }
 
@@ -235,6 +240,8 @@ class ClimateStrip private constructor(
     companion object {
         /** The strip attached last (Android Auto's or the home screen's), for voice control. */
         @Volatile private var shownStrip: java.lang.ref.WeakReference<ClimateStrip>? = null
+        /** The bottom bar attached last, for ambience colour changes. */
+        @Volatile private var shownBar: java.lang.ref.WeakReference<ClimateStrip>? = null
 
         /** Opens the panel on its spy mode tab; false when no strip is on screen. Any thread. */
         fun openSpyMode(): Boolean {
@@ -249,8 +256,7 @@ class ClimateStrip private constructor(
 
         /** Shows a new ambience colour on the strip on screen at once (others pick it up when they next load). Any thread. */
         fun applyAmbient(index: Int) {
-            val strip = shownStrip?.get() ?: return
-            strip.main.post {
+            for (strip in listOfNotNull(shownStrip?.get(), shownBar?.get())) strip.main.post {
                 val js = "window.applyAmb&&applyAmb($index)"
                 if (Build.VERSION.SDK_INT >= 19) strip.evaluateJavascript(js, null) else strip.loadUrl("javascript:$js")
             }
@@ -259,23 +265,37 @@ class ClimateStrip private constructor(
         /** The mock-up is drawn for a 1920 px wide screen; the strip takes 11.5% of it. */
         private const val DESIGN_WIDTH = 1920f
         private const val WIDTH_SHARE = 0.115f
+        private const val BAR_SHARE = 60f / 1920f
 
         private fun screenWidth() = Resources.getSystem().displayMetrics.widthPixels
 
         /** Strip width in pixels (221 on a 1920 px screen); the right inset reserves the same width for it. */
         fun width() = (screenWidth() * WIDTH_SHARE).roundToInt()
 
-        /** Shows or removes the strip in [parent] to match the setting, e.g. after it was switched off on another screen. */
-        fun sync(parent: FrameLayout, on: Boolean) {
+        /** Bar height in pixels: 60 on a 1920 px wide screen, the bottom gap Android Auto already leaves free. */
+        fun barHeight() = (screenWidth() * BAR_SHARE).roundToInt()
+
+        /** Shows the strip or the bar in [parent], whichever the settings ask for (never both), and removes the other. */
+        fun sync(parent: FrameLayout) {
+            val settings = Settings(parent.context)
+            val want: Boolean? = when { settings.adayoClimateBar -> true; settings.adayoClimateStrip -> false; else -> null }
             val shown = (0 until parent.childCount).map { parent.getChildAt(it) }.filterIsInstance<ClimateStrip>()
-            if (on && shown.isEmpty()) attach(parent)
-            if (!on) shown.forEach { parent.removeView(it) }
+            shown.filter { it.isBar != want }.forEach { parent.removeView(it) }
+            if (want != null && shown.none { it.isBar == want }) attach(parent)
         }
 
-        /** Puts the strip on the right edge of [parent], between the top and bottom insets like Android Auto. */
+        /** Puts the strip on the right edge of [parent] between the top and bottom insets like Android Auto,
+         *  or the bar along the bottom edge, as the settings ask. */
         fun attach(parent: FrameLayout) {
-            val hvac = AdayoHvac.connect() ?: return
             val settings = Settings(parent.context)
+            if (!settings.adayoClimateBar && !settings.adayoClimateStrip) return
+            val hvac = AdayoHvac.connect() ?: return
+            if (settings.adayoClimateBar) {
+                parent.addView(ClimateStrip(parent.context, hvac, settings, isBar = true), FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, barHeight(), Gravity.BOTTOM,
+                ))
+                return
+            }
             parent.addView(ClimateStrip(parent.context, hvac, settings), FrameLayout.LayoutParams(
                 width(), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.END,
             ).apply {

@@ -2745,6 +2745,19 @@ class SettingsFragment : Fragment() {
                 searchKeywords = "climate A/C air conditioning fan temperature seat strip panel Adayo",
                 onCheckedChanged = { isChecked ->
                     settings.adayoClimateStrip = isChecked
+                    if (isChecked) settings.adayoClimateBar = false   // only one climate control at a time
+                    updateSettingsList()
+                }
+            ))
+            items.add(SettingItem.ToggleSettingEntry(
+                stableId = "adayoClimateBar",
+                nameResId = R.string.adayo_climate_bar,
+                descriptionResId = null,
+                isChecked = settings.adayoClimateBar,
+                searchKeywords = "climate A/C air conditioning fan temperature bottom bar Adayo",
+                onCheckedChanged = { isChecked ->
+                    settings.adayoClimateBar = isChecked
+                    if (isChecked) settings.adayoClimateStrip = false   // only one climate control at a time
                     updateSettingsList()
                 }
             ))
