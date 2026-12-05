@@ -31,7 +31,7 @@ object AdayoHvac {
     const val CARSET_WIN_FRONT_RIGHT = 605
     const val CARSET_WIN_REAR_LEFT = 606
     const val CARSET_WIN_REAR_RIGHT = 607
-    /** Window target position: 1 = closed; rr's test 50 ~ 10-20 % open, 100 ~ 50 %, so 200 is taken as fully open (0 = no request). */
+    /** Window target position: 1 = closed, 200 = fully open (rr's test 2026-12-05); 0 = no request. */
     const val WIN_CLOSED = 1
     const val WIN_FULL = 200
     /** All windows: value = position | 0xF00 (WinPosition.ALL). */

@@ -122,6 +122,12 @@ object VoiceCommands {
         add("open window" to Command(Action.WINDOW_DRIVER_OPEN, 100))
         add("open window half" to Command(Action.WINDOW_DRIVER_OPEN, 50))
         add("open window a little" to Command(Action.WINDOW_DRIVER_OPEN, 20))
+        // Percent steps, "open window thirty percent" (rr 2026-12-05: windows go to any percentage).
+        val tens = listOf("ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+        for ((i, w) in tens.withIndex()) {
+            add("open window $w percent" to Command(Action.WINDOW_DRIVER_OPEN, (i + 1) * 10))
+            add("open sun shade $w percent" to Command(Action.SUNSHADE_SET, (i + 1) * 10))
+        }
         add("close my window" to Command(Action.WINDOW_CLOSE, 1))
         add("close window" to Command(Action.WINDOW_CLOSE, 1))
         add("close the window" to Command(Action.WINDOW_CLOSE, 1))

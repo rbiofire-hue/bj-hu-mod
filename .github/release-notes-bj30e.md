@@ -1,6 +1,6 @@
 ## What's new in v29 (5 Dec 2026)
 **Added**
-- Nothing new.
+- **Window and sunshade by percent, offline too:** say "open window thirty percent" or "open sun shade seventy percent" (10 to 90). Online, any percentage works.
 
 **Changed**
 - **The bottom climate bar makes its own space.** While the bar is on, Android Auto always leaves room for it at the bottom. New installs start with a bottom inset of 0.
@@ -62,7 +62,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 
 ### v29 (5 Dec 2026)
 **Added**
-- Nothing new.
+- **Window and sunshade by percent, offline too:** say "open window thirty percent" or "open sun shade seventy percent" (10 to 90). Online, any percentage works.
 
 **Changed**
 - **The bottom climate bar makes its own space.** While the bar is on, Android Auto always leaves room for it at the bottom. New installs start with a bottom inset of 0.
