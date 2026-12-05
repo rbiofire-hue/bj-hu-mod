@@ -1,12 +1,12 @@
-## What's new in v26 (4 Dec 2026)
+## What's new in v27 (5 Dec 2026)
 **Added**
-- Nothing new.
+- **Climate bar below Android Auto.** A thin bar in the empty space at the bottom of the screen with driver and passenger temperature, air direction, fan (Off, 1 to 8, Max) and A/C. Turn it on in Settings: "Climate bar below Android Auto (BJ30E)". Tap the left half of a temperature for cooler, the right half for warmer, hold to repeat, or slide along it.
 
 **Changed**
-- Nothing new.
+- The side strip and the bottom bar can't be on together: turning one on turns the other off. With the bar on, Android Auto uses the full width of the screen.
 
 **Fixed**
-- **Driver and passenger temperature were swapped** (since v24). The panel's main knob and voice now change the driver's side again; the Climate test confirmed which code is which.
+- Nothing new.
 
 ---
 
@@ -58,6 +58,16 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 ---
 
 ## Version history
+
+### v27 (5 Dec 2026)
+**Added**
+- **Climate bar below Android Auto.** A thin bar in the empty space at the bottom of the screen with driver and passenger temperature, air direction, fan (Off, 1 to 8, Max) and A/C. Turn it on in Settings: "Climate bar below Android Auto (BJ30E)". Tap the left half of a temperature for cooler, the right half for warmer, hold to repeat, or slide along it.
+
+**Changed**
+- The side strip and the bottom bar can't be on together: turning one on turns the other off. With the bar on, Android Auto uses the full width of the screen.
+
+**Fixed**
+- Nothing new.
 
 ### v26 (4 Dec 2026)
 **Added**
