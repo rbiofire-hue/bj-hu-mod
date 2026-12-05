@@ -4,6 +4,7 @@
 
 **Changed**
 - **The bottom climate bar makes its own space.** While the bar is on, Android Auto always leaves room for it at the bottom. New installs start with a bottom inset of 0.
+- **No cyan line along the top of the bottom climate bar.**
 
 **Fixed**
 - **No empty strip at the bottom with the bar off.** Set Settings › Screen › Insets bottom to 0 once: Android Auto then fills the whole height when the bar is off, and still leaves room for the bar when it is on.
@@ -66,6 +67,7 @@ All the hard work is by the original authors: **Open Headunit** by andreknieriem
 
 **Changed**
 - **The bottom climate bar makes its own space.** While the bar is on, Android Auto always leaves room for it at the bottom. New installs start with a bottom inset of 0.
+- **No cyan line along the top of the bottom climate bar.**
 
 **Fixed**
 - **No empty strip at the bottom with the bar off.** Set the bottom inset to 0 once: Android Auto then fills the whole height when the bar is off, and still leaves room for the bar when it is on.
